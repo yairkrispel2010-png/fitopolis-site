@@ -306,7 +306,7 @@
       return '<span class="k-wm" dir="ltr">' + wordmark() + '</span>' +
         '<button class="k-tbtn" aria-label="התראות">' + icon('bell', 'bi v-coach') + (unreadTotal() || requestsCount() ? '<i class="k-dot"></i>' : '') + '</button>' +
         '<button class="k-tbtn" data-act="flip" aria-label="מעבר לממשק המתאמן">' + icon('swap', 'bi v-system') + '</button>' +
-        (ph.screen === 'meetings' ? '<button class="k-tbtn" aria-label="הגדרות">' + icon('settings', 'bi v-system') + '</button>' : '') +
+        (ph.screen === 'meetings' || ph.screen === 'chat' ? '<button class="k-tbtn" aria-label="הגדרות">' + icon('settings', 'bi v-system') + '</button>' : '') +
         '<span class="k-me ring-coach pic" aria-hidden="true"><i><svg class="k-face" viewBox="0 0 100 100"><use href="#a-yoav"/></svg></i></span>';
     },
     screens: {
@@ -389,7 +389,7 @@
           { cl: client('shira'), pv: 'תיאום פגישה · הצעה חלופית - ממתין לאישור', t: 'אתמול', n: 0 }
         ];
         var unreadOnly = ph.chatSeg === 'unread', nUnread = rows.filter(function (r) { return r.n; }).length;
-        return screenTitle("צ'אט") + '<div class="k-gap8"></div>' + '<div class="n-segrow">' + seg([['all', 'הכל', rows.length], ['unread', 'לא נקראו', nUnread]], unreadOnly ? 'unread' : 'all', 'chatseg') + '</div>' +
+        return screenTitle("צ'אט") + '<div class="k-gap8"></div>' + '<div class="n-segrow">' + seg([['unread', 'לא נקראו', nUnread], ['all', 'הכל', rows.length]], unreadOnly ? 'unread' : 'all', 'chatseg') + '</div>' +
           rows.filter(function (r) { return !unreadOnly || r.n; }).map(function (r) {
             return '<div class="n-card n-chatrow" role="button" tabindex="0" data-act="' + (r.act || 'noop') + '"><span class="avw">' + bigAv(r.cl, 46) + (r.online ? '<i class="online"></i>' : '') + '</span><span class="txt"><b>' + r.cl.name + '</b><span>' + esc(r.pv) + '</span></span><span class="meta"><time>' + r.t + '</time>' + (r.n ? '<i class="n-cpill coach">' + r.n + '</i>' : '') + '</span></div>';
           }).join('');
