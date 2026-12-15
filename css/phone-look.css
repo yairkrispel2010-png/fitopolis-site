@@ -143,3 +143,7 @@
 .e-prow { display: flex; align-items: center; gap: calc(12px * var(--k)); width: 100%; padding: calc(14px * var(--k)) calc(16px * var(--k)); text-align: start; box-sizing: border-box; }
 .e-prow + .e-prow { border-top: 1px solid var(--border); }
 .n-tile .due { position: absolute; top: calc(6px * var(--k)); inset-inline-end: calc(6px * var(--k)); width: calc(18px * var(--k)); height: calc(18px * var(--k)); border-radius: 999px; background: var(--attention); color: #FFFFFF; font-size: calc(12px * var(--k)); font-weight: 800; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
+
+/* trainee workouts */
+.n-wo { align-items: center; }
+.n-cardio .ic { background: var(--card); border-radius: calc(12px * var(--k)); box-shadow: var(--sh-bump); width: calc(38px * var(--k)); height: calc(38px * var(--k)); }
