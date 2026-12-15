@@ -88,3 +88,45 @@
 .n-mini .sep { background: #DDD7CE; }
 .n-dchip { box-shadow: var(--sh-bump); }
 .n-opens { background: var(--card); border: 0; box-shadow: var(--sh-bump); }
+
+/* ── Client page: tabs as a sunken tray with the chosen one raised; the "track" tab as four tiles, notes, a chat button ── */
+.n-tabs { margin: calc(14px * var(--k)) calc(16px * var(--k)) 0; padding: calc(5px * var(--k)); border: 0; border-radius: calc(20px * var(--k)); background: var(--cardAlt); box-shadow: var(--sh-sunk); }
+.n-tabs button { height: calc(42px * var(--k)); border-radius: calc(16px * var(--k)); font-weight: 700; }
+.n-tabs button.on { background: var(--card); box-shadow: var(--sh-bump); }
+.n-tabs button.on::after { display: none; }
+.n-alert, .n-tbox .pan { border: 0; box-shadow: var(--sh-look); border-radius: calc(20px * var(--k)); }
+.n-tbox { background: none; border: 0; padding: 0; gap: calc(14px * var(--k)); display: flex; flex-direction: column; }
+.t-week { margin: calc(4px * var(--k)) calc(4px * var(--k)) calc(10px * var(--k)); font-size: calc(13px * var(--k)); color: var(--muted); text-align: start; }
+.t-grid { display: grid; grid-template-columns: 1fr 1fr; gap: calc(12px * var(--k)); }
+.t-tile { display: flex; flex-direction: column; gap: calc(8px * var(--k)); padding: calc(14px * var(--k)); background: var(--card); border-radius: calc(22px * var(--k)); box-shadow: var(--sh-look); text-align: start; min-width: 0; }
+.t-tile.alert { box-shadow: inset 0 0 0 1.5px var(--attention), var(--sh-look); }
+.t-h { display: flex; align-items: center; justify-content: space-between; }
+.t-h b { font-family: var(--fd); font-weight: 600; font-size: calc(20px * var(--k)); }
+.t-h .l-bump.chev { width: calc(28px * var(--k)); height: calc(28px * var(--k)); }
+.t-num { display: flex; align-items: baseline; gap: calc(6px * var(--k)); }
+.t-num b { font-family: var(--fd); font-weight: 600; font-size: calc(26px * var(--k)); line-height: 1; }
+.t-num.big b { font-size: calc(30px * var(--k)); direction: ltr; }
+.t-num span { font-size: calc(12px * var(--k)); color: var(--muted); }
+.t-delta { font-size: calc(12.5px * var(--k)); font-weight: 700; }
+.t-dots { display: flex; justify-content: space-between; }
+.t-dots > span { display: flex; flex-direction: column; align-items: center; gap: calc(3px * var(--k)); }
+.t-dots i { width: calc(9px * var(--k)); height: calc(9px * var(--k)); border-radius: 999px; background: #B9C2C8; }
+.t-dots .today i { background: none; box-shadow: inset 0 0 0 calc(2px * var(--k)) var(--ink); width: calc(11px * var(--k)); height: calc(11px * var(--k)); }
+.t-dots .done i { background: #93A1AA; }
+.t-dots b { font-size: calc(10px * var(--k)); font-weight: 500; color: var(--muted); }
+.t-dots .today b { color: var(--ink); font-weight: 800; }
+.t-rows { display: flex; flex-direction: column; gap: calc(6px * var(--k)); }
+.t-rows span { display: flex; align-items: baseline; gap: calc(6px * var(--k)); }
+.t-rows i { flex: 1; font-style: normal; font-size: calc(13px * var(--k)); }
+.t-rows b { font-family: var(--fd); font-weight: 600; font-size: calc(17px * var(--k)); color: var(--coach); direction: ltr; }
+.t-rows small { font-size: calc(11px * var(--k)); font-weight: 700; color: var(--positive); direction: ltr; }
+.t-foot { margin-top: auto; font-size: calc(12px * var(--k)); font-weight: 700; color: var(--muted); }
+.t-foot .warn { color: var(--amberInk); }
+.t-foot .add { color: var(--coach); }
+.t-notes { background: var(--card); border-radius: calc(22px * var(--k)); box-shadow: var(--sh-look); overflow: hidden; text-align: center; }
+.t-notes small { display: block; padding: calc(12px * var(--k)); font-size: calc(13px * var(--k)); color: var(--muted); border-bottom: 1px solid var(--border); }
+.t-notes p { margin: 0; padding: calc(12px * var(--k)) calc(16px * var(--k)); font-size: calc(15px * var(--k)); text-align: start; line-height: 1.45; }
+.t-notes button { display: flex; width: 100%; justify-content: center; align-items: center; gap: calc(6px * var(--k)); padding: calc(12px * var(--k)); background: var(--cardAlt); color: var(--coach); font-weight: 700; font-size: calc(15px * var(--k)); }
+.t-notes button svg { width: calc(18px * var(--k)); height: calc(18px * var(--k)); }
+.t-chat { display: flex; width: 100%; justify-content: center; align-items: center; gap: calc(8px * var(--k)); margin-top: calc(18px * var(--k)); min-height: calc(50px * var(--k)); border-radius: 999px; background: var(--coach); color: #fff; font-weight: 700; font-size: calc(16px * var(--k)); box-shadow: var(--sh-look); }
+.t-chat svg { width: calc(20px * var(--k)); height: calc(20px * var(--k)); }

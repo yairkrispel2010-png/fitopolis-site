@@ -354,19 +354,19 @@
         var tabs = '<div class="n-tabs">' + [['progress', 'מעקב'], ['connection', 'יצירת קשר'], ['payments', 'תשלומים']].map(function (t) { return '<button class="' + (t[0] === tab ? 'on' : '') + '" data-act="ptab:' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
         var body = '';
         if (tab === 'progress') {
+          /* כמו באפליקציה: ארבעה אריחים (תזונה, אימונים, משקל, היקפים), אחריהם ההערות והכפתור לצ'אט */
           var todayIdx = dayAt(0).getDay();
-          var vine = '<div class="n-vine">' + DAYL.map(function (d, i) {
-            var g = '';
-            if (i < todayIdx) g = ['eat', 'eat', 'eat', i % 3 === 1 ? 'miss' : 'eat', 'eat'].map(function (s) { return '<i class="g ' + s + '">' + (s === 'eat' ? icon('check', 'bi') : '') + '</i>'; }).join('');
-            else if (i === todayIdx) { var nextSet = false; g = S.meals.map(function (m) { var s = m.eaten ? 'eat' : (!nextSet ? (nextSet = true, 'next') : 'later'); return '<i class="g ' + s + '">' + (s === 'eat' ? icon('check', 'bi') : '') + '</i>'; }).join(''); }
-            else g = '<i class="g fut"></i><i class="g fut"></i><i class="g fut"></i><i class="g fut"></i><i class="g fut"></i>';
-            return '<span class="day' + (i === todayIdx ? ' today' : '') + '"><b>' + d + '</b><i class="knot"></i><span class="stem">' + g + '</span></span>';
-          }).join('') + '</div>';
+          var dots = function (doneUntil) { return '<span class="t-dots">' + DAYL.map(function (d, i) { return '<span class="' + (i === todayIdx ? 'today' : i < todayIdx && i < doneUntil ? 'done' : '') + '"><i></i><b>' + d + '</b></span>'; }).join('') + '</span>'; };
           var eatenToday = S.meals.filter(function (m) { return m.eaten; }).length;
-          body = '<h3 class="n-psec">תזונה</h3><div class="n-pcard"><div class="first">2000 קלוריות ליום</div>' + vine + '<div class="sum"><b>' + eatenToday + '</b><span>מתוך ' + S.meals.length + ' ארוחות היום</span></div><button class="more" data-act="noop">עוד' + icon('expand', 'bi') + '</button></div>' +
-            '<h3 class="n-psec later">משקל</h3><div class="k-infobox">' + chart(WEIGHTS.concat(S.weightLogged ? [76.5] : []), '#F07C1A', 120, WDATES) + rangePicker(['חודש', 'שבועיים', 'שבוע'], 'חודש', 'noop') +
-              '<div class="k-curw" role="button" tabindex="0" data-act="noop"><small>משקל נוכחי</small><b>' + (S.weightLogged ? '76.5' : '76.8') + ' ק"ג</b></div>' + secondary('היסטוריית המשקל', 'noop', null, 'history', 'joined') + '</div>' +
-            '<h3 class="n-psec later">הערות</h3><div class="k-infobox"><div class="k-noteshead"><small>הערות קבועות</small><button class="k-textlink" data-act="noop">' + icon('edit', 'bi') + 'ערוך</button></div><p class="k-notes">אלרגיה לאגוזים. אימונים ביתיים בלבד. פגישות בטלפון בלבד.</p></div>';
+          var w = S.weightLogged ? 76.5 : 76.8, wd = (WEIGHTS[0] - w).toFixed(1);
+          var tile = function (title, inner, foot, cls) { return '<div class="t-tile' + (cls ? ' ' + cls : '') + '" role="button" tabindex="0" data-act="noop"><div class="t-h"><b>' + title + '</b>' + chevBump() + '</div>' + inner + (foot ? '<div class="t-foot">' + foot + '</div>' : '') + '</div>'; };
+          body = '<p class="t-week">השבוע • א׳ ' + dm(-todayIdx) + ' עד ש׳ ' + dm(6 - todayIdx) + '</p><div class="t-grid">' +
+            tile('תזונה', '<div class="t-num"><b>' + eatenToday + '</b><span>מתוך ' + S.meals.length + ' ארוחות היום</span></div>' + dots(todayIdx), '<span class="warn">אתמול סימן 4 מתוך 5</span>') +
+            tile('אימונים', '<div class="t-num"><b>0</b><span>מתוך 3 השבוע</span></div>' + dots(0), '<span>ריצה • 0 מתוך 3</span>') +
+            tile('משקל', '<div class="t-num big"><b>' + w + '</b><span>ק"ג</span></div><div class="t-delta">↓ ' + wd + ' ק"ג בחודש</div>', S.weightLogged ? '' : '<span class="warn">לא נשקל מאז ' + dm(-9) + '</span>', S.weightLogged ? '' : 'alert') +
+            tile('היקפים', '<div class="t-rows"><span><i>מותן</i><b>83.5</b><small>+0.3</small></span><span><i>ירך</i><b>58.8</b><small>+0.2</small></span></div>', '<span class="add">+ הזנת מדידה</span>') +
+            '</div><h3 class="n-psec later">הערות</h3><div class="t-notes"><small>הערות קבועות</small><p>אלרגיה לאגוזים. אימונים ביתיים בלבד. פגישות בשיחת וידאו בלבד.</p><button data-act="noop">' + icon('edit', 'bi') + 'עריכה</button></div>' +
+            '<button class="t-chat" data-act="go:thread">' + icon('chat', 'bi') + "לצ'אט</button>";
         } else if (tab === 'connection') {
           body = (S.traineeRequestSent ? '<h3 class="n-psec">בקשות</h3>' + requestCard2({ cl: cl, off: 2, status: 'ממתין לאישורך', topic: 'עדכון תפריט', time: '18:00', dur: 30, platform: 'טלפון', received: dm(0) + ' · ' + now(), act: 'sheet:coord2' }) : '') +
             '<h3 class="n-psec">פגישה קרובה</h3>' + meetingCard2('daniel', { tags: S.attendance ? tag('אישר הגעה ✓', 'ok') : '' }) +
