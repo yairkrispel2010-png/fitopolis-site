@@ -75,3 +75,16 @@
 
 /* הסרגל התחתון — גם הוא משטח רך */
 .dp-nav { border: 0; box-shadow: var(--sh-look); }
+
+/* ── מסך המתאמנים: מה ששקוע (חיפוש, מגש המסנן, בלוק הפגישה) ומה שבולט (הנבחר, הארכיון, התאריך, "לפרטי הפגישה") ── */
+.dp { --sh-sunk: inset 0 calc(8px * var(--k)) calc(12px * var(--k)) calc(-6px * var(--k)) rgba(80, 64, 48, 0.22); }
+.k-stitle i { background: #D9D3CA; }
+.k-search { background: var(--cardAlt); border: 0; border-radius: calc(18px * var(--k)); box-shadow: var(--sh-sunk); padding: calc(14px * var(--k)) calc(16px * var(--k)); }
+.n-seg { background: var(--cardAlt); border-radius: calc(20px * var(--k)); box-shadow: var(--sh-sunk); }
+.n-seg button.on { background: var(--card); border-radius: calc(16px * var(--k)); box-shadow: var(--sh-bump); }
+.n-arch { border: 0; border-radius: calc(16px * var(--k)); background: var(--card); box-shadow: var(--sh-bump); }
+.n-card { padding: calc(18px * var(--k)); margin-bottom: calc(18px * var(--k)); }
+.n-mini { background: var(--cardAlt); border: 0; border-radius: calc(20px * var(--k)); box-shadow: var(--sh-sunk); padding: calc(14px * var(--k)); }
+.n-mini .sep { background: #DDD7CE; }
+.n-dchip { box-shadow: var(--sh-bump); }
+.n-opens { background: var(--card); border: 0; box-shadow: var(--sh-bump); }

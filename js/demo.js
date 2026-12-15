@@ -335,7 +335,7 @@
           '<div class="l-card">' + lookHead('calendar', 'v-coach', 'הפגישות הקרובות') + '<div class="l-rows">' + up + '</div>' + lookDoor('calendar', 'לכל הפגישות', 'go:meetings') + '</div>';
       },
       clients: function (ph) {
-        var needsOnly = !!ph.clientsNeeds, nNeeds = CLIENTS.filter(function (c) { return clientReasons(c.id).length; }).length;
+        var needsOnly = ph.clientsNeeds !== false, nNeeds = CLIENTS.filter(function (c) { return clientReasons(c.id).length; }).length;
         var list = CLIENTS.filter(function (cl) { return !needsOnly || clientReasons(cl.id).length; }).map(function (cl) {
           var mk = cl.id === 'daniel' ? 'daniel' : cl.id === 'michal' ? 'michal' : cl.id === 'yossi' ? 'yossi' : null, m = mk && MEETINGS[mk];
           var body = m ? '<div class="n-mini"><div class="row">' + chipDate(m.dd, m.wd) + '<span class="col"><small>פגישה קרובה</small><b>' + m.topic + '</b></span></div><i class="sep"></i>' + opens('לפרטי הפגישה', 'event-note', cl.id === 'daniel' ? 'go:profile:connection' : 'sheet:tmeeting:' + mk) + '</div>' : '';
@@ -903,7 +903,7 @@
     else if (p[0] === 'go') {
       ph.screen = p[1]; ph.scrollTop = 0; ph.navOpen = false; ph.catOpen = false;
       if (p[1] === 'profile' && p[2]) ph.profileTab = p[2];
-      if (p[1] === 'clients') ph.clientsNeeds = p[2] === 'needs';
+      if (p[1] === 'clients' && p[2]) ph.clientsNeeds = p[2] === 'needs';
       if (p[1] === 'thread') S.unreadByTrainer = 0;
       if (ph.side === 'trainee' && p[1] === 'chat') S.unreadByTrainee = 0;
     }
@@ -924,7 +924,7 @@
     else if (p[0] === 'xm') { ph.openMeal = ph.openMeal === +p[1] ? -1 : +p[1]; }
     else if (p[0] === 'xw') { ph.openWo = ph.openWo === +p[1] ? -1 : +p[1]; }
     else if (p[0] === 'xp') { if (p[1] === 'wo') ph.openPwo = !ph.openPwo; else if (p[1] === 'me') ph.openMe = !ph.openMe; else ph.hint = 'לשונית התזונה נשארת פתוחה בהדגמה'; }
-    else if (p[0] === 'cfilter') { ph.clientsNeeds = !ph.clientsNeeds; ph.scrollTop = 0; }
+    else if (p[0] === 'cfilter') { ph.clientsNeeds = ph.clientsNeeds === false; ph.scrollTop = 0; }
     else if (p[0] === 'htile') { ph.homeTile = p[1]; }                                   // מסך הבית של המאמן: איזה מונה פתוח
     else if (p[0] === 'ttile') { ph.tTile = p[1]; if (ph.screen !== 'today') { ph.screen = 'today'; ph.scrollTop = 0; } }   // ושל המתאמן
     else if (p[0] === 'cseg') { ph.clientsNeeds = p[1] === 'needs'; ph.scrollTop = 0; }
