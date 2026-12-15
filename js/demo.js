@@ -563,7 +563,7 @@
       },
       chat: function (ph) {
         var preset = traineePresets[ph.presetIdx % traineePresets.length];
-        return '<button class="n-chead" data-act="noopcoach"><span class="k-av ring-coach pic" style="--s:44px"><i class="av-green"><svg class="k-face" viewBox="0 0 100 100"><use href="#a-yoav"/></svg></i></span><span class="col"><b>יואב</b><small>שיחה ישירה עם המאמן</small></span></button>' +
+        return '<button class="n-chead" data-act="noopcoach"><span class="k-av ring-coach pic" style="--s:44px"><i class="av-green"><svg class="k-face" viewBox="0 0 100 100"><use href="#a-yoav"/></svg></i></span><span class="col"><b>יואב</b><small>צ\'אט ישיר עם המאמן</small></span></button>' +
           '<div class="k-bubbles' + (ph.typing ? '' : ' navpad') + '">' + S.chat.map(function (m) { return bubble(m, 'trainee'); }).join('') + '</div>' +
           (ph.typing ? '<div class="n-composer"><span class="field"><span>' + esc(preset) + '</span>' + icon('photo', 'bi') + '</span><button class="send v-trainee" data-act="send:trainee" aria-label="שלח">' + icon('send', 'bi') + '</button><button class="apps" data-act="typingoff" aria-label="הצג ניווט">' + icon('apps', 'bi') + '</button></div>' : '');
       }
