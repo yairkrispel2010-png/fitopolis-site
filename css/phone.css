@@ -666,7 +666,7 @@ p.k-center { display: block; margin: 0; }
    הבעלים: "שתרנדר אותו הלוך ושוב עד שהוא יהיה כמה שיותר דומה לאייפון מכל הזוויות - גם כשהוא מסתובב".
    הדפנות — רצועות שעומדות על קו המתאר (demo.js, body), כל אחת עם הרינדור של הדופן שלה מאותו מודל;
    אי המצלמה מורם 6.9px עם קיר, העדשות בולטות עוד 5.2px, הלחצנים בולטים 2.8px מהדפנות. */
-@property --ry { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
+@property --ry { syntax: "<angle>"; inherits: false; initial-value: 0deg; }   /* לא עובר בירושה: האנימציה רצה על הדפנות עצמן, לא על כל הטלפון */
 .dp-rim, .dp-platwall, .dp-keycap, .dp-lenswall {
   position: absolute; pointer-events: none; backface-visibility: hidden;
   background: 0 0 / 100% 100% no-repeat;
@@ -686,7 +686,8 @@ p.k-center { display: block; margin: 0; }
     + 0.45 * pow(max(0, -0.244 * var(--c) * cos(var(--ry)) - 0.2985 * var(--s) - 0.9227 * var(--c) * sin(var(--ry))), 24)));
 }
 /* האור הזז רק על הדפנות החיצוניות — שם רואים אותו. על קירות האי והעדשות הוא עלה בפריימים בטלפון חלש (נמדד) */
-.dp.is-turning { animation: dp-spin 0.95s cubic-bezier(0.62, 0, 0.38, 1) both, dp-arc 0.95s cubic-bezier(0.34, 0, 0.28, 1) both, dp-light 0.95s cubic-bezier(0.62, 0, 0.38, 1) both; }
+/* האור מסתובב על הדפנות בלבד: כשהוא רץ על הטלפון כולו, כל ההדגמה חושבה מחדש בכל פריים (נמדד 15/12: 660ms בסיבוב אחד) */
+.dp.is-turning .dp-rim { animation: dp-light 0.95s cubic-bezier(0.62, 0, 0.38, 1) both; }
 @keyframes dp-light { from { --ry: 0deg; } to { --ry: 360deg; } }
 /* קיר האי: שיפוע רך ורחב (באייפון הוא מעוגל), כהה בבסיס ובהיר לכל רוחב העיגול */
 .dp-platwall { background-image: linear-gradient(to top, #202023 0%, #3a3b40 22%, #5f6066 52%, #7c7d83 72%, #5a5b61 88%, #2e2e33 100%); }
