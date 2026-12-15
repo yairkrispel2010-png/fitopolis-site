@@ -258,7 +258,7 @@
       '<span class="when"><b>' + o.time + '</b><small>' + o.day + '</small></span>' + chevBump() + '</button>';
   }
   function lookDoor(ic, label, act) { return '<button class="l-door" data-act="' + act + '">' + icon(ic, 'bi') + '<span class="lbl">' + label + '</span>' + chevBump() + '</button>'; }
-  function inDays(off) { return off <= 0 ? 'היום' : off === 1 ? 'מחר' : off === 2 ? 'מחרתיים' : 'בעוד ' + off + ' ימים'; }   // S.homeDayDistance
+  function inDays(off) { return off <= 0 ? 'היום' : off === 1 ? 'מחר' : off === 2 ? 'מחרתיים' : 'בעוד ' + off + ' ימים'; }
   function meetRow(k) {
     var m = MEETINGS[k], cl = client(m.cl);
     return '<div class="l-day"><span>' + m.wd + ' · ' + dm(m.off) + '</span><small>' + inDays(m.off) + '</small></div>' +
