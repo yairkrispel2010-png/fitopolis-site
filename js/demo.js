@@ -374,7 +374,7 @@
             '<h3 class="n-psec later">תזכורת קצרה</h3><div class="k-infobox"><small class="k-hint center">הערה פרטית שלך על המתאמן. הוא לא רואה אותה.</small><p class="k-center">לוודא עדכון משקל לפני הפגישה</p></div>';
         } else {
           body = '<h3 class="n-psec">מבנה תשלום</h3><div class="n-card">' + facts([['סכום תשלום', '800 ₪'], ['מועד התשלום', '15/' + two(dayAt(0).getMonth() + 1) + '/' + dayAt(0).getFullYear()], ['שולם', S.danielPaid ? '800 ₪' : '0 ₪'], ['חוב מחודשים קודמים', '0 ₪']], 2) +
-            '<div class="n-gap16"></div><div class="n-center">' + (S.danielPaid ? tag('שולם ✓', 'paid') : tag('טרם שולם', 'quiet')) + '</div>' +
+            '<div class="n-gap16"></div><div class="n-center">' + (S.danielPaid ? tag('שולם ✓', 'paid') : tag('עדיין לא שולם', 'quiet')) + '</div>' +
             (S.danielPaid ? '' : '<div class="n-gap16"></div>' + '<button class="n-big coach" data-act="sheet:pay">' + icon('receipt', 'bi') + 'רשום תשלום</button>') + '</div>' +
             secondary('היסטוריית תשלומים (11)', 'noop', null, 'history');
         }
@@ -425,8 +425,8 @@
         var bar = '<div class="n-catwrap">' + catBar([['month', 'payments', 'החודש'], ['history', 'history', 'תשלומים אחרונים']], cat, 'pcat', open) + '</div>';
         var due = '15/' + two(dayAt(0).getMonth() + 1) + '/' + dayAt(0).getFullYear();
         var P = {
-          or: ['טרם שולם', 'quiet', '800 ₪', '0 ₪', '0 ₪'], daniel: S.danielPaid ? ['שולם ✓', 'paid', '800 ₪', '800 ₪', '0 ₪'] : ['טרם שולם', 'quiet', '800 ₪', '0 ₪', '0 ₪'],
-          yossi: ['באיחור', 'bad', '650 ₪', '0 ₪', '650 ₪'], ron: ['טרם שולם', 'quiet', '700 ₪', '0 ₪', '0 ₪'], michal: null, shira: null };
+          or: ['עדיין לא שולם', 'quiet', '800 ₪', '0 ₪', '0 ₪'], daniel: S.danielPaid ? ['שולם ✓', 'paid', '800 ₪', '800 ₪', '0 ₪'] : ['עדיין לא שולם', 'quiet', '800 ₪', '0 ₪', '0 ₪'],
+          yossi: ['באיחור', 'bad', '650 ₪', '0 ₪', '650 ₪'], ron: ['עדיין לא שולם', 'quiet', '700 ₪', '0 ₪', '0 ₪'], michal: null, shira: null };
         var body;
         if (cat === 'month') {
           var unpaid = CLIENTS.filter(function (c) { var p = P[c.id]; return p && p[1] !== 'paid'; }).length, onlyUnpaid = ph.paySeg !== 'all';
