@@ -249,6 +249,22 @@
       (o.whys || []).map(function (w) { return '<span class="why">' + w + '</span>'; }).join('') + '</span>' + icon('chev-l', 'bi chev') + '</button>';
   }
   function door(ic, label, act, more) { return '<button class="n-door" data-act="' + act + '">' + icon(ic, 'bi') + '<span class="lbl">' + label + (more ? '<i> · ' + more + '</i>' : '') + '</span>' + icon('chev-l', 'bi chev') + '</button>'; }
+  /* ── המראה החדש (look-2026-11): כותרת כרטיס עם בליטה, שורת בקשה עם שעה בצד, ופגישות לפי יום ── */
+  function lookHead(ic, voice, title) { return '<div class="l-head"><span class="l-bump sq">' + icon(ic, 'bi ' + voice) + '</span><b>' + title + '</b></div>'; }
+  function chevBump() { return '<span class="l-bump chev">' + icon('chev-l', 'bi') + '</span>'; }
+  function reqRow(cl, o) {
+    return '<button class="l-row" data-act="' + (o.act || 'noop') + '">' + face(cl, o.badge, o.badgeVoice) +
+      '<span class="txt"><b>' + cl.name + '</b><span class="ln">' + o.topic + '</span></span>' +
+      '<span class="when"><b>' + o.time + '</b><small>' + o.day + '</small></span>' + chevBump() + '</button>';
+  }
+  function lookDoor(ic, label, act) { return '<button class="l-door" data-act="' + act + '">' + icon(ic, 'bi') + '<span class="lbl">' + label + '</span>' + chevBump() + '</button>'; }
+  function inDays(off) { return off <= 0 ? 'היום' : off === 1 ? 'מחר' : off === 2 ? 'מחרתיים' : 'בעוד ' + off + ' ימים'; }   // S.homeDayDistance
+  function meetRow(k) {
+    var m = MEETINGS[k], cl = client(m.cl);
+    return '<div class="l-day"><span>' + m.wd + ' · ' + dm(m.off) + '</span><small>' + inDays(m.off) + '</small></div>' +
+      '<button class="l-row meet" data-act="sheet:tmeeting:' + k + '"><span class="time"><b>' + m.time + '</b><small>' + m.dur + ' דק׳</small></span><i class="bar"></i>' +
+      '<span class="txt"><b>' + cl.name + '</b><span class="ln">' + m.platform + (m.place ? ' · ' + m.place : '') + '</span></span>' + chevBump() + '</button>';
+  }
   function counter(tiles, sel, prefix, trainee) {
     return '<div class="n-count' + (trainee ? ' trainee' : '') + '">' + tiles.map(function (t) {
       return '<button class="n-tile' + (t[0] === sel ? ' on' : '') + '" data-act="' + prefix + ':' + t[0] + '"' + (t[3] ? ' aria-label="' + t[3] + '"' : '') + '>' + (t[4] ? '<span class="done">' + icon('check', 'bi') + '</span>' : '') + '<span class="num">' + t[1] + '</span><span class="lbl">' + t[2] + '</span></button>';
@@ -296,9 +312,9 @@
     screens: {
       home: function (ph) {
         var reqRows = [], msgRows = [], needRows = [];
-        if (S.ronPending) reqRows.push(personRow(client('ron'), { badge: 'event-ok', badgeVoice: 'v-attention', meta: 'אתמול', lines: [wd(1) + ' ' + dm(1) + ' · <b>08:30</b> · 30 דק׳', 'טלפון · עדכון תוכנית אימונים'], act: 'sheet:coord' }));
-        reqRows.push(personRow(client('shira'), { badge: 'event-ok', badgeVoice: 'v-attention', meta: 'אתמול', lines: [wd(5) + ' ' + dm(5) + ' · <b>11:00</b> · 60 דק׳', 'פרונטלי · פגישת היכרות + מדידות'], act: 'mcat:requests' }));
-        if (S.traineeRequestSent) reqRows.push(personRow(client('daniel'), { badge: 'event-ok', badgeVoice: 'v-trainee', meta: now(), lines: [wd(2) + ' ' + dm(2) + ' · <b>18:00</b> · 30 דק׳', 'טלפון · עדכון תפריט'], act: 'sheet:coord2' }));
+        if (S.ronPending) reqRows.push(reqRow(client('ron'), { badge: 'event-ok', badgeVoice: 'v-attention', topic: 'עדכון תוכנית אימונים', time: '08:30', day: wd(1) + ' ' + dm(1), act: 'sheet:coord' }));
+        reqRows.push(reqRow(client('shira'), { badge: 'event-ok', badgeVoice: 'v-attention', topic: 'פגישת היכרות + מדידות', time: '11:00', day: wd(5) + ' ' + dm(5), act: 'mcat:requests' }));
+        if (S.traineeRequestSent) reqRows.push(reqRow(client('daniel'), { badge: 'event-ok', badgeVoice: 'v-trainee', topic: 'עדכון תפריט', time: '18:00', day: wd(2) + ' ' + dm(2), act: 'sheet:coord2' }));
         if (S.unreadByTrainer) msgRows.push(personRow(client('daniel'), { meta: S.chat[S.chat.length - 1].time, count: S.unreadByTrainer, lines: [esc(lastDanielPreview())], clamp: true, act: 'go:thread' }));
         if (S.ronUnread) msgRows.push(personRow(client('ron'), { meta: 'אתמול', count: S.ronUnread, lines: ['תיאום פגישה · ' + (S.ronPending ? 'ממתין לאישורך' : 'אושרה ✓')], clamp: true, act: 'go:chat' }));
         if (danielReasons().length) needRows.push(personRow(client('daniel'), { whys: danielReasons(), act: 'go:profile' }));
@@ -310,16 +326,13 @@
         var sel = ph.homeTile;
         if (!tiles.some(function (t) { return t[0] === sel; })) sel = tiles.length ? tiles[0][0] : null;
         var card = '';
-        if (sel === 'req') card = '<div class="n-ocard"><div class="n-ocard-h">' + icon('inbox', 'bi v-attention') + '<b>בקשות פגישה</b></div><div class="n-rows">' + reqRows.slice(0, 4).join('') + '</div>' + door('inbox', 'לכל הבקשות', 'mcat:requests') + '</div>';
-        if (sel === 'msg') card = '<div class="n-ocard"><div class="n-ocard-h">' + icon('chat', 'bi v-trainee') + '<b>הודעות</b></div><div class="n-rows">' + msgRows.join('') + '</div>' + door('chat', "לכל הצ'אטים", 'go:chat') + '</div>';
-        if (sel === 'need') card = '<div class="n-ocard"><div class="n-ocard-h">' + icon('priority', 'bi v-attention') + '<b>נדרש טיפול</b></div><div class="n-rows">' + needRows.join('') + '</div>' + door('people', 'לכולם', 'go:clients:needs') + '</div>';
-        var up = ['michal', 'yossi', 'daniel'].map(function (k) {
-          var m = MEETINGS[k];
-          return personRow(client(m.cl), { badge: 'event', badgeVoice: 'v-coach', lines: [m.wd + ' ' + dm(m.off) + ' · <b>' + m.time + '</b> · ' + m.dur + ' דק׳', m.platform + (m.place ? ' · ' + m.place : '')], act: 'sheet:tmeeting:' + k });
-        }).join('');
+        if (sel === 'req') card = '<div class="l-card">' + lookHead('inbox', 'v-attention', 'בקשות פגישה') + '<div class="l-rows">' + reqRows.slice(0, 4).join('') + '</div>' + lookDoor('inbox', 'לכל הבקשות', 'mcat:requests') + '</div>';
+        if (sel === 'msg') card = '<div class="l-card">' + lookHead('chat', 'v-trainee', 'הודעות') + '<div class="l-rows">' + msgRows.join('') + '</div>' + lookDoor('chat', "לכל הצ'אטים", 'go:chat') + '</div>';
+        if (sel === 'need') card = '<div class="l-card">' + lookHead('priority', 'v-attention', 'נדרש טיפול') + '<div class="l-rows">' + needRows.join('') + '</div>' + lookDoor('people', 'לכולם', 'go:clients:needs') + '</div>';
+        var up = ['michal', 'yossi', 'daniel'].map(meetRow).join('');
         return '<div class="n-greet"><h2>' + greet() + ', יואב</h2><p>' + (tiles.length ? waitLine() : 'כרגע אף אחד לא מחכה לך') + '</p></div>' +
           (tiles.length ? counter(tiles, sel, 'htile') : '') + card +
-          '<h3 class="n-sech">הפגישות הקרובות</h3><div class="n-rest">' + up + door('calendar', 'לכל הפגישות', 'go:meetings') + '</div>';
+          '<div class="l-card">' + lookHead('calendar', 'v-coach', 'הפגישות הקרובות') + '<div class="l-rows">' + up + '</div>' + lookDoor('calendar', 'לכל הפגישות', 'go:meetings') + '</div>';
       },
       clients: function (ph) {
         var needsOnly = !!ph.clientsNeeds, nNeeds = CLIENTS.filter(function (c) { return clientReasons(c.id).length; }).length;
