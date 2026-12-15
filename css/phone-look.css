@@ -147,3 +147,20 @@
 /* trainee workouts */
 .n-wo { align-items: center; }
 .n-cardio .ic { background: var(--card); border-radius: calc(12px * var(--k)); box-shadow: var(--sh-bump); width: calc(38px * var(--k)); height: calc(38px * var(--k)); }
+
+/* trainee nutrition: the measurements list */
+.e-meas { margin-top: 0; margin-bottom: calc(14px * var(--k)); padding: calc(18px * var(--k)) calc(20px * var(--k)) calc(14px * var(--k)); }
+.e-meas .nm { display: block; font-family: var(--fd); font-weight: 600; font-size: calc(22px * var(--k)); line-height: 1.2; }
+.e-meas .big { display: flex; align-items: baseline; gap: calc(8px * var(--k)); margin-top: calc(6px * var(--k)); }
+.e-meas .big b { font-family: var(--fn); font-size: calc(34px * var(--k)); line-height: 1; white-space: nowrap; direction: ltr; }
+.e-meas .big span { font-size: calc(13px * var(--k)); color: var(--muted); }
+.e-meas .lbl { margin: calc(12px * var(--k)) 0 calc(4px * var(--k)); font-size: calc(12px * var(--k)); color: var(--muted); }
+.e-mrow { position: relative; display: flex; align-items: center; gap: calc(12px * var(--k)); min-height: calc(30px * var(--k)); font-size: calc(14px * var(--k)); }
+.e-mrow .dot { position: relative; width: calc(9px * var(--k)); height: calc(9px * var(--k)); border-radius: 999px; border: 1.5px solid var(--muted); background: var(--card); flex: none; z-index: 1; }
+.e-mrow.now .dot { background: var(--coach); border-color: var(--coach); }
+.e-mrow + .e-mrow::before { content: ''; position: absolute; inset-inline-start: calc(5px * var(--k)); bottom: 50%; height: calc(30px * var(--k)); width: 1.5px; background: var(--borderStrong); }
+.e-mrow .dt { width: calc(46px * var(--k)); color: var(--muted); }
+.e-mrow b { flex: 1; font-weight: 700; }
+.e-mrow .dl { font-weight: 700; direction: ltr; }
+.e-mall { display: flex; align-items: center; justify-content: center; gap: calc(4px * var(--k)); width: 100%; margin-top: calc(10px * var(--k)); font-size: calc(13px * var(--k)); font-weight: 700; color: var(--ink); }
+.e-mall svg { width: calc(16px * var(--k)); height: calc(16px * var(--k)); }

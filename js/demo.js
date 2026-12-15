@@ -463,6 +463,20 @@
   }
   function mealLate(m) { var end = m.time.split('–')[1]; if (!end) return ''; var hm = end.split(':'), d = new Date(), e = new Date(); e.setHours(+hm[0], +hm[1], 0, 0); return d > e ? '<p class="n-late">הזמן המומלץ עבר ב-' + end + ' — אפשר לסמן גם עכשיו.</p>' : ''; }
 
+  // The measurements as the app shows them now: a card per place, the change since the first, then each measurement on a rail.
+  // rows: [day offset, cm, change from the one before ('' for the first)]
+  function measCard(name, since, firstOff, rows, total) {
+    var list = rows.map(function (r, i) {
+      return '<div class="e-mrow' + (i === 0 ? ' now' : '') + '"><i class="dot"></i><span class="dt">' + dm(r[0]) + '</span><b>' + r[1] + ' ס"מ</b><span class="dl">' + r[2] + '</span></div>';
+    }).join('');
+    return '<div class="l-card e-meas"><b class="nm">' + name + '</b><div class="big"><b>' + since + '</b><span>ס"מ מאז המדידה הראשונה ב-' + dm(firstOff) + '</span></div>' +
+      '<p class="lbl">כל מדידה, ובכמה זזה מהקודמת</p><div class="e-rail">' + list + '</div>' +
+      (total > rows.length ? '<button class="e-mall" data-act="noop">' + icon('expand', 'bi') + 'לכל ' + total + ' המדידות</button>' : '') + '</div>';
+  }
+  function measList() {
+    return measCard('מותן', '+1.5', -81, [[-11, '83.5', '+0.3'], [-25, '83.2', '+0.3'], [-39, '82.9', '+0.3'], [-53, '82.6', '+0.3']], 6) +
+      measCard('ירך', '+0.8', -67, [[-11, '58.8', '+0.2'], [-25, '58.6', '+0.2'], [-39, '58.4', '+0.2'], [-53, '58.2', '+0.2'], [-67, '58.0', '']], 5);
+  }
   var trainee = {
     tabs: [['today', 'today', 'בית'], ['nutrition', 'restaurant', 'תזונה'], ['workouts', 'fitness', 'אימונים'], ['meetings', 'calendar', 'פגישות'], ['chat', 'chat', "צ'אט"]],
     topbar: function (ph) {
@@ -508,7 +522,7 @@
             (open ? '<div class="body"><i class="k-div"></i>' + sources(m, i) + (m.eaten ? '<div class="k-eatrow"><span class="eaten">' + icon('check-circle-fill', 'bi') + 'נאכל</span><button class="undo" data-act="uneat:' + i + '">הורד סימון</button></div>' : '<button class="k-eatctl" data-act="eat:' + i + '">סמן שאכלת</button>') + '</div>' : '') + '</div>';
         }).join('');
         return screenTitle('תזונה') + '<p class="n-goal">חיטוב · 2000 קלוריות</p>' + sectionTitle('הארוחה הבאה') + next +
-          '<div class="k-gap8"></div>' + sectionTitle('היקפים') + pane('measures', ph, 'var_measures') + FOOTNOTE +
+          '<div class="k-gap8"></div>' + sectionTitle('היקפים') + measList() +
           '<div class="k-gap20"></div>' + sectionTitle('התפריט המלא') + '<p class="k-dayname">יום רגיל</p>' + tiles;
       },
       workouts: function (ph) {
