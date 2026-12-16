@@ -17,7 +17,7 @@
   ];
   function client(id) { for (var i = 0; i < CLIENTS.length; i++) if (CLIENTS[i].id === id) return CLIENTS[i]; return CLIENTS[1]; }
   var MEETINGS = {                                                  // פגישות המאמן (mock_data) — לגיליון "לפרטי הפגישה"
-    michal: { cl: 'michal', dd: '14', mon: 'ספט׳', date: '14/09/2026', topic: 'לקיחת היקפים + תמונות', time: '17:30', dur: 45, platform: 'פרונטלי', place: 'הרצליה פיתוח', synced: true },
+    michal: { cl: 'michal', dd: '14', mon: 'ספט׳', date: '14/09/2026', topic: 'לקיחת היקפים + תמונות מעקב', time: '17:30', dur: 45, platform: 'פרונטלי', place: 'הרצליה פיתוח', synced: true },
     yossi:  { cl: 'yossi',  dd: '20', mon: 'ספט׳', date: '20/09/2026', topic: 'עדכון תוכנית אימונים', time: '11:00', dur: 30, platform: 'טלפון' },
     daniel: { cl: 'daniel', dd: '21', mon: 'ספט׳', date: '21/09/2026', topic: 'בדיקת התקדמות + עדכון תפריט', time: '10:00', dur: 60, platform: 'טלפון' },
     danielrec: { cl: 'daniel', dd: '14', mon: 'ספט׳', date: '14/09/2026', topic: 'פגישת מעקב', time: '10:00', dur: 30, platform: 'טלפון', footer: 'פגישה קבועה, כל שבוע. יש עוד 8 כאלה ביומן.' },
@@ -87,7 +87,7 @@
   function cav(cl, size, ring) { return av(cl.c, cl.ini, size, ring, null, cl.pic); }
   function nextMeal() { for (var i = 0; i < S.meals.length; i++) if (!S.meals[i].eaten) return S.meals[i]; return null; }
   function lastEaten() { for (var i = S.meals.length - 1; i >= 0; i--) if (S.meals[i].eaten) return S.meals[i]; return null; }
-  function danielReasons() { return S.weightLogged ? [] : ['אין עדכון משקל השבוע']; }   // סיבה אחת, כדי שעדכון משקל בטלפון של המתאמן יוריד אותו מהרשימה אצל המאמן
+  function danielReasons() { return S.weightLogged ? [] : ['אין שקילה השבוע']; }   // סיבה אחת, כדי שעדכון משקל בטלפון של המתאמן יוריד אותו מהרשימה אצל המאמן
   function needsCount() { return (danielReasons().length ? 1 : 0) + 1; }
   function clientReasons(id) { return id === 'daniel' ? danielReasons() : id === 'ron' ? ['נדרשים היקפים'] : []; }
   function unreadTotal() { return S.unreadByTrainer + S.ronUnread; }
