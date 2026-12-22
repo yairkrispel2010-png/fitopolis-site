@@ -1159,7 +1159,7 @@
     else if (p[0] === 'sheetclose') { ph.sheetKind = null; }
     else if (p[0] === 'typing') { ph.typing = true; ph.navOpen = false; ph.scrollTop = 9999; }
     else if (p[0] === 'typingoff') { ph.typing = false; }
-    else if (p[0] === 'ptab') { ph.profileTab = p[1]; ph.scrollTop = 0; }
+    else if (p[0] === 'ptab') { ph.profileTab = p[1]; var bar = ph.stage.querySelector('.n-tabs'); if (bar) ph.scrollTop = Math.min(ph.stage.scrollTop, Math.max(0, bar.offsetTop - 12)); }
     else if (p[0] === 'mcat' || p[0] === 'pcat' || p[0] === 'ncat') {
       var key2 = p[0] === 'mcat' ? 'meetCat' : p[0] === 'pcat' ? 'payCat' : 'tMeetCat';
       if (p[0] === 'mcat' && ph.screen !== 'meetings') { ph.screen = 'meetings'; ph.meetCat = p[1]; ph.navOpen = false; ph.scrollTop = 0; }
