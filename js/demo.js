@@ -267,7 +267,7 @@
   }
   function counter(tiles, sel, prefix, trainee) {
     return '<div class="n-count' + (trainee ? ' trainee' : '') + '">' + tiles.map(function (t) {
-      return '<button class="n-tile' + (t[0] === sel ? ' on' : '') + '" data-act="' + prefix + ':' + t[0] + '"' + (t[3] ? ' aria-label="' + t[3] + '"' : '') + '>' + (t[4] ? '<span class="done">' + icon('check', 'bi') + '</span>' : '') + '<span class="num">' + t[1] + '</span><span class="lbl">' + t[2] + '</span></button>';
+      return '<button class="n-tile' + (t[0] === sel ? ' on' : '') + '" data-act="' + prefix + ':' + t[0] + '"' + (t[3] ? ' aria-label="' + t[3] + '"' : '') + '>' + (t[4] ? '<span class="done">' + icon('check', 'bi') + '</span>' : '') + (t[5] ? '<span class="due">!</span>' : '') + '<span class="num">' + t[1] + '</span><span class="lbl">' + t[2] + '</span></button>';
     }).join('') + '</div>';
   }
   function seg(opts, sel, prefix) { return '<div class="n-seg">' + opts.map(function (o) { return '<button class="' + (o[0] === sel ? 'on' : '') + '" data-act="' + prefix + ':' + o[0] + '">' + o[1] + ' <b>' + o[2] + '</b></button>'; }).join('') + '</div>'; }
@@ -306,7 +306,7 @@
       return '<span class="k-wm" dir="ltr">' + wordmark() + '</span>' +
         '<button class="k-tbtn" aria-label="התראות">' + icon('bell', 'bi v-coach') + (unreadTotal() || requestsCount() ? '<i class="k-dot"></i>' : '') + '</button>' +
         '<button class="k-tbtn" data-act="flip" aria-label="מעבר לממשק המתאמן">' + icon('swap', 'bi v-system') + '</button>' +
-        (ph.screen === 'meetings' ? '<button class="k-tbtn" aria-label="הגדרות">' + icon('settings', 'bi v-system') + '</button>' : '') +
+        (ph.screen === 'meetings' || ph.screen === 'chat' ? '<button class="k-tbtn" aria-label="הגדרות">' + icon('settings', 'bi v-system') + '</button>' : '') +
         '<span class="k-me ring-coach pic" aria-hidden="true"><i><svg class="k-face" viewBox="0 0 100 100"><use href="#a-yoav"/></svg></i></span>';
     },
     screens: {
@@ -389,7 +389,7 @@
           { cl: client('shira'), pv: 'תיאום פגישה · הצעה חלופית - ממתין לאישור', t: 'אתמול', n: 0 }
         ];
         var unreadOnly = ph.chatSeg === 'unread', nUnread = rows.filter(function (r) { return r.n; }).length;
-        return screenTitle("צ'אט") + '<div class="k-gap8"></div>' + '<div class="n-segrow">' + seg([['all', 'הכל', rows.length], ['unread', 'לא נקראו', nUnread]], unreadOnly ? 'unread' : 'all', 'chatseg') + '</div>' +
+        return screenTitle("צ'אט") + '<div class="k-gap8"></div>' + '<div class="n-segrow">' + seg([['unread', 'לא נקראו', nUnread], ['all', 'הכל', rows.length]], unreadOnly ? 'unread' : 'all', 'chatseg') + '</div>' +
           rows.filter(function (r) { return !unreadOnly || r.n; }).map(function (r) {
             return '<div class="n-card n-chatrow" role="button" tabindex="0" data-act="' + (r.act || 'noop') + '"><span class="avw">' + bigAv(r.cl, 46) + (r.online ? '<i class="online"></i>' : '') + '</span><span class="txt"><b>' + r.cl.name + '</b><span>' + esc(r.pv) + '</span></span><span class="meta"><time>' + r.t + '</time>' + (r.n ? '<i class="n-cpill coach">' + r.n + '</i>' : '') + '</span></div>';
           }).join('');
@@ -462,8 +462,21 @@
     return { parts: parts, macros: macros };
   }
   function mealLate(m) { var end = m.time.split('–')[1]; if (!end) return ''; var hm = end.split(':'), d = new Date(), e = new Date(); e.setHours(+hm[0], +hm[1], 0, 0); return d > e ? '<p class="n-late">הזמן המומלץ עבר ב-' + end + ' — אפשר לסמן גם עכשיו.</p>' : ''; }
-  function shelf(ic, voice, title, line, act, extra) { return '<button class="n-shelf" data-act="' + act + '"><span class="lead">' + icon(ic, 'bi ' + voice) + '</span><span class="txt"><b>' + title + '</b>' + (line ? '<span>' + line + '</span>' : '') + '</span>' + (extra || '') + icon('expand', 'bi chev') + '</button>'; }
 
+  // The measurements as the app shows them now: a card per place, the change since the first, then each measurement on a rail.
+  // rows: [day offset, cm, change from the one before ('' for the first)]
+  function measCard(name, since, firstOff, rows, total) {
+    var list = rows.map(function (r, i) {
+      return '<div class="e-mrow' + (i === 0 ? ' now' : '') + '"><i class="dot"></i><span class="dt">' + dm(r[0]) + '</span><b>' + r[1] + ' ס"מ</b><span class="dl">' + r[2] + '</span></div>';
+    }).join('');
+    return '<div class="l-card e-meas"><b class="nm">' + name + '</b><div class="big"><b>' + since + '</b><span>ס"מ מאז המדידה הראשונה ב-' + dm(firstOff) + '</span></div>' +
+      '<p class="lbl">כל מדידה, ובכמה זזה מהקודמת</p><div class="e-rail">' + list + '</div>' +
+      (total > rows.length ? '<button class="e-mall" data-act="noop">' + icon('expand', 'bi') + 'לכל ' + total + ' המדידות</button>' : '') + '</div>';
+  }
+  function measList() {
+    return measCard('מותן', '+1.5', -81, [[-11, '83.5', '+0.3'], [-25, '83.2', '+0.3'], [-39, '82.9', '+0.3'], [-53, '82.6', '+0.3']], 6) +
+      measCard('ירך', '+0.8', -67, [[-11, '58.8', '+0.2'], [-25, '58.6', '+0.2'], [-39, '58.4', '+0.2'], [-53, '58.2', '+0.2'], [-67, '58.0', '']], 5);
+  }
   var trainee = {
     tabs: [['today', 'today', 'בית'], ['nutrition', 'restaurant', 'תזונה'], ['workouts', 'fitness', 'אימונים'], ['meetings', 'calendar', 'פגישות'], ['chat', 'chat', "צ'אט"]],
     topbar: function (ph) {
@@ -478,28 +491,26 @@
       today: function (ph) {
         var eaten = S.meals.filter(function (m) { return m.eaten; }).length, total = S.meals.length, nm = nextMeal();
         var sel = ph.tTile || 'meals';
-        var tiles = [['meals', eaten + '<small>/' + total + '</small>', 'ארוחות היום', null, eaten === total], ['workouts', (S.workoutDone ? 1 : 0) + '<small>/3</small>', 'אימונים השבוע'], ['weight', '<i>ק"ג</i>' + (S.weightLogged ? '76.5' : '76.8'), 'משקל', null, S.weightLogged]];
+        var tiles = [['meals', eaten + '<small>/' + total + '</small>', 'ארוחות היום', null, eaten === total], ['workouts', (S.workoutDone ? 1 : 0) + '<small>/3</small>', 'אימונים השבוע'], ['weight', '<i>ק"ג</i>' + (S.weightLogged ? '76.5' : '76.8'), 'משקל', null, S.weightLogged, !S.weightLogged]];
         var out = '';
-        if (S.unreadByTrainee) out += shelf('campaign', 'v-coach', 'הודעה מהמאמן', esc(lastTrainerText()), 'go:chat', '<i class="n-cpill coach">' + S.unreadByTrainee + '</i>');
+        var strip = S.unreadByTrainee ? '<button class="e-strip" data-act="go:chat">' + icon('campaign', 'bi v-coach') + '<span class="txt"><b>יואב שלח לך הודעה</b><span>' + esc(lastTrainerText()) + '</span></span>' + chevBump() + '</button>' : '';
         // הארוחה
         if (sel === 'meals') {
-          if (nm) { var b = mealOpenBody(nm); out += '<div class="n-open"><div class="n-slbl">' + icon('restaurant', 'bi v-coach') + 'הארוחה הבאה</div><div class="n-mrow"><b>' + nm.name + '</b><span class="n-tchip">' + icon('schedule', 'bi v-coach') + nm.time + '</span></div>' + mealLate(nm) + b.parts + '<button class="n-eat" data-act="eatnext">' + icon('check-circle', 'bi') + 'סמן שאכלת</button>' + b.macros + door('restaurant', 'לתפריט המלא', 'go:nutrition') + '</div>'; }
-          else out += '<div class="n-open nofoot"><div class="n-slbl">' + icon('restaurant', 'bi v-coach') + 'הארוחות של היום</div><p class="n-late" style="font-size:calc(15px * var(--k));color:var(--ink)">סיימת את כל הארוחות של היום. הארוחה הבאה תהיה מחר.</p>' + door('restaurant', 'לתפריט המלא', 'go:nutrition') + '</div>';
-        } else out += shelf('restaurant', 'v-coach', nm ? nm.name : 'הארוחות של היום', nm ? 'הארוחה הבאה · ' + nm.time : 'סיימת את כל הארוחות של היום', 'ttile:meals');
+          if (nm) { var b = mealOpenBody(nm); out += '<div class="n-open"><div class="n-slbl">' + icon('restaurant', 'bi v-coach') + 'הארוחה הבאה</div><div class="n-mrow"><b>' + nm.name + '</b><span class="n-tchip">' + icon('schedule', 'bi v-coach') + nm.time + '</span></div>' + mealLate(nm) + b.parts + '<button class="n-eat" data-act="eatnext">' + icon('check-circle', 'bi') + 'סמן שאכלת</button>' + b.macros + lookDoor('restaurant', 'לתפריט המלא', 'go:nutrition') + '</div>'; }
+          else out += '<div class="n-open nofoot"><div class="n-slbl">' + icon('restaurant', 'bi v-coach') + 'הארוחות של היום</div><p class="n-late" style="font-size:calc(15px * var(--k));color:var(--ink)">סיימת את כל הארוחות של היום. הארוחה הבאה תהיה מחר.</p>' + lookDoor('restaurant', 'לתפריט המלא', 'go:nutrition') + '</div>';
+        }
         // האימון
         var woName = S.workoutDone ? 'אימון C – רגליים' : 'אימון A – חזה + כתפיים', woLine = 'המאמן קבע: ' + wd(-1) + ' עד ' + wd(1);
         if (sel === 'workouts') out += '<div class="n-open nofoot"><div class="n-slbl">' + icon('fitness', 'bi v-coach') + 'האימון הבא</div><div class="n-mrow"><b>' + woName + '</b></div><p class="n-late">' + (S.workoutDone ? 'השלמת את האימון היום ✓' : woLine) + '</p><div class="n-gap16"></div>' + (S.workoutDone ? '' : '<button class="n-big" data-act="go:workout">' + icon('play', 'bi') + 'התחל אימון</button>') + '</div>';
-        else out += shelf('fitness', 'v-coach', woName, S.workoutDone ? 'השלמת את האימון היום ✓' : woLine, 'ttile:workouts');
         // השקילה
         if (!S.weightLogged) {
           if (sel === 'weight') out += '<div class="n-open nofoot"><div class="n-slbl">' + icon('weight', 'bi v-attention') + 'שקילה</div><div class="n-mrow"><b>מחכה מאתמול</b></div><p class="n-late">המאמן שלך ביקש שקילה פעם בשבוע.</p><div class="n-gap16"></div><button class="n-big" data-act="weight">' + icon('weight', 'bi') + 'הזנת משקל</button></div>';
-          else out += shelf('weight', 'v-attention', 'שקילה', 'מחכה מאתמול', 'ttile:weight');
         }
-        var prows = '<div class="n-prows">' + [['weight', 'משקל גוף', (S.weightLogged ? '76.5' : '76.8') + ' ק"ג', 'ttile:weight'], ['chart', 'היקפים', 'מותן 83.5 ס"מ', 'go:nutrition'], ['fitness', 'כוח', '+18%', 'go:workouts']].map(function (r) {
-          return '<button class="n-prow" data-act="' + r[3] + '">' + icon(r[0], 'bi') + '<b>' + r[1] + '</b><span>' + r[2] + '</span>' + icon('chev-l', 'bi chev') + '</button>';
+        var prows = '<div class="l-card e-prows">' + [['weight', 'משקל גוף', (S.weightLogged ? '76.5' : '76.8') + ' ק"ג · לפני חודש 78.5', 'ttile:weight'], ['ruler', 'היקפים', 'מותן 83.5 · ירך 58.8 ס"מ', 'go:nutrition'], ['fitness', 'כוח', '10 תרגילים במעקב', 'go:workouts']].map(function (r) {
+          return '<button class="e-prow" data-act="' + r[3] + '"><span class="l-bump sq">' + icon(r[0], 'bi v-coach') + '</span><span class="txt"><b>' + r[1] + '</b><span>' + r[2] + '</span></span>' + chevBump() + '</button>';
         }).join('') + '</div>';
-        return '<div class="n-greet"><h2>' + greet() + ', דניאל</h2><p>' + waitLine() + '</p></div>' + counter(tiles, sel, 'ttile', true) + out +
-          '<h3 class="n-sech" style="margin-top:calc(22px * var(--k))">מעקב התקדמות</h3>' + prows + '<p class="n-fnote">הגרפים נבנים מהנתונים שמוזנים — שלך ושל המאמן. ככל שמזינים יותר, הם ברורים ומדויקים יותר.</p>';
+        return '<div class="n-greet"><h2>' + greet() + ', דניאל</h2><p>' + waitLine() + '</p></div>' + strip + counter(tiles, sel, 'ttile', true) + out +
+          '<h3 class="n-sech" style="margin-top:calc(22px * var(--k))">מעקב התקדמות</h3>' + prows;
       },
       nutrition: function (ph) {
         var nm = nextMeal(), next;
@@ -511,12 +522,12 @@
             (open ? '<div class="body"><i class="k-div"></i>' + sources(m, i) + (m.eaten ? '<div class="k-eatrow"><span class="eaten">' + icon('check-circle-fill', 'bi') + 'נאכל</span><button class="undo" data-act="uneat:' + i + '">הורד סימון</button></div>' : '<button class="k-eatctl" data-act="eat:' + i + '">סמן שאכלת</button>') + '</div>' : '') + '</div>';
         }).join('');
         return screenTitle('תזונה') + '<p class="n-goal">חיטוב · 2000 קלוריות</p>' + sectionTitle('הארוחה הבאה') + next +
-          '<div class="k-gap8"></div>' + sectionTitle('היקפים') + pane('measures', ph, 'var_measures') + FOOTNOTE +
+          '<div class="k-gap8"></div>' + sectionTitle('היקפים') + measList() +
           '<div class="k-gap20"></div>' + sectionTitle('התפריט המלא') + '<p class="k-dayname">יום רגיל</p>' + tiles;
       },
       workouts: function (ph) {
         var nextName = S.workoutDone ? 'אימון C – רגליים' : 'אימון A – חזה + כתפיים', nextMin = S.workoutDone ? 62 : 58;
-        var next = sectionTitle('האימון הבא') + '<div class="n-card" style="padding:calc(16px * var(--k));margin-bottom:0"><div class="n-wo">' + icon('fitness', 'bi') + '<span><b>' + nextName + '</b><small>לקח ' + nextMin + ' דקות בפעם הקודמת שביצעת אימון זה</small></span></div><div class="n-gap16"></div>' +
+        var next = sectionTitle('האימון הבא') + '<div class="n-card" style="padding:calc(16px * var(--k));margin-bottom:0"><div class="n-wo"><span class="l-bump sq">' + icon('fitness', 'bi v-coach') + '</span><span><b>' + nextName + '</b><small>לקח ' + nextMin + ' דקות בפעם הקודמת שביצעת אימון זה</small></span></div><div class="n-gap16"></div>' +
           (S.workoutDone ? '<div class="k-donebar">' + icon('check-circle-fill', 'bi v-trainee') + 'השלמת את האימון היום</div>' : '<button class="n-big" data-act="go:workout">' + icon('play', 'bi') + 'התחל אימון</button>') + '</div>';
         var left = 3 - S.aerobic;
         var cardio = '<div class="n-cardio"><span class="ic">' + icon('run', 'bi') + '</span><span class="txt"><b>' + (left ? 'אירובי: נשארו ' + left + ' השבוע' : 'סיימת את האירובי השבוע ✓') + '</b><small>ריצה · 30 דק׳ בכל פעם</small><span class="n-dashes">' + [0, 1, 2].map(function (i) { return '<i' + (i < S.aerobic ? ' class="on"' : '') + '></i>'; }).join('') + '</span></span>' +

@@ -78,7 +78,7 @@
 
 /* ── מסך המתאמנים: מה ששקוע (חיפוש, מגש המסנן, בלוק הפגישה) ומה שבולט (הנבחר, הארכיון, התאריך, "לפרטי הפגישה") ── */
 .dp { --sh-sunk: inset 0 calc(8px * var(--k)) calc(12px * var(--k)) calc(-6px * var(--k)) rgba(80, 64, 48, 0.22); }
-.k-stitle i { background: #D9D3CA; }
+.k-stitle i, .k-sec i { background: #D9D3CA; }
 .k-search { background: var(--cardAlt); border: 0; border-radius: calc(18px * var(--k)); box-shadow: var(--sh-sunk); padding: calc(14px * var(--k)) calc(16px * var(--k)); }
 .n-seg { background: var(--cardAlt); border-radius: calc(20px * var(--k)); box-shadow: var(--sh-sunk); }
 .n-seg button.on { background: var(--card); border-radius: calc(16px * var(--k)); box-shadow: var(--sh-bump); }
@@ -130,3 +130,37 @@
 .t-notes button svg { width: calc(18px * var(--k)); height: calc(18px * var(--k)); }
 .t-chat { display: flex; width: 100%; justify-content: center; align-items: center; gap: calc(8px * var(--k)); margin-top: calc(18px * var(--k)); min-height: calc(50px * var(--k)); border-radius: 999px; background: var(--coach); color: #fff; font-weight: 700; font-size: calc(16px * var(--k)); box-shadow: var(--sh-look); }
 .t-chat svg { width: calc(20px * var(--k)); height: calc(20px * var(--k)); }
+
+/* trainee home */
+.e-strip { display: flex; align-items: center; gap: calc(12px * var(--k)); width: 100%; margin-top: calc(16px * var(--k)); padding: calc(14px * var(--k)) calc(16px * var(--k)); background: color-mix(in srgb, var(--coach) 13%, var(--card)); border-radius: calc(22px * var(--k)); box-shadow: var(--sh-look); box-sizing: border-box; text-align: start; }
+.e-strip > svg { width: calc(24px * var(--k)); height: calc(24px * var(--k)); flex: none; }
+.e-strip .txt, .e-prow .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.e-strip .txt b, .e-prow .txt b { font-size: calc(16px * var(--k)); font-weight: 700; line-height: 1.35; color: var(--ink); }
+.e-strip .txt span, .e-prow .txt span { font-size: calc(14px * var(--k)); line-height: 1.4; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dp[data-side="trainee"] .n-opt, .dp[data-side="trainee"] .n-macros .m { background: var(--cardAlt); }
+.n-open .l-door { margin-top: calc(14px * var(--k)); }
+.e-prows { padding: 0; overflow: hidden; margin-top: calc(10px * var(--k)); }
+.e-prow { display: flex; align-items: center; gap: calc(12px * var(--k)); width: 100%; padding: calc(14px * var(--k)) calc(16px * var(--k)); text-align: start; box-sizing: border-box; }
+.e-prow + .e-prow { border-top: 1px solid var(--border); }
+.n-tile .due { position: absolute; top: calc(6px * var(--k)); inset-inline-end: calc(6px * var(--k)); width: calc(18px * var(--k)); height: calc(18px * var(--k)); border-radius: 999px; background: var(--attention); color: #FFFFFF; font-size: calc(12px * var(--k)); font-weight: 800; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
+
+/* trainee workouts */
+.n-wo { align-items: center; }
+.n-cardio .ic { background: var(--card); border-radius: calc(12px * var(--k)); box-shadow: var(--sh-bump); width: calc(38px * var(--k)); height: calc(38px * var(--k)); }
+
+/* trainee nutrition: the measurements list */
+.e-meas { margin-top: 0; margin-bottom: calc(14px * var(--k)); padding: calc(18px * var(--k)) calc(20px * var(--k)) calc(14px * var(--k)); }
+.e-meas .nm { display: block; font-family: var(--fd); font-weight: 600; font-size: calc(22px * var(--k)); line-height: 1.2; }
+.e-meas .big { display: flex; align-items: baseline; gap: calc(8px * var(--k)); margin-top: calc(6px * var(--k)); }
+.e-meas .big b { font-family: var(--fn); font-size: calc(34px * var(--k)); line-height: 1; white-space: nowrap; direction: ltr; }
+.e-meas .big span { font-size: calc(13px * var(--k)); color: var(--muted); }
+.e-meas .lbl { margin: calc(12px * var(--k)) 0 calc(4px * var(--k)); font-size: calc(12px * var(--k)); color: var(--muted); }
+.e-mrow { position: relative; display: flex; align-items: center; gap: calc(12px * var(--k)); min-height: calc(30px * var(--k)); font-size: calc(14px * var(--k)); }
+.e-mrow .dot { position: relative; width: calc(9px * var(--k)); height: calc(9px * var(--k)); border-radius: 999px; border: 1.5px solid var(--muted); background: var(--card); flex: none; z-index: 1; }
+.e-mrow.now .dot { background: var(--coach); border-color: var(--coach); }
+.e-mrow + .e-mrow::before { content: ''; position: absolute; inset-inline-start: calc(5px * var(--k)); bottom: 50%; height: calc(30px * var(--k)); width: 1.5px; background: var(--borderStrong); }
+.e-mrow .dt { width: calc(46px * var(--k)); color: var(--muted); }
+.e-mrow b { flex: 1; font-weight: 700; }
+.e-mrow .dl { font-weight: 700; direction: ltr; }
+.e-mall { display: flex; align-items: center; justify-content: center; gap: calc(4px * var(--k)); width: 100%; margin-top: calc(10px * var(--k)); font-size: calc(13px * var(--k)); font-weight: 700; color: var(--ink); }
+.e-mall svg { width: calc(16px * var(--k)); height: calc(16px * var(--k)); }
