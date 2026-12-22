@@ -1,4 +1,6 @@
 /* ═══ הדפים שמאחורי ארבעת הריבועים בדף המתאמן (js/demo-tiles.js). המידות מהאפליקציה: שורה 56, ענב 22, כרטיס 28 ═══ */
+/* הכותרת וכפתור החזרה נשארים במקום כשגוללים, כמו באפליקציה */
+.is-build .n-phead { position: sticky; top: 0; z-index: 4; background: #F4F1EC; }
 .d-head .tt { flex: 1; display: flex; flex-direction: column; text-align: start; }
 .d-head .tt b { flex: none; line-height: 1.2; } .d-head .tt small { font-size: calc(14px * var(--k)); color: var(--muted); line-height: 1.3; }
 .d-body { padding: calc(6px * var(--k)) calc(18px * var(--k)) calc(30px * var(--k)); text-align: start; }

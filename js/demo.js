@@ -371,7 +371,7 @@
           body = '<p class="t-week">השבוע • א׳ ' + dm(-todayIdx) + ' עד ש׳ ' + dm(6 - todayIdx) + '</p><div class="t-grid">' +
             tile('תזונה', 'd-nut', '<div class="t-num"><b>' + eatenToday + '</b><span>מתוך ' + S.meals.length + ' ארוחות היום</span></div>' + dots(D.daysDone('m')), '<span class="warn">אתמול סימן ' + yest[0] + ' מתוך ' + yest[1] + '</span>') +
             tile('אימונים', 'd-wos', '<div class="t-num"><b>' + doneWos() + '</b><span>מתוך ' + S.wo.list.length + ' השבוע</span></div>' + dots(D.daysDone('w')), S.wo.aer ? '<span>' + esc(S.wo.aer.kind) + ' • ' + S.aerobic + ' מתוך ' + S.wo.aer.times + '</span>' : '') +
-            tile('משקל', 'd-wgt', '<div class="t-num big"><b>' + w + '</b><span>ק"ג</span></div><div class="t-delta">' + (wd < 0 ? '↓ ' : '↑ ') + D.num(Math.abs(wd)) + ' ק"ג בחודש</div>', S.weightLogged ? '' : '<span class="warn">לא נשקל מאז ' + dm(-9) + '</span>', S.weightLogged ? '' : 'alert') +
+            tile('משקל', 'd-wgt', '<div class="t-num big"><b>' + w + '</b><span>ק"ג</span></div><div class="t-delta">' + (wd < 0 ? '↓ ' : '↑ ') + D.num(Math.abs(wd)) + ' ק"ג בחודש</div>', S.weightLogged ? '' : '<span class="warn">לא נשקל מאז ' + dm(D.last(wm).off) + '</span>', S.weightLogged ? '' : 'alert') +
             tile('היקפים', 'd-mea', '<div class="t-rows">' + S.tracks.map(function (t) { var n = t.pts.length, d = t.pts[n - 1].kg - t.pts[n - 2].kg; return '<span><i>' + t.name + '</i><b>' + t.pts[n - 1].kg.toFixed(1) + '</b><small class="' + (D.tone(d) || 'flat') + '">' + D.sign(d) + '</small></span>'; }).join('') + '</div>', '<span class="add">+ הזנת מדידה</span>') +
             '</div><h3 class="n-psec later">הערות</h3><div class="t-notes"><small>הערות קבועות</small><p>אלרגיה לאגוזים. אימונים ביתיים בלבד. פגישות בשיחת וידאו בלבד.</p><button data-act="noop">' + icon('edit', 'bi') + 'עריכה</button></div>' +
             '<button class="t-chat" data-act="go:thread">' + icon('chat', 'bi') + "לצ'אט</button>";
@@ -722,8 +722,9 @@
   function syncMore(ph) {
     if (!ph.more || !coarse) return;
     var el = ph.stage, max = el.scrollHeight - el.clientHeight;
-    var show = max > 24 && !ph.root.classList.contains('is-idle');
-    if (ph.more.hidden === show) ph.more.hidden = !show;
+    var idle = ph.root.classList.contains('is-idle'), show = max > 24 && !idle;
+    if (ph.more.hidden !== idle) ph.more.hidden = idle;
+    ph.more.style.visibility = show ? '' : 'hidden';                   // מסך קצר: הכפתור נעלם והמקום שלו נשאר, אחרת כל הדף קופץ
     if (show) {
       var up = el.scrollTop > max - 24;
       ph.more.classList.toggle('up', up);
