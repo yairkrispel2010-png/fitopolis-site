@@ -5,3 +5,7 @@
 .f-thumb { position: absolute; z-index: 0; pointer-events: none; will-change: transform; }
 .is-sliding > button.on { background: transparent !important; box-shadow: none !important; }
 .k-catbar .k-cat.is-folding { display: inline-flex; box-sizing: border-box; overflow: hidden; white-space: nowrap; flex: none; }
+.f-ghost { position: absolute; z-index: 1; overflow: hidden; pointer-events: none; will-change: opacity; }
+/* לחיצה: שכבה כהה מעל הצורה, בלי שינוי גודל */
+.f-ink { position: absolute; z-index: 2; overflow: hidden; pointer-events: none; }
+.f-ink > i { position: absolute; inset: 0; }

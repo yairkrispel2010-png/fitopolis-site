@@ -813,12 +813,18 @@
     var full = ph.screen === 'chat' && ph.side === 'trainee' || ph.screen === 'thread' || ph.screen === 'workout' || ph.screen === 'profile' || B.is(ph.screen);
     var page = '<div class="k-page' + (full ? ' full' : '') + (ph.side === 'trainer' ? ' trainer' : '') + '">' + screenFn(ph) + '</div>';
     // בדפי הבנייה מתעדכן רק מה שהשתנה; מעבר בין דפים מחליק מהצד
-    var here = ph.side + '|' + ph.screen, same = ph._here === here, slide = !same && ph._here && (B.is(ph.screen) || ph.dir === 'back') && ph.dir;
+    var here = ph.side + '|' + ph.screen, same = ph._here === here, from = ph._here && ph._here.split('|'), slide = !same && ph._here && (B.is(ph.screen) || ph.dir === 'back') && ph.dir;
+    // דף מלא (מתאמן, שיחה) נכנס מהצד וחוזר לשם; בין דפי הסרגל — חילוף הדרגתי
+    var tabs = app.tabs.map(function (t) { return t[0]; }), inTab = tabs.indexOf(ph.screen) >= 0, wasTab = !same && from && from[0] === ph.side && tabs.indexOf(from[1]) >= 0;
+    var deep = function (s) { return s === 'profile' || s === 'thread'; };
+    if (!slide && !same && from && from[0] === ph.side) slide = wasTab && deep(ph.screen) ? 'fwd' : inTab && deep(from[1]) ? 'back' : false;
+    var ghost = inTab && wasTab && !slide && !reduceMotion && !ph.counting && !ph.root.classList.contains('no-anim') ? F.lift(ph) : null;
     ph._here = here; ph.dir = null;
     var marks = same && ph._page !== page && !reduceMotion && !ph.root.classList.contains('no-anim') ? F.mark(ph) : null;
     if (ph._page !== page && same && B.is(ph.screen)) { B.patch(ph.stage, page, reduceMotion); ph._page = page; }
     if (ph._page !== page) { ph.stage.innerHTML = page; ph._page = page; ph.stage.scrollTop = ph.scrollTop || 0; }   // כתיבה ל-DOM רק כשמשהו השתנה — הלחיצה הראשונה על טאב רק פותחת את הבר
     if (marks) F.slide(ph, marks);
+    if (ghost) F.cross(ph, ghost);
     D.after(ph, reduceMotion);
     if (slide && !reduceMotion && ph.stage.animate) ph.stage.animate([{ opacity: 0, translate: (slide === 'back' ? 26 : -26) + 'px 0' }, { opacity: 1, translate: '0 0' }], { duration: 300, easing: 'cubic-bezier(.05,.7,.1,1)' });
     syncNav(ph, app, before);

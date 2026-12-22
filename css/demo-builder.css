@@ -125,7 +125,7 @@
 @media (hover: none) and (pointer: coarse) { .dp.is-build .dp-stage { overflow-y: auto; scroll-behavior: auto; } .dp.is-build .dp-more { display: none; } }
 
 /* לחיצה מורגשת, ותגובה לעכבר */
-.b-plus, .b-pen, .b-opt, .b-new, .b-hows button, .b-plan .go, .b-save { transition: scale 0.14s cubic-bezier(0.2, 0, 0, 1), background-color 0.18s, border-color 0.18s; } .b-plus:active, .b-pen:active, .b-opt:active, .b-new:active, .b-save:not(:disabled):active { scale: 0.97; }
+.b-plus, .b-pen, .b-opt, .b-new, .b-hows button, .b-plan .go, .b-save { transition: scale 0.14s cubic-bezier(0.2, 0, 0, 1), background-color 0.18s, border-color 0.18s; }
 @media (hover: hover) { .b-plus:hover, .b-new:hover, .b-plan .go:hover, .b-pen:hover { background: #D3E9EB; } .b-food:is(button):hover b { color: #0E7780; } }
 .flip-btn.nudge { animation: b-nudge 0.9s cubic-bezier(0.2, 0, 0, 1) 0.5s 3; } @keyframes b-nudge { 40% { scale: 1.07; box-shadow: 0 0 0 7px rgba(240, 124, 26, 0.24); } }
 .k-tbtn-me { border-radius: 999px; }

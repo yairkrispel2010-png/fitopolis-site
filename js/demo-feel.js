@@ -97,5 +97,48 @@
       c.animate([was[i] ? open(was[i]) : shut, now[i] ? open(now[i]) : shut], { duration: 450, easing: STD }).finished.then(end, end);
     });
   }
-  window.FitFeel = { wire: wire, mark: mark, slide: slide };
+  /* ── מעבר בין דפי הסרגל: הישן נעלם בזמן שהחדש מופיע, 300ms (home_screen.dart, AnimatedSwitcher) ── */
+  // הדף הישן עובר כמו שהוא לשכבה שמעל, בלי לחיצות, ונמחק בסוף
+  function lift(ph) {
+    var page = ph.stage.firstElementChild; if (!page) return null;
+    var st = ph.stage, top = st.scrollTop, g = document.createElement('div');
+    g.className = 'f-ghost'; g.setAttribute('aria-hidden', 'true'); g.inert = true;
+    g.style.cssText = 'left:' + st.offsetLeft + 'px;top:' + st.offsetTop + 'px;width:' + st.clientWidth + 'px;height:' + st.clientHeight + 'px';
+    [].forEach.call(page.querySelectorAll('[data-act]'), function (n) { n.removeAttribute('data-act'); });
+    page.style.marginTop = -top + 'px'; g.appendChild(page);
+    return g;
+  }
+  function cross(ph, g) {
+    [].forEach.call(ph.stage.parentNode.querySelectorAll('.f-ghost'), function (n) { n.remove(); });
+    ph.stage.parentNode.insertBefore(g, ph.stage.nextSibling);
+    var end = function () { g.remove(); };
+    g.animate({ opacity: [1, 0] }, { duration: 300, fill: 'both' }).finished.then(end, end);
+    ph.stage.animate({ opacity: [0, 1] }, { duration: 300 });
+  }
+
+  /* ── תגובה ללחיצה: המשטח מתכהה, והגודל לא משתנה (press_surface.dart) ──── */
+  // כרטיס: הדיו ב-6%. כפתור: צבע הכתב שלו ב-10%. שכבה נפרדת, כדי שתישאר גם כשהמסך מתחלף באמצע הלחיצה
+  function press(ph) {
+    var ink = null;
+    function off() {
+      if (!ink) return;
+      var n = ink, wait = Math.max(0, 90 - (performance.now() - n._t)); ink = null;
+      n.animate({ opacity: [1, 0] }, { duration: 200, delay: wait, fill: 'forwards' }).finished.then(function () { n.remove(); }, function () { n.remove(); });
+    }
+    ph.root.addEventListener('pointerdown', function (e) {
+      off();
+      var b = e.target.closest && e.target.closest('[data-act]');
+      if (e.button || !b || b.disabled || !ph.started || ph.turning || ph.counting || !b.animate || b.hasAttribute('data-drag')) return;
+      var box = b.closest('.dp-sheet, .dp-navwrap, .dp-screen'), view = ph.stage.contains(b) ? ph.stage : box;
+      var o = box.getBoundingClientRect(), s = o.width / box.offsetWidth || 1, r = b.getBoundingClientRect(), v = view.getBoundingClientRect(), cs = getComputedStyle(b);
+      var n = document.createElement('i'), cut = function (x) { return Math.max(0, x / s).toFixed(1) + 'px'; };
+      n.className = 'f-ink'; n.setAttribute('aria-hidden', 'true'); n._t = performance.now();
+      n.style.cssText = 'left:' + (r.left - o.left) / s + 'px;top:' + (r.top - o.top) / s + 'px;width:' + r.width / s + 'px;height:' + r.height / s + 'px;border-radius:' + cs.borderRadius +
+        ';clip-path:inset(' + cut(v.top - r.top) + ' ' + cut(r.right - v.right) + ' ' + cut(r.bottom - v.bottom) + ' ' + cut(v.left - r.left) + ')';
+      n.innerHTML = '<i style="background:' + (b.tagName === 'BUTTON' ? cs.color + ';opacity:.1' : '#14212A;opacity:.06') + '"></i>';
+      box.appendChild(n); ink = n;
+    });
+    ['pointerup', 'pointercancel'].forEach(function (t) { window.addEventListener(t, off); });
+  }
+  window.FitFeel = { wire: function (ph, choose) { wire(ph, choose); press(ph); }, mark: mark, slide: slide, lift: lift, cross: cross };
 })();
