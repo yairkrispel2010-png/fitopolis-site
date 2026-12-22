@@ -26,12 +26,14 @@
   };
   var trainerPresets = ['עדכנתי לך את התפריט — תיכנס ללשונית תזונה', 'תזכור לעדכן משקל היום', 'כל הכבוד על השבוע 💪'];
   var traineePresets = ['תודה! הבנתי את ההנחיות 💪', 'סיימתי את הצהריים, היה טעים', 'אפשר להזיז את הפגישה לשבוע הבא?'];
-  var WEIGHTS = [79.0, 78.4, 77.9, 77.3, 76.8];                       // שקילה שבועית, כמו שהמאמן ביקש
-  var WDATES = ['05/08', '12/08', '19/08', '26/08', '02/09'];
   // פריט מזון: [שם, גרם, חלבון, פחמימה, שומן, קלוריות]; קבוצת "בחר אחד" מציגה טווח עד שבוחרים
   function meal(name, time, groups) { return { name: name, time: time, eaten: false, groups: groups }; }
   function grp(type, rule, items, free) { return { type: type, rule: rule, free: !!free, items: items }; }
-  var B = window.FitBuilder({ state: function () { return S; }, icon: icon, esc: esc, client: client, cav: cav, facts: function (c, n) { return facts(c, n); } });
+  var B = window.FitBuilder({ state: function () { return S; }, icon: icon, esc: esc, client: client, cav: cav, facts: function (c, n) { return facts(c, n); }, changed: function (k, was, is) { D.changed(k, was, is); } });
+  // הדפים שמאחורי ארבעת הריבועים (demo-tiles.js) מצטרפים לדפי הבנייה: אותו מעבר ואותו עדכון חלק
+  var D = window.FitTiles({ state: function () { return S; }, icon: icon, esc: esc, B: B, dayAt: dayAt, dm: dm, dmy: dmy, now: now, formSheet: formSheet });
+  Object.keys(D.sheets).forEach(function (k) { B.sheets[k] = D.sheets[k]; });
+  var isBuild = B.is; B.is = function (s) { return !!D.screens[s] || isBuild(s); };
   function nextWo() { for (var i = 0; i < S.wo.list.length; i++) if (!S.wo.list[i].done) return i; return S.wo.list.length ? 0 : -1; }
   function doneWos() { return S.wo.list.filter(function (w) { return w.done; }).length; }
   function initial() {
@@ -72,10 +74,11 @@
           grp('ירקות', 'חופשי — כמה שבא לך:', [['ירקות מוקפצים', 0, 0, 0, 0, 0]], true)])
       ];
     B.seed(st, meals, meal, grp);
+    D.seed(st);
     return st;
   }
   var S = initial();
-  S.meals[0].eaten = true;
+  S.meals[0].eaten = true; S.meals[0].at = '08:12';
 
   /* ── עזרים ─────────────────────────────────────────────────────────── */
   function icon(id, cls) { return '<svg class="' + (cls || 'ic') + '" aria-hidden="true"><use href="#i-' + id + '"/></svg>'; }
@@ -178,15 +181,16 @@
     return s + '<button class="arr' + (active === count - 1 ? ' end' : '') + '" data-act="' + prefix + ':' + (active + 1) + '" aria-label="התצוגה הבאה">' + icon('expand', 'bi') + '</button></div>';
   }
   // עמוד קטגוריה בקרוסלה: כותרת ווריאציה (+ מסילה כשיש יותר מאחת), מספר גדול, "מ-", גרף, פוטר
+  function spread(a, b) { return [0, 1, 2, 3].map(function (i) { return dm(Math.round(a + (b - a) * i / 3)); }); }
   var PANES = {
-    weight: [{ name: 'משקל גוף', hint: 'המשקל שאתה מזין בעצמך, לאורך הטווח שבחרת', big: function () { return (S.weightLogged ? '76.5' : '76.8') + ' ק"ג'; }, from: 'מ-79.0 ק"ג', vals: function () { return WEIGHTS.concat(S.weightLogged ? [76.5] : []); }, color: '#F07C1A', dates: WDATES, ranges: ['חודש', 'שבועיים', 'שבוע'], weightBtn: true }],
+    weight: [{ name: 'משקל גוף', hint: 'המשקל שאתה מזין בעצמך, לאורך הטווח שבחרת', big: function () { return (S.weightLogged ? '76.5' : '76.8') + ' ק"ג'; }, from: function () { return 'מ-' + D.month()[0].kg.toFixed(1) + ' ק"ג'; }, vals: function () { return D.month().map(function (p) { return p.kg; }); }, color: '#F07C1A', dates: function () { return D.month().map(function (p) { return dm(p.off); }); }, ranges: ['חודש', 'שבועיים', 'שבוע'], weightBtn: true }],
     measures: [
-      { name: 'מותן', hint: 'ההיקפים שהמאמן מודד לך — מדד אחד בכל פעם', big: '83.5 ס"מ', from: 'מ-85.0 ס"מ', vals: [85.0, 84.7, 84.4, 84.1, 83.8, 83.5], color: '#12939D', dates: ['30/06', '21/07', '11/08', '01/09'], ranges: ['חודש', 'חודשיים', 'שלושה'] },
-      { name: 'ירך', hint: 'ההיקפים שהמאמן מודד לך — מדד אחד בכל פעם', big: '58.8 ס"מ', from: 'מ-59.6 ס"מ', vals: [59.6, 59.4, 59.2, 59.0, 58.8], color: '#12939D', dates: ['14/07', '28/07', '18/08', '01/09'], ranges: ['חודש', 'חודשיים', 'שלושה'] }],
+      { name: 'מותן', hint: 'ההיקפים שהמאמן מודד לך — מדד אחד בכל פעם', big: '83.5 ס"מ', from: 'מ-85.0 ס"מ', vals: [85.0, 84.7, 84.4, 84.1, 83.8, 83.5], color: '#12939D', dates: spread(-74, -4), ranges: ['חודש', 'חודשיים', 'שלושה'] },
+      { name: 'ירך', hint: 'ההיקפים שהמאמן מודד לך — מדד אחד בכל פעם', big: '58.8 ס"מ', from: 'מ-59.6 ס"מ', vals: [59.6, 59.4, 59.2, 59.0, 58.8], color: '#12939D', dates: spread(-60, -4), ranges: ['חודש', 'חודשיים', 'שלושה'] }],
     strength: [
-      { name: 'מדד התקדמות', hint: 'כמה התחזקת מאז ההתחלה (0 = נקודת ההתחלה)', big: '+18%', from: 'מ-0%', vals: [0, 3, 5, 4, 8, 11, 10, 14, 15, 18], color: '#F07C1A', dates: ['12/07', '30/07', '17/08', '03/09'], ranges: ['חודש', 'שבועיים', 'שבוע'] },
-      { name: 'התקדמות בנפח', hint: 'סך העומס: סטים × חזרות × משקל, בכל התרגילים', big: '4860 ק"ג', from: 'מ-3900 ק"ג', vals: [3900, 4100, 4050, 4300, 4500, 4480, 4700, 4860], color: '#F07C1A', dates: ['12/07', '30/07', '17/08', '03/09'], ranges: ['חודש', 'שבועיים', 'שבוע'], foot: 'לא המשקל שעל המוט. תרגילי משקל גוף ואירובי (0 ק"ג) לא נספרים' },
-      { name: 'תרגיל ספציפי', hint: 'המשקל שהרמת ב"לחיצת חזה במוט" לאורך זמן', big: '60.0 ק"ג', from: 'מ-50.0 ק"ג', vals: [50, 52.5, 52.5, 55, 55, 57.5, 60], color: '#F07C1A', dates: ['12/07', '30/07', '17/08', '03/09'], ranges: ['חודש', 'שבועיים', 'שבוע'], exercise: 'לחיצת חזה במוט' },
+      { name: 'מדד התקדמות', hint: 'כמה התחזקת מאז ההתחלה (0 = נקודת ההתחלה)', big: '+18%', from: 'מ-0%', vals: [0, 3, 5, 4, 8, 11, 10, 14, 15, 18], color: '#F07C1A', dates: spread(-49, -7), ranges: ['חודש', 'שבועיים', 'שבוע'] },
+      { name: 'התקדמות בנפח', hint: 'סך העומס: סטים × חזרות × משקל, בכל התרגילים', big: '4860 ק"ג', from: 'מ-3900 ק"ג', vals: [3900, 4100, 4050, 4300, 4500, 4480, 4700, 4860], color: '#F07C1A', dates: spread(-49, -7), ranges: ['חודש', 'שבועיים', 'שבוע'], foot: 'לא המשקל שעל המוט. תרגילי משקל גוף ואירובי (0 ק"ג) לא נספרים' },
+      { name: 'תרגיל ספציפי', hint: 'המשקל שהרמת ב"לחיצת חזה במוט" לאורך זמן', big: '60.0 ק"ג', from: 'מ-50.0 ק"ג', vals: [50, 52.5, 52.5, 55, 55, 57.5, 60], color: '#F07C1A', dates: spread(-49, -7), ranges: ['חודש', 'שבועיים', 'שבוע'], exercise: 'לחיצת חזה במוט' },
       { name: 'משך אימון', hint: 'כמה זמן לוקח לך אימון, מהתחלה ועד סוף.', empty: ['timer', 'עדיין אין נתוני משך', 'המשך נשמר בסיום כל אימון, מהיום — אחרי שני אימונים תראה כאן גרף'] }]
   };
   function pane(cat, ph, key) {
@@ -194,7 +198,7 @@
     var head = '<div class="k-varhead' + (multi ? ' withrail' : '') + '"><div class="txt"><b>' + v.name + '</b><small>' + v.hint + '</small>' + (multi ? '<span class="railhint">החצים והנקודות מחליפים תצוגה</span>' : '') + '</div>' + (multi ? rail(list.length, vi, key) : '') + '</div>';
     var body;
     if (v.empty) body = '<div class="k-empty compact stack">' + icon(v.empty[0], 'bi v-faint') + '<b>' + v.empty[1] + '</b><p>' + v.empty[2] + '</p></div>';
-    else body = '<div class="k-bignum"><b>' + (typeof v.big === 'function' ? v.big() : v.big) + '</b><span>נוכחי</span></div><div class="k-from">' + v.from + '</div>' + chart(typeof v.vals === 'function' ? v.vals() : v.vals, v.color, 150, v.dates) +
+    else body = '<div class="k-bignum"><b>' + (typeof v.big === 'function' ? v.big() : v.big) + '</b><span>נוכחי</span></div><div class="k-from">' + (typeof v.from === 'function' ? v.from() : v.from) + '</div>' + chart(typeof v.vals === 'function' ? v.vals() : v.vals, v.color, 150, typeof v.dates === 'function' ? v.dates() : v.dates) +
       rangePicker(v.ranges, v.ranges[0], 'noop') + (v.exercise ? '<div class="k-labeled"><small>תרגיל</small><span class="k-fieldbox">' + v.exercise + '</span></div>' : '') +
       (v.weightBtn && !S.weightLogged ? '<button class="k-primary v-trainee" data-act="weight">' + icon('plus', 'bi') + 'הזנת משקל</button>' : '') + (v.foot ? '<p class="k-varfoot">' + v.foot + '</p>' : '');
     return card(head + body, 'pane');
@@ -360,15 +364,15 @@
         if (tab === 'progress') {
           /* כמו באפליקציה: ארבעה אריחים (תזונה, אימונים, משקל, היקפים), אחריהם ההערות והכפתור לצ'אט */
           var todayIdx = dayAt(0).getDay();
-          var dots = function (doneUntil) { return '<span class="t-dots">' + DAYL.map(function (d, i) { return '<span class="' + (i === todayIdx ? 'today' : i < todayIdx && i < doneUntil ? 'done' : '') + '"><i></i><b>' + d + '</b></span>'; }).join('') + '</span>'; };
+          var dots = function (done) { return '<span class="t-dots">' + DAYL.map(function (d, i) { return '<span class="' + (i === todayIdx ? 'today' : done[i] ? 'done' : '') + '"><i></i><b>' + d + '</b></span>'; }).join('') + '</span>'; };
           var eatenToday = S.meals.filter(function (m) { return m.eaten; }).length;
-          var w = S.weightLogged ? 76.5 : 76.8, wd = (WEIGHTS[0] - w).toFixed(1);
-          var tile = function (title, inner, foot, cls) { return '<div class="t-tile' + (cls ? ' ' + cls : '') + '" role="button" tabindex="0" data-act="noop"><div class="t-h"><b>' + title + '</b>' + chevBump() + '</div>' + inner + (foot ? '<div class="t-foot">' + foot + '</div>' : '') + '</div>'; };
+          var w = S.weightLogged ? 76.5 : 76.8, wm = D.month(), wd = D.last(wm).kg - wm[0].kg, yest = D.yesterday();
+          var tile = function (title, to, inner, foot, cls) { return '<div class="t-tile' + (cls ? ' ' + cls : '') + '" role="button" tabindex="0" data-act="d:open:' + to + '"><div class="t-h"><b>' + title + '</b>' + chevBump() + '</div>' + inner + (foot ? '<div class="t-foot">' + foot + '</div>' : '') + '</div>'; };
           body = '<p class="t-week">השבוע • א׳ ' + dm(-todayIdx) + ' עד ש׳ ' + dm(6 - todayIdx) + '</p><div class="t-grid">' +
-            tile('תזונה', '<div class="t-num"><b>' + eatenToday + '</b><span>מתוך ' + S.meals.length + ' ארוחות היום</span></div>' + dots(todayIdx), '<span class="warn">אתמול סימן 4 מתוך 5</span>') +
-            tile('אימונים', '<div class="t-num"><b>' + doneWos() + '</b><span>מתוך ' + S.wo.list.length + ' השבוע</span></div>' + dots(doneWos()), S.wo.aer ? '<span>' + esc(S.wo.aer.kind) + ' • ' + S.aerobic + ' מתוך ' + S.wo.aer.times + '</span>' : '') +
-            tile('משקל', '<div class="t-num big"><b>' + w + '</b><span>ק"ג</span></div><div class="t-delta">↓ ' + wd + ' ק"ג בחודש</div>', S.weightLogged ? '' : '<span class="warn">לא נשקל מאז ' + dm(-9) + '</span>', S.weightLogged ? '' : 'alert') +
-            tile('היקפים', '<div class="t-rows"><span><i>מותן</i><b>83.5</b><small>+0.3</small></span><span><i>ירך</i><b>58.8</b><small>+0.2</small></span></div>', '<span class="add">+ הזנת מדידה</span>') +
+            tile('תזונה', 'd-nut', '<div class="t-num"><b>' + eatenToday + '</b><span>מתוך ' + S.meals.length + ' ארוחות היום</span></div>' + dots(D.daysDone('m')), '<span class="warn">אתמול סימן ' + yest[0] + ' מתוך ' + yest[1] + '</span>') +
+            tile('אימונים', 'd-wos', '<div class="t-num"><b>' + doneWos() + '</b><span>מתוך ' + S.wo.list.length + ' השבוע</span></div>' + dots(D.daysDone('w')), S.wo.aer ? '<span>' + esc(S.wo.aer.kind) + ' • ' + S.aerobic + ' מתוך ' + S.wo.aer.times + '</span>' : '') +
+            tile('משקל', 'd-wgt', '<div class="t-num big"><b>' + w + '</b><span>ק"ג</span></div><div class="t-delta">' + (wd < 0 ? '↓ ' : '↑ ') + D.num(Math.abs(wd)) + ' ק"ג בחודש</div>', S.weightLogged ? '' : '<span class="warn">לא נשקל מאז ' + dm(D.last(wm).off) + '</span>', S.weightLogged ? '' : 'alert') +
+            tile('היקפים', 'd-mea', '<div class="t-rows">' + S.tracks.map(function (t) { var n = t.pts.length, d = t.pts[n - 1].kg - t.pts[n - 2].kg; return '<span><i>' + t.name + '</i><b>' + t.pts[n - 1].kg.toFixed(1) + '</b><small class="' + (D.tone(d) || 'flat') + '">' + D.sign(d) + '</small></span>'; }).join('') + '</div>', '<span class="add">+ הזנת מדידה</span>') +
             '</div><h3 class="n-psec later">הערות</h3><div class="t-notes"><small>הערות קבועות</small><p>אלרגיה לאגוזים. אימונים ביתיים בלבד. פגישות בשיחת וידאו בלבד.</p><button data-act="noop">' + icon('edit', 'bi') + 'עריכה</button></div>' +
             '<button class="t-chat" data-act="go:thread">' + icon('chat', 'bi') + "לצ'אט</button>";
         } else if (tab === 'connection') {
@@ -477,9 +481,11 @@
       '<p class="lbl">כל מדידה, ובכמה זזה מהקודמת</p><div class="e-rail">' + list + '</div>' +
       (total > rows.length ? '<button class="e-mall" data-act="noop">' + icon('expand', 'bi') + 'לכל ' + total + ' המדידות</button>' : '') + '</div>';
   }
-  function measList() {
-    return measCard('מותן', '+1.5', -81, [[-11, '83.5', '+0.3'], [-25, '83.2', '+0.3'], [-39, '82.9', '+0.3'], [-53, '82.6', '+0.3']], 6) +
-      measCard('ירך', '+0.8', -67, [[-11, '58.8', '+0.2'], [-25, '58.6', '+0.2'], [-39, '58.4', '+0.2'], [-53, '58.2', '+0.2'], [-67, '58.0', '']], 5);
+  function measList() {                                               // אותן מדידות שהמאמן רואה בדף ההיקפים
+    return S.tracks.map(function (tr) {
+      var p = tr.pts, n = p.length, rows = p.map(function (x, i) { return [x.off, x.kg.toFixed(1), i ? D.sign(x.kg - p[i - 1].kg) : '']; }).reverse();
+      return measCard(tr.name, D.sign(p[n - 1].kg - p[0].kg), p[0].off, n > 5 ? rows.slice(0, 4) : rows, n);
+    }).join('');
   }
   var trainee = {
     tabs: [['today', 'today', 'בית'], ['nutrition', 'restaurant', 'תזונה'], ['workouts', 'fitness', 'אימונים'], ['meetings', 'calendar', 'פגישות'], ['chat', 'chat', "צ'אט"]],
@@ -512,7 +518,7 @@
         if (!S.weightLogged) {
           if (sel === 'weight') out += '<div class="n-open nofoot"><div class="n-slbl">' + icon('weight', 'bi v-attention') + 'שקילה</div><div class="n-mrow"><b>מחכה מאתמול</b></div><p class="n-late">המאמן שלך ביקש שקילה פעם בשבוע.</p><div class="n-gap16"></div><button class="n-big" data-act="weight">' + icon('weight', 'bi') + 'הזנת משקל</button></div>';
         }
-        var prows = '<div class="l-card e-prows">' + [['weight', 'משקל גוף', (S.weightLogged ? '76.5' : '76.8') + ' ק"ג · לפני חודש 78.5', 'ttile:weight'], ['ruler', 'היקפים', 'מותן 83.5 · ירך 58.8 ס"מ', 'go:nutrition'], ['fitness', 'כוח', '10 תרגילים במעקב', 'go:workouts']].map(function (r) {
+        var prows = '<div class="l-card e-prows">' + [['weight', 'משקל גוף', (S.weightLogged ? '76.5' : '76.8') + ' ק"ג · לפני חודש ' + D.num(D.month()[0].kg), 'ttile:weight'], ['ruler', 'היקפים', 'מותן 83.5 · ירך 58.8 ס"מ', 'go:nutrition'], ['fitness', 'כוח', '10 תרגילים במעקב', 'go:workouts']].map(function (r) {
           return '<button class="e-prow" data-act="' + r[3] + '"><span class="l-bump sq">' + icon(r[0], 'bi v-coach') + '</span><span class="txt"><b>' + r[1] + '</b><span>' + r[2] + '</span></span>' + chevBump() + '</button>';
         }).join('') + '</div>';
         return '<div class="n-greet"><h2>' + greet() + ', דניאל</h2><p>' + waitLine() + '</p></div>' + strip + counter(tiles, sel, 'ttile', true) + out +
@@ -674,7 +680,7 @@
   }
 
   /* ── רינדור ──────────────────────────────────────────────────────── */
-  Object.keys(B.screens).forEach(function (k) { trainer.screens[k] = B.screens[k]; });
+  [B, D].forEach(function (M) { Object.keys(M.screens).forEach(function (k) { trainer.screens[k] = M.screens[k]; }); });
   var phones = [];
   function render(ph) {
     var app = ph.side === 'trainer' ? trainer : trainee;
@@ -692,6 +698,7 @@
     ph._here = here; ph.dir = null;
     if (ph._page !== page && same && B.is(ph.screen)) { B.patch(ph.stage, page, reduceMotion); ph._page = page; }
     if (ph._page !== page) { ph.stage.innerHTML = page; ph._page = page; ph.stage.scrollTop = ph.scrollTop || 0; }   // כתיבה ל-DOM רק כשמשהו השתנה — הלחיצה הראשונה על טאב רק פותחת את הבר
+    D.after(ph, reduceMotion);
     if (slide && !reduceMotion && ph.stage.animate) ph.stage.animate([{ opacity: 0, translate: (slide === 'back' ? 26 : -26) + 'px 0' }, { opacity: 1, translate: '0 0' }], { duration: 300, easing: 'cubic-bezier(.05,.7,.1,1)' });
     syncNav(ph, app, before);
     var sHtml = ph.sheetKind ? sheetHtml(ph.sheetKind, ph) : '';
@@ -715,8 +722,9 @@
   function syncMore(ph) {
     if (!ph.more || !coarse) return;
     var el = ph.stage, max = el.scrollHeight - el.clientHeight;
-    var show = max > 24 && !ph.root.classList.contains('is-idle');
-    if (ph.more.hidden === show) ph.more.hidden = !show;
+    var idle = ph.root.classList.contains('is-idle'), show = max > 24 && !idle;
+    if (ph.more.hidden !== idle) ph.more.hidden = idle;
+    ph.more.style.visibility = show ? '' : 'hidden';                   // מסך קצר: הכפתור נעלם והמקום שלו נשאר, אחרת כל הדף קופץ
     if (show) {
       var up = el.scrollTop > max - 24;
       ph.more.classList.toggle('up', up);
@@ -935,6 +943,7 @@
     // "התחל אימון" מהמסכים של המתאמן: קודם הספירה לאחור, והיא עוברת למסך האימון כשהצבע מכסה הכל
     if (p[0] === 'go' && p[1] === 'workout' && ph.side === 'trainee' && !ph.counting && ph.screen !== 'workout' && countdown(ph, ph.lastBtn)) return;
     if (p[0] === 'b') B.act(ph, p);
+    else if (p[0] === 'd') D.act(ph, p);
     else if (p[0] === 'noop') { ph.hint = 'בהדגמה זה עוצר כאן — באפליקציה זה ממשיך'; }
     else if (p[0] === 'noopcoach') { ph.hint = 'באפליקציה נפתח כאן דף המאמן'; }
     else if (p[0] === 'go') {
@@ -953,9 +962,9 @@
       if (isTrainer) S.unreadByTrainee++; else S.unreadByTrainer++;
       ph.scrollTop = 9999;
     }
-    else if (p[0] === 'eat') { S.meals[+p[1]].eaten = true; ph.split = true; }
+    else if (p[0] === 'eat') { S.meals[+p[1]].eaten = true; S.meals[+p[1]].at = now(); ph.split = true; }
     else if (p[0] === 'uneat') { S.meals[+p[1]].eaten = false; }
-    else if (p[0] === 'eatnext') { var nm = nextMeal(); if (nm) { nm.eaten = true; ph.split = true; } }
+    else if (p[0] === 'eatnext') { var nm = nextMeal(); if (nm) { nm.eaten = true; nm.at = now(); ph.split = true; } }
     else if (p[0] === 'uneatlast') { var le = lastEaten(); if (le) le.eaten = false; }
     else if (p[0] === 'choose') { var gg = S.meals[+p[1]].groups[+p[2]]; gg.pick = gg.pick === +p[3] ? undefined : +p[3]; }
     else if (p[0] === 'xm') { ph.openMeal = ph.openMeal === +p[1] ? -1 : +p[1]; }
@@ -969,9 +978,9 @@
     else if (p[0] === 'mseg') { ph.reqFilter = p[1]; }
     else if (p[0] === 'payseg') { ph.paySeg = p[1]; }
     else if (p[0] === 'set') { var e = S.exercises[+p[1]]; e.w = (e.w === e.prev || e.w === null) ? (e.prev ? e.prev + 2.5 : e.mode === 'time' ? 0 : 20) : e.prev || null; ph.focusEx = +p[1]; }
-    else if (p[0] === 'finish') { S.workoutDone = true; if (S.wo.list[S.woI]) S.wo.list[S.woI].done = true; ph.screen = 'workouts'; ph.scrollTop = 0; ph.hint = 'האימון נשמר ✓'; }
-    else if (p[0] === 'aerosave') { S.aerobic = Math.min(S.wo.aer.times, S.aerobic + 1); ph.sheetKind = null; }
-    else if (p[0] === 'aerundo') { S.aerobic = Math.max(0, S.aerobic - 1); }
+    else if (p[0] === 'finish') { S.workoutDone = true; if (S.wo.list[S.woI]) { S.wo.list[S.woI].done = true; D.finished(S.wo.list[S.woI]); } ph.screen = 'workouts'; ph.scrollTop = 0; ph.hint = 'האימון נשמר ✓'; }
+    else if (p[0] === 'aerosave') { if (S.aerobic < S.wo.aer.times) { S.aerobic++; S.aerLog.push(now()); } ph.sheetKind = null; }
+    else if (p[0] === 'aerundo') { S.aerobic = Math.max(0, S.aerobic - 1); S.aerLog.pop(); }
     else if (p[0] === 'weight') { ph.sheetKind = 'weight'; ph.saved = false; ph.navOpen = false; }
     else if (p[0] === 'weightsave') { S.weightLogged = true; S.weight = 76.5; ph.saved = true; scheduleClose(ph, 3200); }
     else if (p[0] === 'requestsend') { S.traineeRequestSent = true; ph.saved = true; scheduleClose(ph, 3400); }
@@ -997,7 +1006,7 @@
     else if (p[0] === 'mfilter') { ph.reqFilter = (ph.reqFilter || 'trainees') === 'trainees' ? 'mine' : 'trainees'; }
     else if (p[0] === 'car') { ph.carousel = p[1]; }
     else if (/^var_/.test(p[0])) { var list = PANES[p[0].slice(4)]; ph[p[0]] = Math.max(0, Math.min(list.length - 1, +p[1])); }
-    else if (p[0] === 'reset') { S = initial(); S.meals[0].eaten = true; phones.forEach(function (x) { B.clear(x); x.screen = x.side === 'trainer' ? 'home' : 'today'; x.navOpen = false; x.sheetKind = null; x.typing = false; x.split = false; x.presetIdx = 0; x.scrollTop = 0; x.catOpen = false; x.openMeal = -1; x.openWo = -1; x.openPwo = false; x.openMe = false; x.clientsNeeds = false; x.carousel = 'weight'; x.var_measures = 0; x.var_strength = 0; x.homeTile = null; x.tTile = null; x.chatSeg = null; x.paySeg = null; x.reqFilter = null; }); }
+    else if (p[0] === 'reset') { S = initial(); S.meals[0].eaten = true; S.meals[0].at = '08:12'; phones.forEach(function (x) { B.clear(x); D.clear(x); x.screen = x.side === 'trainer' ? 'home' : 'today'; x.navOpen = false; x.sheetKind = null; x.typing = false; x.split = false; x.presetIdx = 0; x.scrollTop = 0; x.catOpen = false; x.openMeal = -1; x.openWo = -1; x.openPwo = false; x.openMe = false; x.clientsNeeds = false; x.carousel = 'weight'; x.var_measures = 0; x.var_strength = 0; x.homeTile = null; x.tTile = null; x.chatSeg = null; x.paySeg = null; x.reqFilter = null; }); }
     renderAll();
   }
   function scheduleClose(ph, ms) { clearTimeout(ph.closeT); ph.closeT = setTimeout(function () { if (ph.saved) { ph.sheetKind = null; ph.saved = false; renderAll(); } }, reduceMotion ? 1200 : ms); }
@@ -1007,7 +1016,7 @@
     if (!ph.started) startAll(ph);   // סיבוב = גם התחלה, בשני הטלפונים
     var wrap = ph.root.parentNode;
     var to = ph.side === 'trainer' ? 'trainee' : 'trainer';
-    var swap = function () { quiet(ph, function () { ph.side = to; B.clear(ph); ph.screen = to === 'trainer' ? 'home' : S.fresh || 'today'; S.fresh = null; ph.navOpen = false; ph.sheetKind = null; ph.typing = false; ph.scrollTop = 0; ph.catOpen = false; render(ph); }); };
+    var swap = function () { quiet(ph, function () { ph.side = to; B.clear(ph); D.clear(ph); ph.screen = to === 'trainer' ? 'home' : S.fresh || 'today'; S.fresh = null; ph.navOpen = false; ph.sheetKind = null; ph.typing = false; ph.scrollTop = 0; ph.catOpen = false; render(ph); }); };
     if (reduceMotion) { swap(); return; }
     ph.turning = true;
     wrap.classList.add('is-flipping');

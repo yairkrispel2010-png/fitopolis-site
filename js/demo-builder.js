@@ -128,7 +128,7 @@ window.FitBuilder = function (h) {
     return out;
   }
   // התבנית השתנתה: מה שלא שונה אצלו מתעדכן, ומה ששונה אצלו נשאר
-  function bare(x) { return JSON.stringify(x, function (key, v) { return key === 'eaten' || key === 'pick' || key === 'time' || key === 'done' || key === 'w' ? undefined : v; }); }
+  function bare(x) { return JSON.stringify(x, function (key, v) { return key === 'eaten' || key === 'pick' || key === 'time' || key === 'done' || key === 'w' || key === 'at' || key === 'on' ? undefined : v; }); }
   function rebase(k, was, is, p) {
     var list = [];
     is.list.forEach(function (n) { var o = find(was.list, n.id), mine = find(p.list, n.id); if (!o) list.push(clone(n)); else if (mine) list.push(bare(mine) === bare(o) ? clone(n) : mine); });
@@ -143,11 +143,12 @@ window.FitBuilder = function (h) {
     var S = st(), old = cur(k).list, byName = function (n) { for (var i = 0; i < old.length; i++) if (old[i].name === n) return old[i]; return null; };
     p.list.forEach(function (x) {
       var o = find(old, x.id) || byName(x.name);
-      if (k === 'w') { x.done = !!(o && o.done); x.ex.forEach(function (e) { var q = o && find(o.ex, e.id); if (q) { e.w = q.w; } }); return; }
-      x.eaten = !!(o && o.eaten); if (o && !x.time) x.time = o.time;
+      if (k === 'w') { x.done = !!(o && o.done); if (x.done) { x.on = o.on; x.at = o.at; } x.ex.forEach(function (e) { var q = o && find(o.ex, e.id); if (q) { e.w = q.w; } }); return; }
+      x.eaten = !!(o && o.eaten); if (x.eaten) x.at = o.at; if (o && !x.time) x.time = o.time;
       x.groups.forEach(function (g) { var q = o && find(o.groups, g.id); if (q && q.pick !== undefined && q.pick < g.items.length) g.pick = q.pick; else delete g.pick; });
     });
     S.fresh = S.fresh === 'nutrition' || k === 'm' ? 'nutrition' : 'workouts';   // המעבר הבא למתאמן נפתח על מה שהשתנה
+    if (h.changed) h.changed(k, cur(k), p);
     if (k === 'm') S.menu = p; else { S.wo = p; S.aerobic = Math.min(S.aerobic, p.aer ? p.aer.times : 0); }
   }
   function dropFood(m, id) { m.groups.forEach(function (g) { g.items = g.items.filter(function (it) { return it[6] !== id; }); delete g.pick; }); m.groups = m.groups.filter(function (g) { return g.items.length; }); }
@@ -559,6 +560,6 @@ window.FitBuilder = function (h) {
   }
   function clear(ph) { ph.ed = ph.cd = ph.sd = ph.pk = ph.tv = ph.bo = ph.reveal = null; ph.lib = 'm'; }
 
-  return { ltr: ltr, seed: seed, screens: screens, sheets: sheets, act: act, patch: patch, wire: wire, clear: clear, amt: amt, exLine: exLine, rangeLine: rangeLine,
+  return { ltr: ltr, seed: seed, screens: screens, sheets: sheets, act: act, patch: patch, wire: wire, clear: clear, amt: amt, exLine: exLine, rangeLine: rangeLine, aerLine: aerLine, rng: rng, menuRange: menuRange, mealRange: mealRange, verdict: verdict, foodRows: foodRows, tplOf: tplOf, diffs: diffs, changesLine: changesLine, side: side, fold: fold, chev: chev,
     is: function (s) { return s === 'cedit' || s === 'library' || s === 'tview' || s === 'editor'; } };
 };
