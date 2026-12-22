@@ -132,3 +132,4 @@ i.ok { display: inline-flex; align-items: center; justify-content: center; width
 .d-more { align-self: center; display: inline-flex; align-items: center; gap: calc(8px * var(--k)); min-height: calc(48px * var(--k)); padding: 0 calc(12px * var(--k)); color: var(--coach); font-size: calc(15px * var(--k)); font-weight: 700; } .d-more .l-bump svg { width: calc(18px * var(--k)); height: calc(18px * var(--k)); }
 .d-sfoot { flex: none; padding: calc(12px * var(--k)) calc(20px * var(--k)) calc(18px * var(--k)); border-top: 1px solid var(--border); background: var(--bg); } .d-sfoot .k-primary { width: 100%; }
 .d-ms { margin-top: calc(8px * var(--k)); } .d-more .l-bump { width: calc(32px * var(--k)); height: calc(32px * var(--k)); border-radius: calc(11px * var(--k)); flex: none; display: inline-flex; align-items: center; justify-content: center; }
+.n-card[data-act]:not([data-act="noop"]) { cursor: pointer; }

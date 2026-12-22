@@ -328,7 +328,7 @@
   }
   function seg(opts, sel, prefix) { return '<div class="n-seg">' + opts.map(function (o) { return '<button class="' + (o[0] === sel ? 'on' : '') + '" data-act="' + prefix + ':' + o[0] + '">' + o[1] + ' <b>' + o[2] + '</b></button>'; }).join('') + '</div>'; }
   function tag(text, cls) { return '<span class="n-tag' + (cls ? ' ' + cls : '') + '"><span class="t">' + text + '</span></span>'; }
-  function opens(label, ic, act) { return '<div class="n-center"><button class="n-opens" data-act="' + act + '">' + icon(ic, 'bi') + label + '</button></div>'; }
+  function opens(label, ic, act) { return '<div class="n-center">' + (act ? '<button class="n-opens" data-act="' + act + '">' : '<span class="n-opens">') + icon(ic, 'bi') + label + (act ? '</button>' : '</span>') + '</div>'; }
   function facts(cells, cols) { return '<div class="n-facts cols' + (cols || 2) + '">' + cells.map(function (c) { return '<span><small>' + c[0] + '</small><b' + (c[2] ? ' class="' + c[2] + '"' : '') + '>' + c[1] + '</b></span>'; }).join('') + '</div>'; }
   function bigAv(cl, size, ring) { return av(cl.c, cl.ini, size, ring || 'trainee', null, cl.pic); }
   function chipDate(d, w, small) { return '<span class="n-dchip' + (small ? ' sm' : '') + '"><b>' + d + '</b><small>' + w + '</small></span>'; }
@@ -338,7 +338,7 @@
     if (m.place) cells.push(['מיקום', m.place]);
     return '<div class="n-card" role="button" tabindex="0" data-act="' + (o.act || 'sheet:tmeeting:' + id) + '"><div class="n-mhead">' + bigAv(cl, 44) + '<span class="name">' + cl.name + '</span>' + chipDate(m.dd, m.mon, true) + '</div>' +
       (o.tags ? '<div class="n-gap12"></div><div class="n-center">' + o.tags + '</div>' : '') +
-      '<div class="n-topic">' + m.topic + '</div>' + facts(cells, m.place ? 2 : 3) + '<div class="n-gap16"></div>' + opens('לפרטי הפגישה', 'event-note', o.act || 'sheet:tmeeting:' + id) +
+      '<div class="n-topic">' + m.topic + '</div>' + facts(cells, m.place ? 2 : 3) + '<div class="n-gap16"></div>' + opens('לפרטי הפגישה', 'event-note') +
       (m.footer ? '<div class="k-footer">' + icon('repeat', 'bi v-coach') + '<span>' + m.footer + '</span></div>' : '') + '</div>';
   }
   function opened(q) { return dm(q.open[0]) + ' · ' + (q.open[1] || S.reqAt); }
@@ -347,12 +347,13 @@
     if (r.place) cells.push(['מיקום', r.place]);
     return '<div class="n-card" role="button" tabindex="0" data-act="' + (r.act || 'sheet:coord') + '"><div class="n-mhead">' + bigAv(r.cl, 44) + '<span class="name">' + r.cl.name + '</span>' + chipDate(dnum(r.off), monOf(r.off), true) + '</div>' +
       '<div class="n-gap12"></div><div class="n-center">' + tag(r.status, r.cls || 'big') + '</div><div class="n-topic">' + r.topic + '</div>' + facts(cells, r.place ? 2 : 3) +
-      '<p class="n-month" style="margin:calc(14px * var(--k)) 0 calc(10px * var(--k))">התקבלה: ' + r.received + '</p>' + opens('לפרטי הפגישה', 'event-note', r.act || 'sheet:coord') + '</div>';
+      '<p class="n-month" style="margin:calc(14px * var(--k)) 0 calc(10px * var(--k))">התקבלה: ' + r.received + '</p>' + opens('לפרטי הפגישה', 'event-note') + '</div>';
   }
   function clientCard(cl, extra, act) {
     var reasons = clientReasons(cl.id);
     var t = reasons.length ? tag(reasons[0] + (reasons.length > 1 ? ' +' + (reasons.length - 1) : '')) : tag('הכל תקין ✓', 'ok');
-    return '<div class="n-card" role="button" tabindex="0" data-act="' + (act || 'noop') + '"><div class="n-ctop">' + bigAv(cl, 46) + '<span class="name">' + cl.name + '</span>' + (extra && extra.tag !== undefined ? extra.tag : t) + '</div>' + (extra && extra.body ? extra.body : '') + '</div>';
+    var dead = !act || act === 'noop';
+    return '<div class="n-card" data-act="' + (act || 'noop') + '"><div class="n-ctop">' + bigAv(cl, 46) + (dead ? '<span class="name">' + cl.name + '</span>' : '<button class="name" data-act="' + act + '">' + cl.name + '</button>') + (extra && extra.tag !== undefined ? extra.tag : t) + '</div>' + (extra && extra.body ? extra.body : '') + '</div>';
   }
 
   /* ── הכרטיסים של "יצירת קשר" ו"תשלומים" בדף המתאמן: בלי שם המתאמן, כי זה הדף שלו ── */
@@ -362,7 +363,7 @@
     var m = MEETINGS[id], act; o = o || {}; act = o.act || 'sheet:tmeeting:' + id;
     var cells = (o.full ? [['תאריך', m.date]] : []).concat([['שעה', m.time], ['משך', m.dur + ' דקות'], ['פלטפורמה', m.platform]]); if (m.place) cells.push(['מיקום', m.place]);
     return '<div class="n-card p-meet"' + (o.still ? '' : ' role="button" tabindex="0" data-act="' + act + '"') + '>' + (o.tags ? '<div class="n-center">' + o.tags + '</div>' : '') + '<div class="top">' + (o.full ? '' : '<i class="sp"></i>') + '<div class="n-topic">' + m.topic + '</div>' + (o.full ? '' : chipDate(m.dd, m.mon, true)) + '</div>' + facts(cells, cells.length === 3 ? 3 : 2) +
-      (o.still ? '' : '<div class="n-gap16"></div>' + opens('לפרטי הפגישה', 'event-note', act)) + (m.footer ? '<div class="k-footer">' + icon('repeat', 'bi v-coach') + '<span>' + m.footer + '</span></div>' : '') + '</div>';
+      (o.still ? '' : '<div class="n-gap16"></div>' + opens('לפרטי הפגישה', 'event-note')) + (m.footer ? '<div class="k-footer">' + icon('repeat', 'bi v-coach') + '<span>' + m.footer + '</span></div>' : '') + '</div>';
   }
   // כל חודש מאז שהתחיל, מהאחרון
   function payPast(id) {
