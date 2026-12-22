@@ -222,10 +222,9 @@ window.FitBuilder = function (h) {
       var wc = planCard({ k: 'w', ic: 'fitness', title: 'תוכנית אימונים', line: (tw ? 'תבנית: ' + esc(tw.name) : 'תוכנית אישית') + cnt(dw), num: w.list.length, unit: w.list.length === 1 ? 'אימון בשבוע' : 'אימונים בשבוע', cells: [], act: 'b:opts:w' })
         .replace('<div class="cells"></div>', '<div class="cells">' + w.list.slice(0, 4).map(letterCell).join('') + '</div>');
       return head('עריכת ' + him(), 'b:leave', '<button class="b-save" data-act="b:commit"' + (cdDirty(ph) ? '' : ' disabled') + '>' + icon('tick', 'bi') + 'שמור</button>') +
-        tray([['d', 'פרטים', 'noop'], ['p', 'תוכניות', 'b:stay'], ['f', 'מעקב', 'noop']], 'p') +
         '<div class="b-body">' + note('רק אתה קובע כאן. המתאמן רואה את התוצאה ולא יכול לשנות אותה.', 'lock', 'quiet') +
         planCard({ k: 'm', ic: 'restaurant', title: 'תזונה', tag: m.goal, line: (tm ? 'תבנית: ' + esc(tm.name) : 'תפריט אישי') + cnt(dm), num: m.kcal || '—', unit: 'קלוריות ביום', cells: [['חלבון', macro(m.list, 2)], ['פחמימה', macro(m.list, 3)], ['שומן', macro(m.list, 4)]], act: 'b:opts:m' }) + wc +
-        (pay ? planCard({ k: 'p', ic: 'card', title: 'תשלום', line: 'תבנית: ' + pay.name, num: '₪' + pay.amt, unit: 'כל חודש', cells: [['התשלום הבא', pay.next], ['החודש', pay.paid ? 'שולם' : pay.late ? 'באיחור' : 'עדיין לא שולם']], act: 'b:pay' }) : planCard({ k: 'p', ic: 'card', title: 'תשלום', line: 'עדיין לא נבחרה תבנית', num: '—', unit: 'כל חודש', cells: [['התשלום הבא', '—'], ['החודש', '—']], act: 'b:pay' })) + '<button class="b-arch" data-act="noop">' + icon('archive', 'bi') + 'העברה לארכיון</button></div>';
+        (pay ? planCard({ k: 'p', ic: 'card', title: 'תשלום', line: 'תבנית: ' + pay.name, num: '₪' + pay.amt, unit: 'כל חודש', cells: [['התשלום הבא', pay.next], ['החודש', pay.paid ? 'שולם' : pay.late ? 'באיחור' : 'עדיין לא שולם']], act: 'b:pay' }) : planCard({ k: 'p', ic: 'card', title: 'תשלום', line: 'עדיין לא נבחרה תבנית', num: '—', unit: 'כל חודש', cells: [['התשלום הבא', '—'], ['החודש', '—']], act: 'b:pay' })) + '</div>';
     },
     library: function (ph) {
       var k = ph.lib || 'm';
@@ -233,7 +232,7 @@ window.FitBuilder = function (h) {
         var n = linked(k, t).length;
         return '<section class="b-tpl" data-k="' + t.id + '"><b class="nm">' + esc(t.name) + '</b>' + h.facts(k === 'm' ? [['כיוון התוכנית', t.goal], ['קלוריות', t.kcal], ['מתאמנים בתבנית', n]] : [['אימונים בשבוע', t.list.length], ['אירובי', t.aer ? t.aer.kind : '—'], ['מתאמנים בתבנית', n]], 3) + '<button class="n-big coach" data-act="b:view:' + k + ':' + t.id + '">פתח</button></section>';
       }).join('');
-      return head('החשבון שלי', 'go:home', '<i class="b-bal"></i>') + '<div class="b-cat"><span>' + icon('library', 'bi') + 'תבניות</span></div>' + tray([['m', 'תזונה'], ['w', 'אימונים'], ['p', 'תשלום', 'noop']], k, 'b:lib') +
+      return head('החשבון שלי', 'go:home', '<i class="b-bal"></i>') + '<div class="b-cat"><span>' + icon('library', 'bi') + 'תבניות</span></div>' + tray([['m', 'תזונה'], ['w', 'אימונים']], k, 'b:lib') +
         '<div class="b-body">' + cards + '<button class="b-new" data-k="new" data-act="b:newtpl:' + k + '"><b>הוסף תבנית</b><span class="l-bump chev">' + icon('plus', 'bi') + '</span></button></div>';
     },
     tview: function (ph) {
