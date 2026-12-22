@@ -40,7 +40,7 @@ window.FitBuilder = function (h) {
       wo('Full Body C', null, null, [ex("לאנג'", 3, '12', 20), ex('דחיקת חזה בשיפוע', 3, '10–15', 40), ex('כפיפות בטן', 3, '20', 0)])];
     S.tplW = [
       { id: 'abc', name: 'תוכנית 3 ימים', cl: ['yossi'], list: abc, aer: { kind: 'ריצה', times: 3, min: 30 } },
-      { id: 'full', name: 'כל הגוף 3 ימים', cl: ['or', 'ron', 'shira'], list: full, aer: { kind: 'הליכה', times: 2, min: 40 } }];
+      { id: 'full', name: 'כל הגוף — 3 אימונים בשבוע', cl: ['or', 'ron', 'shira'], list: full, aer: { kind: 'הליכה', times: 2, min: 40 } }];
     S.menu = fromTpl('m', S.tplM[0]); S.menu.list = danielMeals;
     S.wo = fromTpl('w', S.tplW[0]); S.wo.list[1].done = true;
   }
@@ -338,8 +338,8 @@ window.FitBuilder = function (h) {
 
   /* ── פעולות ─────────────────────────────────────────────────────────── */
   // מאכל, ארוחה, תרגיל ואימון חדשים נפתחים מלאים בדוגמה, כמו שאר הטפסים בהדגמה — ואפשר לשנות הכל
-  var NEWF = [['יוגורט יווני', 200, 20, 8, 4, 150], ['ביצה קשה', 2, 12, 1, 10, 150, 0, 'u'], ['קוטג׳ 5%', 200, 22, 6, 10, 200], ['אבוקדו', 60, 1, 5, 9, 100]];
-  var NEWM = ['ארוחת לילה', 'אחרי האימון', 'ארוחת ביניים'], NEWE = [['הרחקות לצדדים', 3, '12–15'], ['כפיפות בטן', 3, '15–20'], ['הליכת איכר', 3, '10–12']], NEWW = ['בטן וליבה', 'כתפיים', 'כל הגוף'];
+  var NEWF = [['יוגורט יווני', 200, 20, 8, 4, 150], ['ביצה קשה', 2, 12, 1, 10, 150, 0, 'u'], ['קוטג\' 5%', 200, 22, 6, 10, 200], ['אבוקדו', 60, 1, 5, 9, 100]];
+  var NEWM = ['ארוחת לילה', 'ארוחה אחרי האימון', 'ארוחת ביניים'], NEWE = [['הרחקות לצדדים', 3, '12–15'], ['כפיפות בטן', 3, '15–20'], ['הליכת איכר', 3, '10–12']], NEWW = ['בטן וליבה', 'כתפיים', 'כל הגוף'];
   function fresh(list, taken, name) { for (var i = 0; i < list.length; i++) if (!taken.some(function (t) { return t === name(list[i]); })) return list[i]; return list[0]; }
   function go(ph, screen, back) { ph.screen = screen; ph.scrollTop = 0; ph.dir = back ? 'back' : 'fwd'; ph.navOpen = false; ph.sheetKind = null; }
   function open(ph, k, mode, d, extra) {
