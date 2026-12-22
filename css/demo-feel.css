@@ -18,3 +18,14 @@
 .dp-sheet.f-out, .dp-sheet.f-out > * { animation: none; }
 .kind-b-meal .handle, .kind-b-meal .ttl, .kind-b-food .handle, .kind-b-food .ttl, .kind-b-ex .handle, .kind-b-ex .ttl, .kind-b-wo .handle, .kind-b-wo .ttl, .kind-b-aer .handle, .kind-b-aer .ttl { touch-action: none; }
 @media (prefers-reduced-motion: reduce) { .dp-sheet, .dp-sheet > .k-form, .dp-sheet > .k-detsheet { animation: none; } }
+/* בתוך הדף (js/demo-move.js) */
+.m-box { position: relative; box-sizing: border-box; overflow: hidden; }
+.m-old { position: absolute; top: 0; left: 0; right: 0; pointer-events: none; }
+.m-fold { overflow: hidden; }
+.n-tile { position: relative; }
+.n-eat { transition: background-color 0.4s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.4s cubic-bezier(0.2, 0, 0, 1), color 0.4s; }
+.n-eat.is-stamp { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 calc(2px * var(--k)) var(--trainee); }
+.n-eat.is-stamp svg { color: var(--trainee); }
+.m-word { display: inline-flex; align-items: center; justify-content: center; gap: calc(6px * var(--k)); }
+.m-tick { position: absolute; left: calc(-11px * var(--k)); top: calc(-11px * var(--k)); z-index: 5; width: calc(22px * var(--k)); height: calc(22px * var(--k)); border-radius: 999px; background: var(--trainee); color: var(--onTrainee); display: inline-flex; align-items: center; justify-content: center; pointer-events: none; }
+.m-tick svg { width: calc(15px * var(--k)); height: calc(15px * var(--k)); stroke-width: 3; }
