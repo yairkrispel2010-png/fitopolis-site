@@ -12,7 +12,7 @@
     // רשומה: [כותרת, גוף, סמל, לאן נפתחת]
     var SAY = {
       asked: function (n, m) { return ['בקשת פגישה', n + ' מבקש פגישה ' + moment(m) + '.', 'event', 'mcat:requests']; },
-      counter: function (n, m) { return ['הצעה חלופית', n + ' הציע במקום: ' + instead(m) + '.', 'event', null]; },
+      counter: function (n, m, she) { return ['הצעה חלופית', n + (she ? ' הציעה' : ' הציע') + ' במקום: ' + instead(m) + '.', 'event', null]; },
       approved: function (n, m) { return ['הפגישה אושרה', n + ' אישר את הפגישה ' + moment(m) + '.', 'event', null]; },
       rejected: function (n, m) { return ['ההצעה נדחתה', n + ' דחה את הצעת הפגישה ל-' + ltr(h.dm(m.off)) + '.', 'event', null]; },
       refused: function (n, m) { return ['הבקשה נדחתה', n + ' דחה את בקשת הפגישה ל-' + ltr(h.dm(m.off)) + '.', 'event', null]; },
@@ -39,7 +39,7 @@
       var M = c.meetings, day = function (t) { return t > h.now() ? -1 : 0; };
       S.nt = { trainer: [], trainee: [] };
       put(S, 'trainer', SAY.asked('רון גולדברג', M['rq-ron']), -1, '09:40');
-      put(S, 'trainer', SAY.counter('שירה כהן', M['rq-shira']).slice(0, 3).concat('mcat:requests'), -1, '14:20');
+      put(S, 'trainer', SAY.counter('שירה כהן', M['rq-shira'], true).slice(0, 3).concat('mcat:requests'), -1, '14:20');
       put(S, 'trainer', digest(c), day('08:00'), '08:00');
       put(S, 'trainer', ['דניאל כהן', c.lastFromDaniel, 'chat', 'go:thread'], day('11:25'), '11:25');
       put(S, 'trainee', SAY.menu('יואב'), c.menuOff, '19:05');
@@ -125,8 +125,13 @@
       if (on && !tick) tick = setInterval(function () { clocks(phones); }, 1000);
       if (!on && tick) { clearInterval(tick); tick = 0; }
     }
+    // כל תרגיל שמסמנים לראשונה מקדם את השעון בחלק שלו, כדי שאימון שנגמר בחצי דקה ייראה באורך אמיתי, קצת קצר מהפעם הקודמת
+    function marked(i, count, before) {
+      var S = h.root(); if (!S.woAt || S.woOn[i]) return;
+      S.woOn[i] = 1; S.woAt -= Math.round(((before || 50) - 4) / count * 60000);
+    }
     function minutes() { return Math.max(1, Math.round((Date.now() - (h.root().woAt || Date.now())) / 60000)); }
 
-    return { screens: { notif: screen }, act: act, seed: seed, tell: tell, message: message, unseen: unseen, factsOf: factsOf, finish: finish, clocks: clocks, minutes: minutes };
+    return { screens: { notif: screen }, act: act, seed: seed, tell: tell, message: message, unseen: unseen, factsOf: factsOf, finish: finish, clocks: clocks, marked: marked, minutes: minutes };
   };
 })();

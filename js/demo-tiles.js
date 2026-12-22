@@ -239,6 +239,7 @@ window.FitTiles = function (h) {
   /* ── משקל הגוף אצל המתאמן: הכיוון, השינוי מאז ההתחלה, הגרף, ארבעת השבועות ── */
   var WR = [['m', 'חודש', 30], ['m2', 'חודשיים', 61], ['m3', '3 חודשים', 92]], MON = ["ינו'", "פבר'", 'מרץ', "אפר'", 'מאי', 'יוני', 'יולי', "אוג'", "ספט'", "אוק'", "נוב'", "דצמ'"];
   var KEPT = [null, [1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 0, 1], [1, 1, 1, 1, 1, 1, 1]];      // בשבועות שעברו: באילו ימים עמד בתפריט
+  function keptLine(n) { return n ? (n === 1 ? 'יום אחד' : n === 2 ? 'יומיים' : n + ' ימים') + ' שעמדת בתפריט' : 'לא עמדת בתפריט'; }
   function wdate(off) { var d = h.dayAt(off); return d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear(); }
   function weighRows(all) {
     var S = st(), log = S.mlog.filter(function (e, i) { return i < S.mlog.length - 1 && e.off >= all[0].off; }).map(function (e, i) { return { menu: true, off: e.off, key: S.mlog.length - i, line: e.d ? 'מ-' + (e.v - e.d) + ' ל-' + e.v + ' קלוריות' : '' }; });
@@ -261,7 +262,7 @@ window.FitTiles = function (h) {
     var weeks = [0, 1, 2, 3].map(function (i) {
       var a = sun - 7 * i, kept = i ? KEPT[i] : daysDone('m').map(function (x, j) { return j > today() ? null : x; }), e = latest(a, a + 7), b = latest(a - 7, a), ch = e !== null && b !== null ? e - b : null, A = h.dayAt(a), Z = h.dayAt(a + 6);
       if (ch !== null && kept.every(Boolean)) { sum += ch; any = true; }
-      return '<div class="wk"><span dir="ltr">' + (A.getMonth() === Z.getMonth() ? A.getDate() + '–' + Z.getDate() + '/' + (Z.getMonth() + 1) : A.getDate() + '/' + (A.getMonth() + 1) + '–' + Z.getDate() + '/' + (Z.getMonth() + 1)) + '</span><div role="img" aria-label="' + kept.filter(Boolean).length + ' ימים שעמדת בתפריט">' + kept.map(function (x) { return '<i class="' + (x === null ? 'no' : x ? 'on' : '') + '"></i>'; }).join('') + '</div><b dir="ltr">' + (ch === null ? '' : sign(ch)) + '</b></div>';
+      return '<div class="wk"><span dir="ltr">' + (A.getMonth() === Z.getMonth() ? A.getDate() + '–' + Z.getDate() + '/' + (Z.getMonth() + 1) : A.getDate() + '/' + (A.getMonth() + 1) + '–' + Z.getDate() + '/' + (Z.getMonth() + 1)) + '</span><div role="img" aria-label="' + keptLine(kept.filter(Boolean).length) + '">' + kept.map(function (x) { return '<i class="' + (x === null ? 'no' : x ? 'on' : '') + '"></i>'; }).join('') + '</div><b dir="ltr">' + (ch === null ? '' : sign(ch)) + '</b></div>';
     }).join('');
     return box('<span class="w-pill">' + (dir ? (dir < 0 ? 'יורד' : 'עולה') + (same >= 3 ? ' בקצב יציב' : '') : 'יציב') + '</span><p class="w-from">מאז שהתחלת · ' + ltr(wdate(all[0].off)) + '</p><p class="w-big" dir="ltr"><b data-pop>' + sign(d) + '</b> ' + KG + '</p>' +
       '<div class="w-menu">' + (fits ? '<i>' + icon('tick', 'bi') + '</i>' : '') + '<span>' + (fits ? '<b>זה הכיוון של התפריט שלך</b>' : '') + 'התפריט שלך: ' + S.menu.goal + '</span></div>' + (pts.length > 1 ? weekChart(pts, r[2]) : '<p class="d-none tall">לא הוזן משקל בתקופה הזאת</p>') +

@@ -629,7 +629,7 @@
           '<div class="k-gap20"></div>' + sectionTitle('התפריט המלא') + '<p class="k-dayname">יום רגיל</p>' + tiles;
       },
       workouts: function (ph) {
-        var ni = nextWo(), nw = S.wo.list[ni], nextLine = nw ? /^אימון A – חזה/.test(nw.name) ? 'לקח 58 דקות בפעם הקודמת שביצעת אימון זה' : /^אימון C – רגליים/.test(nw.name) ? 'לקח 62 דקות בפעם הקודמת שביצעת אימון זה' : nw.ex.length + ' תרגילים' : '';
+        var ni = nextWo(), nw = S.wo.list[ni], nextLine = nw ? S.len[nw.id] ? 'לקח ' + D.last(S.len[nw.id]).kg + ' דקות בפעם הקודמת שביצעת אימון זה' : nw.ex.length + ' תרגילים' : '';
         var next = sectionTitle('האימון הבא') + '<div class="n-card" style="padding:calc(16px * var(--k));margin-bottom:0"><div class="n-wo"><span class="l-bump sq">' + icon('fitness', 'bi v-coach') + '</span><span><b>' + (nw ? esc(nw.name) : 'המאמן עוד לא בנה לך תוכנית אימונים') + '</b><small>' + nextLine + '</small></span></div><div class="n-gap16"></div>' +
           (!nw ? '' : S.workoutDone ? '<div class="k-donebar">' + icon('check-circle-fill', 'bi v-trainee') + 'השלמת את האימון היום</div>' : '<button class="n-big" data-act="go:workout">' + icon('play', 'bi') + 'התחל אימון</button>') + '</div>';
         var aer = S.wo.aer, left = aer ? aer.times - S.aerobic : 0;
@@ -1068,7 +1068,7 @@
     else if (p[0] === 'nt') { var to = L.act(ph, p); if (to) { act(ph, to); return; } }
     else if (p[0] === 'go') {
       ph.screen = p[1]; ph.scrollTop = 0; ph.navOpen = false; ph.catOpen = false;
-      if (p[1] === 'workout') S.woAt = Date.now() + (ph.counting ? CD_REVEAL - CD_COVERED : 0);     // השעון מתחיל כשהמסך נחשף
+      if (p[1] === 'workout') { S.woAt = Date.now() + (ph.counting ? CD_REVEAL - CD_COVERED : 0); S.woOn = {}; }     // השעון מתחיל כשהמסך נחשף
       if (ph.side === 'trainer' && (p[1] === 'profile' || p[1] === 'thread')) {
         var to = (p[1] === 'profile' ? p[3] : p[2]) || 'daniel';
         if (to !== WHO) { ph.profileTab = null; ph.presetIdx = 0; }
@@ -1103,7 +1103,7 @@
     else if (p[0] === 'chatseg') { ph.chatSeg = p[1]; }
     else if (p[0] === 'mseg') { ph.reqFilter = p[1]; }
     else if (p[0] === 'payseg') { ph.paySeg = p[1]; }
-    else if (p[0] === 'set') { var e = S.exercises[+p[1]]; e.w = (e.w === e.prev || e.w === null) ? (e.prev ? e.prev + 2.5 : e.mode === 'time' ? 0 : 20) : e.prev || null; ph.focusEx = +p[1]; }
+    else if (p[0] === 'set') { var e = S.exercises[+p[1]]; e.w = (e.w === e.prev || e.w === null) ? (e.prev ? e.prev + 2.5 : e.mode === 'time' ? 0 : 20) : e.prev || null; ph.focusEx = +p[1]; var ww = S.wo.list[S.woI]; L.marked(p[1], S.exercises.length, ww && S.len[ww.id] && D.last(S.len[ww.id]).kg); }
     else if (p[0] === 'finish') {
       var fw = S.wo.list[S.woI]; S.workoutDone = true; ph.screen = 'workouts'; ph.scrollTop = 0;
       if (fw) {
