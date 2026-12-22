@@ -192,13 +192,14 @@ window.FitBuilder = function (h) {
     return '<section class="b-plan" data-k="plan-' + o.k + '"><div class="hd"><span class="l-bump sq">' + icon(o.ic, 'bi v-coach') + '</span><div class="tt"><span class="r"><b>' + o.title + '</b>' + (o.tag ? '<em>' + o.tag + '</em>' : '') + '</span><small>' + o.line + '</small></div><div class="nm"><b data-pop>' + o.num + '</b><small>' + o.unit + '</small></div></div>' +
       '<div class="cells">' + o.cells.map(function (c) { return '<span><small>' + c[0] + '</small><b>' + c[1] + '</b></span>'; }).join('') + '</div><button class="go" data-act="' + o.act + '">' + icon('edit', 'bi') + 'עריכה</button></section>';
   }
+  function changesLine(n) { return n === 1 ? 'שינוי אישי אחד' : n + ' שינויים אישיים'; }
   function payNext() { var d = new Date(); if (d.getDate() > 15 || st().danielPaid) d = new Date(d.getFullYear(), d.getMonth() + 1, 15); return '15/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear(); }
   function letterCell(w) { var p = w.name.split(' – '), l = p[0].replace(/^אימון /, '').replace('Full Body ', ''); return '<span class="wo"><b>' + esc(l.length > 3 ? l.charAt(0) : l) + '</b><small>' + esc(w.name) + '</small></span>'; }
   var screens = {
     cedit: function (ph) {
       var m = plan(ph, 'm'), w = plan(ph, 'w'), tm = tplOf('m', m), tw = tplOf('w', w);
       var dm = tm ? diffs('m', tm, m).length : 0, dw = tw ? diffs('w', tw, w).length : 0;
-      var cnt = function (n) { return n ? ' · ' + (n === 1 ? 'שינוי אישי אחד' : n + ' שינויים אישיים') : ''; };
+      var cnt = function (n) { return n ? ' · ' + changesLine(n) : ''; };
       var wc = planCard({ k: 'w', ic: 'fitness', title: 'תוכנית אימונים', line: (tw ? 'תבנית: ' + esc(tw.name) : 'תוכנית אישית') + cnt(dw), num: w.list.length, unit: w.list.length === 1 ? 'אימון בשבוע' : 'אימונים בשבוע', cells: [], act: 'b:opts:w' })
         .replace('<div class="cells"></div>', '<div class="cells">' + w.list.slice(0, 4).map(letterCell).join('') + '</div>');
       return head('עריכת ' + HIM, 'b:leave', '<button class="b-save" data-act="b:commit"' + (cdDirty(ph) ? '' : ' disabled') + '>' + icon('tick', 'bi') + 'שמור</button>') +
@@ -218,7 +219,7 @@ window.FitBuilder = function (h) {
     },
     tview: function (ph) {
       var k = ph.tv.k, t = find(tpls(k), ph.tv.id), people = linked(k, t);
-      var who = side('מתאמנים בתבנית') + (people.length ? '<div class="b-card b-who">' + people.map(function (id) { var c = h.client(id); return '<span>' + h.cav(c, 34, 'trainee') + '<span class="col"><b>' + c.name + '</b><small>' + (id === 'daniel' && diffs(k, t, cur(k)).length ? 'יש לו שינויים אישיים' : 'על התבנית בדיוק') + '</small></span></span>'; }).join('') + '</div>' : '<p class="b-hint">אין עדיין מתאמנים בתבנית</p>');
+      var who = side('מתאמנים בתבנית') + (people.length ? '<div class="b-card b-who">' + people.map(function (id) { var c = h.client(id); return '<span>' + h.cav(c, 34, 'trainee') + '<span class="col"><b>' + c.name + '</b><small>' + (id === 'daniel' && diffs(k, t, cur(k)).length ? changesLine(diffs(k, t, cur(k)).length) : 'על התבנית בדיוק') + '</small></span></span>'; }).join('') + '</div>' : '<p class="b-hint">אין עדיין מתאמנים בתבנית</p>');
       var edit = '<button class="n-edit" data-act="b:edittpl">' + icon('edit', 'bi') + 'עריכה</button>', top = head(esc(t.name), 'b:tolib', edit);
       if (k === 'm') return top + '<div class="b-body"><div class="b-card pad"><p class="b-dir">כיוון: <b>' + t.goal + '</b></p>' + targetBox(t.kcal, t.list) + '</div>' + side('יום רגיל', 'התפריט שהמתאמן מקבל בכל יום, אלא אם הגדרת ליום הזה משהו אחר.') +
         '<div class="b-card b-list">' + t.list.map(function (m) {
