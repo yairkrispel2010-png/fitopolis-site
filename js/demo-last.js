@@ -11,20 +11,20 @@
     /* ── ההתראות ────────────────────────────────────────────────────────── */
     // רשומה: [כותרת, גוף, סמל, לאן נפתחת]
     var SAY = {
-      asked: function (n, m) { return ['בקשת פגישה', n + ' מבקש פגישה ' + moment(m) + '.', 'event', 'mcat:requests']; },
+      asked: function (n, m) { return ['בקשת פגישה', 'בקשת פגישה של ' + n + ' ' + moment(m) + '.', 'event', 'mcat:requests']; },
       counter: function (n, m) { return ['הצעה חלופית', n + ': הצעה במקום — ' + instead(m) + '.', 'event', null]; },
-      approved: function (n, m) { return ['הפגישה אושרה', n + ' אישר את הפגישה ' + moment(m) + '.', 'event', null]; },
-      rejected: function (n, m) { return ['ההצעה נדחתה', n + ' דחה את הצעת הפגישה ל-' + ltr(h.dm(m.off)) + '.', 'event', null]; },
-      refused: function (n, m) { return ['הבקשה נדחתה', n + ' דחה את בקשת הפגישה ל-' + ltr(h.dm(m.off)) + '.', 'event', null]; },
-      withdrawn: function (n) { return ['הבקשה בוטלה', n + ' ביטל את בקשת הפגישה שלו.', 'event', null]; },
-      proposed: function (n, m) { return ['הצעת פגישה', n + ' הציע לך פגישה ' + moment(m) + '.', 'event', null]; },
-      cancelled: function (n, m) { return ['הפגישה בוטלה', n + ' ביטל את הפגישה ' + moment(m) + '.', 'event-busy', null]; },
-      menu: function (n) { return ['התפריט שלך עודכן', n + ' עדכן את התפריט שלך', 'restaurant', 'go:nutrition']; },
-      plan: function (n) { return ['התוכנית שלך עודכנה', n + ' עדכן את תוכנית האימונים שלך', 'fitness', 'go:workouts']; }
+      approved: function (n, m, side) { return ['הפגישה אושרה', side === 'trainer' ? 'הפגישה של ' + n + ' ' + moment(m) + ' אושרה.' : 'הפגישה ' + moment(m) + ' אושרה על ידי ' + n + '.', 'event', null]; },
+      rejected: function (n, m) { return ['ההצעה נדחתה', 'הצעת הפגישה ל-' + ltr(h.dm(m.off)) + ' נדחתה על ידי ' + n + '.', 'event', null]; },
+      refused: function (n, m) { return ['הבקשה נדחתה', 'בקשת הפגישה ל-' + ltr(h.dm(m.off)) + ' נדחתה על ידי ' + n + '.', 'event', null]; },
+      withdrawn: function (n) { return ['הבקשה בוטלה', 'בקשת הפגישה של ' + n + ' בוטלה.', 'event', null]; },
+      proposed: function (n, m) { return ['הצעת פגישה', 'הצעת פגישה מאת ' + n + ' ' + moment(m) + '.', 'event', null]; },
+      cancelled: function (n, m) { return ['הפגישה בוטלה', 'הפגישה ' + moment(m) + ' בוטלה על ידי ' + n + '.', 'event-busy', null]; },
+      menu: function (n) { return ['התפריט שלך עודכן', 'התפריט שלך עודכן על ידי ' + n, 'restaurant', 'go:nutrition']; },
+      plan: function (n) { return ['התוכנית שלך עודכנה', 'תוכנית האימונים שלך עודכנה על ידי ' + n, 'fitness', 'go:workouts']; }
     };
     function put(S, side, r, off, time) { S.nt[side].push({ t: r[0], b: r[1], ic: r[2], go: r[3] || 'go:meetings', off: off, at: time }); }
     // מה שקרה עכשיו בצד אחד ומגיע לצד השני
-    function tell(side, what, name, m) { put(h.root(), side, SAY[what](name, m), 0, h.now()); }
+    function tell(side, what, name, m) { put(h.root(), side, SAY[what](name, m, side), 0, h.now()); }
     function message(side, name, text, go) { put(h.root(), side, [name, text, 'chat', go], 0, h.now()); }
     function joinAnd(l) { return l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' ו' + (/^\d/.test(l[l.length - 1]) ? '-' : '') + l[l.length - 1]; }
     function digest(c) {

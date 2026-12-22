@@ -29,3 +29,11 @@
 .m-word { display: inline-flex; align-items: center; justify-content: center; gap: calc(6px * var(--k)); }
 .m-tick { position: absolute; left: calc(-11px * var(--k)); top: calc(-11px * var(--k)); z-index: 5; width: calc(22px * var(--k)); height: calc(22px * var(--k)); border-radius: 999px; background: var(--trainee); color: var(--onTrainee); display: inline-flex; align-items: center; justify-content: center; pointer-events: none; }
 .m-tick svg { width: calc(15px * var(--k)); height: calc(15px * var(--k)); stroke-width: 3; }
+/* משיכה לרענון (js/demo-pull.js) */
+.pl-box { position: absolute; z-index: 4; height: calc(150px * var(--k)); overflow: hidden; pointer-events: none; }
+.pl-disc { position: absolute; top: 0; left: calc(50% - 23px * var(--k)); width: calc(46px * var(--k)); height: calc(46px * var(--k)); border-radius: 999px; background: var(--card); box-shadow: 0 calc(5px * var(--k)) calc(10px * var(--k)) var(--shadow), 0 0 1px var(--borderStrong); display: flex; align-items: center; justify-content: center; will-change: transform, opacity; }
+.pl-disc svg { width: calc(26px * var(--k)); height: calc(26px * var(--k)); overflow: visible; }
+.pl-disc circle { fill: none; stroke-width: 21; }
+.pl-l { stroke: var(--trainee); }
+.pl-r { stroke: var(--coach); }
+.is-pulling, .is-pulling * { -webkit-user-select: none; user-select: none; }
