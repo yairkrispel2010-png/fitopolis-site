@@ -153,7 +153,7 @@ window.FitBuilder = function (h) {
   function dropFood(m, id) { m.groups.forEach(function (g) { g.items = g.items.filter(function (it) { return it[6] !== id; }); delete g.pick; }); m.groups = m.groups.filter(function (g) { return g.items.length; }); }
 
   /* ── רכיבים ─────────────────────────────────────────────────────────── */
-  function head(title, back, right) { return '<div class="n-phead b-head"><button class="back" data-act="' + back + '" aria-label="חזרה">' + icon('arrow', 'bi') + '</button><b>' + title + '</b>' + (right || '') + '</div>'; }
+  function head(title, back, right) { return '<div class="n-phead b-head"><button class="back" data-act="' + back + '" aria-label="חזרה">' + icon('arrow', 'bi') + '</button><b role="heading" aria-level="2">' + title + '</b>' + (right || '') + '</div>'; }
   function note(text, ic, cls) { return '<p class="b-note' + (cls ? ' ' + cls : '') + '">' + (ic ? icon(ic, 'bi') : '') + '<span>' + text + '</span></p>'; }
   function side(t, hint) { return '<h3 class="b-side">' + t + '</h3>' + (hint ? '<p class="b-hint">' + hint + '</p>' : ''); }
   function field(label, bind, val, o) {

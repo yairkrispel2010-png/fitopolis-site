@@ -350,7 +350,7 @@
       },
       profile: function (ph) {
         var cl = client('daniel'), reasons = danielReasons(), tab = ph.profileTab || 'progress';
-        var head = '<div class="n-phead"><button class="back" data-act="go:clients" aria-label="חזרה">' + icon('arrow', 'bi') + '</button><b>' + cl.name + '</b><button class="n-edit" data-act="b:cedit">' + icon('edit', 'bi') + 'עריכה</button></div>';
+        var head = '<div class="n-phead"><button class="back" data-act="go:clients" aria-label="חזרה">' + icon('arrow', 'bi') + '</button><b role="heading" aria-level="2">' + cl.name + '</b><button class="n-edit" data-act="b:cedit">' + icon('edit', 'bi') + 'עריכה</button></div>';
         var hero = '<div class="n-hero"><div class="who">' + bigAv(cl, 92) + facts([['גיל', '28 שנה'], ['גובה', '180 ס"מ'], ['משקל', (S.weightLogged ? '76.5' : '76.8') + ' ק"ג'], ['מאז', cl.since]], 2) + '</div>' +
           '<div class="n-tbox"><div class="pan"><b>מוגדר:</b><span class="it">מזין ארוחות' + icon('check', 'bi') + '</span><span class="it">מזין אימונים' + icon('check', 'bi') + '</span></div>' +
           '<div class="pan"><b>סטטוס:</b><span class="it">' + (reasons.length ? tag('נדרש טיפול') : tag('הכל תקין ✓', 'ok')) + '</span><span class="it"><span class="lbl">כיוון:</span><span class="n-goalpill">' + S.menu.goal + '</span></span></div></div></div>';
