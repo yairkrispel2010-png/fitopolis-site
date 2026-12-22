@@ -71,7 +71,7 @@
   // הדפים שמאחורי ארבעת הריבועים (demo-tiles.js) מצטרפים לדפי הבנייה: אותו מעבר ואותו עדכון חלק
   var D = window.FitTiles({ state: cs, who: function () { return WHO; }, as: as, full: FULL, client: client, icon: icon, esc: esc, B: B, dayAt: dayAt, dm: dm, dmy: dmy, now: now, formSheet: formSheet, measures: function () { return measList(true); }, strength: function (ph) { return pane('strength', ph, 'var_strength') + FOOTNOTE; } });
   var L = window.FitLast({ root: function () { return S; }, icon: icon, esc: esc, dm: dm, wd: wd, now: now });
-  var F = window.FitFeel;
+  var F = window.FitFeel, M = window.FitMove;
   Object.keys(D.sheets).forEach(function (k) { B.sheets[k] = D.sheets[k]; });
   var isBuild = B.is; B.is = function (s) { return !!D.screens[s] || !!L.screens[s] || isBuild(s); };
   function nextWo() { for (var i = 0; i < S.wo.list.length; i++) if (!S.wo.list[i].done) return i; return S.wo.list.length ? 0 : -1; }
@@ -822,13 +822,16 @@
     ph._here = here; ph.dir = null;
     var marks = same && ph._page !== page && !reduceMotion && !ph.root.classList.contains('no-anim') ? F.mark(ph) : null;
     if (ph._page !== page && same && B.is(ph.screen)) { B.patch(ph.stage, page, reduceMotion); ph._page = page; }
+    var was = marks && !B.is(ph.screen) ? M.before(ph) : null;
     if (ph._page !== page) { ph.stage.innerHTML = page; ph._page = page; ph.stage.scrollTop = ph.scrollTop || 0; }   // כתיבה ל-DOM רק כשמשהו השתנה — הלחיצה הראשונה על טאב רק פותחת את הבר
     if (marks) F.slide(ph, marks);
+    if (was) M.after(ph, was);
     if (ghost) F.cross(ph, ghost);
     D.after(ph, reduceMotion);
     if (slide && !reduceMotion && ph.stage.animate) ph.stage.animate([{ opacity: 0, translate: (slide === 'back' ? 26 : -26) + 'px 0' }, { opacity: 1, translate: '0 0' }], { duration: 300, easing: 'cubic-bezier(.05,.7,.1,1)' });
     syncNav(ph, app, before);
     var sHtml = ph.sheetKind ? sheetHtml(ph.sheetKind, ph) : '';
+    if (!ph.sheetKind && !reduceMotion && !ph.root.classList.contains('no-anim')) F.shut(ph);
     ph.sheet.hidden = !ph.sheetKind;
     if (ph._sheet !== sHtml && ph.sheetKind && ph._sheetKind === ph.sheetKind && B.sheets[ph.sheetKind]) { B.patch(ph.sheet, sHtml, reduceMotion); ph._sheet = sHtml; }
     ph._sheetKind = ph.sheetKind;
@@ -1062,8 +1065,9 @@
   }
 
   /* ── פעולות ───────────────────────────────────────────────────────── */
-  function act(ph, a) {
+  function act(ph, a, sure) {
     var p = a.split(':');
+    if (ph.eatNow) { if (a === 'eatnext') return; ph.eatNow(); }          // לחיצה אחרת באמצע הסימון: קודם הארוחה מסומנת
     WHO = ph.side === 'trainer' ? ph.client || 'daniel' : 'daniel';
     if (p[0] === 'start') { startAll(ph); return; }
     if (p[0] === 'flip' && ph.cdStop) ph.cdStop();
@@ -1099,7 +1103,7 @@
     }
     else if (p[0] === 'eat') { S.meals[+p[1]].eaten = true; S.meals[+p[1]].at = now(); ph.split = true; }
     else if (p[0] === 'uneat') { S.meals[+p[1]].eaten = false; }
-    else if (p[0] === 'eatnext') { var nm = nextMeal(); if (nm) { nm.eaten = true; nm.at = now(); ph.split = true; } }
+    else if (p[0] === 'eatnext') { if (!reduceMotion && !sure && M.eat(ph, ph.lastBtn, icon, function () { act(ph, 'eatnext', true); })) return; var nm = nextMeal(); if (nm) { nm.eaten = true; nm.at = now(); ph.split = true; } }
     else if (p[0] === 'uneatlast') { var le = lastEaten(); if (le) le.eaten = false; }
     else if (p[0] === 'choose') { var gg = S.meals[+p[1]].groups[+p[2]]; gg.pick = gg.pick === +p[3] ? undefined : +p[3]; }
     else if (p[0] === 'xm') { ph.openMeal = ph.openMeal === +p[1] ? -1 : +p[1]; }

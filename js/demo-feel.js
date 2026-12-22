@@ -4,6 +4,7 @@
    הסימון: הפס הכפול 400ms, הלשוניות 300ms, הקפסולה המתקפלת 450ms, בוחר הטווח 200ms. */
 (function () {
   'use strict';
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var STD = 'cubic-bezier(0.2, 0, 0, 1)';
   var STRIPS = '.dp-nav, .n-catwrap, .n-seg, .n-tabs, .k-range, .b-chips.seg', PICK = '.k-range, .b-chips.seg';
 
@@ -139,5 +140,42 @@
     });
     ['pointerup', 'pointercancel'].forEach(function (t) { window.addEventListener(t, off); });
   }
-  window.FitFeel = { wire: function (ph, choose) { wire(ph, choose); press(ph); }, mark: mark, slide: slide, lift: lift, cross: cross };
+  /* ── חלונות: עולים מלמטה, ובסגירה יורדים והרקע מתבהר, 200ms ──────────── */
+  function drop(form) { var m = getComputedStyle(form).transform.match(/matrix\(([^)]+)\)/); return m ? parseFloat(m[1].split(',')[5]) || 0 : 0; }
+  // התוכן עובר לשכבה שיורדת, בלי לחיצות, והחלון עצמו כבר סגור וההדגמה ממשיכה
+  function shut(ph) {
+    var sh = ph.sheet, form = sh.firstElementChild; if (sh.hidden || !form || !form.animate) return;
+    var y = drop(form), g = document.createElement('div'), rolls = [].slice.call(form.querySelectorAll('.fbody')).concat(form).map(function (n) { return [n, n.scrollTop]; });
+    g.className = sh.className + ' f-out'; g.setAttribute('aria-hidden', 'true'); g.inert = true;
+    while (sh.firstChild) g.appendChild(sh.firstChild);
+    [].forEach.call(g.querySelectorAll('[data-act],[data-bind]'), function (n) { n.removeAttribute('data-act'); n.removeAttribute('data-bind'); });
+    sh.parentNode.insertBefore(g, sh.nextSibling);
+    rolls.forEach(function (r) { r[0].scrollTop = r[1]; });
+    var end = function () { g.remove(); };
+    form.animate({ transform: ['translateY(' + y + 'px)', 'translateY(100%)'] }, { duration: 200, easing: 'cubic-bezier(.8,0,1,1)', fill: 'forwards' });
+    g.animate({ backgroundColor: ['rgba(0,0,0,.45)', 'rgba(0,0,0,0)'] }, { duration: 200, fill: 'forwards' }).finished.then(end, end);
+  }
+  // רק חלונות העריכה נסגרים בגרירה למטה, מהראש שלהם: יותר מחצי הדרך, או תנועה מהירה
+  function pull(ph) {
+    ph.sheet.addEventListener('pointerdown', function (e) {
+      var head = e.target.closest('.handle, .ttl'), form = ph.sheet.firstElementChild;
+      if (!head || e.button || e.target.closest('button') || !/kind-b-(meal|food|ex|wo|aer)$/.test(ph.sheet.className) || !form.animate) return;
+      var id = e.pointerId, y0 = e.clientY, tall = form.offsetHeight, k = form.getBoundingClientRect().height / tall || 1, u = k * (parseFloat(getComputedStyle(ph.root).getPropertyValue('--k')) || 1), log = [[e.timeStamp, y0]], far = 0;
+      var a = form.animate({ transform: ['none', 'translateY(' + tall + 'px)'] }, { duration: 1000, fill: 'both' }); a.pause();
+      function move(v) {
+        if (v.pointerId !== id) return;
+        far = Math.max(0, Math.min(tall, (v.clientY - y0) / k)); a.currentTime = 1000 * far / tall;
+        log.push([v.timeStamp, v.clientY]); while (log.length > 2 && v.timeStamp - log[0][0] > 100) log.shift();
+      }
+      function up(v) {
+        if (v.pointerId !== id) return;
+        window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+        var dt = v.timeStamp - log[0][0], speed = dt > 0 && v.timeStamp - log[log.length - 1][0] < 60 ? (log[log.length - 1][1] - log[0][1]) / u / dt * 1000 : 0, x = form.querySelector('.x');
+        if (v.type === 'pointerup' && form.isConnected && x && far > 8 && (speed > 700 || (far > tall / 2 && speed > -700))) { x.click(); return; }
+        a.cancel(); form.animate({ transform: ['translateY(' + far + 'px)', 'none'] }, { duration: 200, easing: STD });
+      }
+      window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    });
+  }
+  window.FitFeel = { wire: function (ph, choose) { wire(ph, choose); press(ph); if (!still) pull(ph); }, mark: mark, slide: slide, lift: lift, cross: cross, shut: shut };
 })();
