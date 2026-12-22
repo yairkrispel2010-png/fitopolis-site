@@ -767,7 +767,7 @@
     }
     if (kind === 'alt') {
       var ak = ph.sheetArg, aq = MEETINGS[ak];
-      return formSheet('הצעה חלופית', '<div class="k-explain"><b>' + aq.topic + '</b><small>במקום יום ' + aq.wd + ' ' + B.ltr(dm(aq.off)) + ' ב-' + B.ltr(aq.time) + '</small></div>' + pickerRow('תאריך', dmy(aq.off + 2), 'calendar-today') + pickerRow('שעה', '12:00', 'schedule') + primary('שלח הצעה', 'altsend:' + ak, ph.side === 'trainer' ? 'coach' : 'trainee'));
+      return formSheet('הצעה חלופית', '<div class="k-explain"><b>' + aq.topic + '</b><small>במקום יום ' + aq.wd + ' ' + B.ltr(dm(aq.off)) + ' ב-' + B.ltr(aq.time) + '</small></div>' + pickerRow('תאריך', dmy(aq.off + 2), 'calendar-today') + pickerRow('שעה', '12:00', 'schedule') + primary('שליחת הצעת פגישה', 'altsend:' + ak, ph.side === 'trainer' ? 'coach' : 'trainee'));
     }
     if (kind === 'tmeeting') {
       var mk = MEETINGS[ph.sheetArg] ? ph.sheetArg : 'michal', m = MEETINGS[mk], closed = m.past || (m.open && S.co[mk] !== 'ok') || S.off[mk], sy = synced(mk);
@@ -788,7 +788,7 @@
     }
     if (kind === 'newMeet') {
       var wq = MEETINGS['nw-' + ph.sheetArg], wc = client(ph.sheetArg);
-      return formSheet('שליחת הצעת פגישה', '<div class="k-pick">' + cav(wc, 40, 'trainee') + '<b>' + wc.name + '</b></div>' + pickerRow('תאריך', dmy(wq.base[0]), 'calendar-today') + pickerRow('שעה', wq.base[1], 'schedule') + labeled('נושא (חובה)', wq.topic, '') + '<div class="k-two">' + labeled('פלטפורמה', wq.platform, '') + labeled('משך הפגישה', wq.dur + ' דקות', '') + '</div>' + primary('שלח הצעה', 'newmeet:' + ph.sheetArg, 'coach'));
+      return formSheet('שליחת הצעת פגישה', '<div class="k-pick">' + cav(wc, 40, 'trainee') + '<b>' + wc.name + '</b></div>' + pickerRow('תאריך', dmy(wq.base[0]), 'calendar-today') + pickerRow('שעה', wq.base[1], 'schedule') + labeled('נושא (חובה)', wq.topic, '') + '<div class="k-two">' + labeled('פלטפורמה', wq.platform, '') + labeled('משך הפגישה', wq.dur + ' דקות', '') + '</div>' + primary('שליחת הצעת פגישה', 'newmeet:' + ph.sheetArg, 'coach'));
     }
     if (kind === 'pay') return formSheet('רישום תשלום חדש', labeled('סכום', '₪' + payOf(WHO).amt, '') + labeled('אמצעי תשלום', 'ביט', '') + labeled('לאיזה חודש', monthYear() + ' (החודש)', '') + labeled('תאריך תשלום (לא חובה)', dmy(0), '') + primary('שמור', 'paysave', 'coach'));
     return '';
@@ -1130,9 +1130,9 @@
     else if (p[0] === 'approve' || p[0] === 'cook') { settle(p[1] || 'prop', 'ok', 'trainee'); ph.hint = 'הפגישה אושרה ✓'; }
     else if (p[0] === 'cono') { settle(p[1], 'no', 'trainee'); ph.hint = 'ההצעה נדחתה'; }
     else if (p[0] === 'cogone') { settle(p[1], 'gone', 'trainee'); ph.hint = 'הבקשה בוטלה'; }
-    else if (p[0] === 'altsend') { var am = MEETINGS[p[1]]; place(p[1], am.off + 2, '12:00'); settle(p[1], 'alt', ph.side); ph.sheetKind = null; ph.hint = 'ההצעה נשלחה'; }
+    else if (p[0] === 'altsend') { var am = MEETINGS[p[1]]; place(p[1], am.off + 2, '12:00'); settle(p[1], 'alt', ph.side); ph.sheetKind = null; ph.hint = 'הצעת הפגישה נשלחה ✓'; }
     else if (p[0] === 'newmeet') {
-      var nk = 'nw-' + p[1], np = pOf(p[1]); S.co[nk] = 'wait'; S.coAt[nk] = now(); ph.sheetKind = null; ph.hint = 'ההצעה נשלחה ל' + client(p[1]).name.split(' ')[0];
+      var nk = 'nw-' + p[1], np = pOf(p[1]); S.co[nk] = 'wait'; S.coAt[nk] = now(); ph.sheetKind = null; ph.hint = 'הצעת הפגישה נשלחה ל' + client(p[1]).name.split(' ')[0];
       if (isFull(p[1])) { np.chat.push({ from: 'trainer', co: nk, time: now() }); np.chatAt = S.sent = (S.sent || 0) + 1; }
       if (p[1] === 'daniel') { S.unreadByTrainee++; L.tell('trainee', 'proposed', 'יואב', MEETINGS[nk]); }
       if (ph.screen === 'meetings') { ph.meetCat = 'requests'; ph.reqFilter = 'mine'; ph.scrollTop = 0; }
