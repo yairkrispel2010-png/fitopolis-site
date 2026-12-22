@@ -95,7 +95,8 @@
       scr.appendChild(el); sc = q('.sc');
       ph.finStop = function () { cancelAnimationFrame(raf); anims.forEach(function (a) { a.cancel(); }); el.remove(); rest.forEach(function (x) { x.inert = false; }); ph.finStop = null; };
       el.addEventListener('click', function (e) { e.stopPropagation(); if (e.target.closest('.ok')) ph.finStop(); });
-      if (quick) { sc.scrollTop = 1e4; q('.ok').focus({ preventScroll: true }); return; }
+      q('.ok').focus({ preventScroll: true });
+      if (quick) { sc.scrollTop = 1e4; return; }
       var run = function (n, a, b, frames, ease) { anims.push(n.animate(frames, { delay: a, duration: b - a, easing: ease || OUT, fill: 'both' })); };
       var rise = function (n, a, b) { run(n, a, b, [{ opacity: 0, transform: 'translateY(36px) scale(.92)' }, { opacity: 1, transform: 'none' }]); };
       run(q('.fl'), 0, 590, [{ transform: 'scale(0)' }, { transform: 'scale(1)' }], 'cubic-bezier(.65,0,.35,1)');

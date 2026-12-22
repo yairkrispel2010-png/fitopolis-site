@@ -829,6 +829,7 @@
     if (slide && !reduceMotion && ph.stage.animate) ph.stage.animate([{ opacity: 0, translate: (slide === 'back' ? 26 : -26) + 'px 0' }, { opacity: 1, translate: '0 0' }], { duration: 300, easing: 'cubic-bezier(.05,.7,.1,1)' });
     syncNav(ph, app, before);
     var sHtml = ph.sheetKind ? sheetHtml(ph.sheetKind, ph) : '';
+    if (!ph.sheetKind && !reduceMotion && !ph.root.classList.contains('no-anim')) F.shut(ph);
     ph.sheet.hidden = !ph.sheetKind;
     if (ph._sheet !== sHtml && ph.sheetKind && ph._sheetKind === ph.sheetKind && B.sheets[ph.sheetKind]) { B.patch(ph.sheet, sHtml, reduceMotion); ph._sheet = sHtml; }
     ph._sheetKind = ph.sheetKind;

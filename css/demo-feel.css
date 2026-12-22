@@ -9,3 +9,12 @@
 /* לחיצה: שכבה כהה מעל הצורה, בלי שינוי גודל */
 .f-ink { position: absolute; z-index: 2; overflow: hidden; pointer-events: none; }
 .f-ink > i { position: absolute; inset: 0; }
+/* חלונות: כל החלון עולה מלמטה והרקע מתכהה, 250ms */
+@keyframes f-up { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes f-dim { from { background-color: rgba(0, 0, 0, 0); } to { background-color: rgba(0, 0, 0, 0.45); } }
+.dp-sheet { animation: f-dim 0.25s both; }
+.dp-sheet > .k-form, .dp-sheet > .k-detsheet { animation: f-up 0.25s cubic-bezier(0, 0, 0.2, 1) both; }
+.dp-sheet.f-out { pointer-events: none; }
+.dp-sheet.f-out, .dp-sheet.f-out > * { animation: none; }
+.kind-b-meal .handle, .kind-b-meal .ttl, .kind-b-food .handle, .kind-b-food .ttl, .kind-b-ex .handle, .kind-b-ex .ttl, .kind-b-wo .handle, .kind-b-wo .ttl, .kind-b-aer .handle, .kind-b-aer .ttl { touch-action: none; }
+@media (prefers-reduced-motion: reduce) { .dp-sheet, .dp-sheet > .k-form, .dp-sheet > .k-detsheet { animation: none; } }
