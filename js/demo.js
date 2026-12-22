@@ -1031,7 +1031,7 @@
   function body(back) {
     var w = BD.w, h = BD.h, r = BD.r, e = 30, s = '<i class="dp-core"></i>', i;   // לוח כהה בתוך הגוף: דרך תפר בין רצועות רואים אותו, לא את הרקע
     var T0 = 79.72, T1 = 10.28;   // זוויות הפינה 30px מכל דופן ישרה (cos t = (30/71)²) — עד שם הדופן הישרה סוטה פחות מ-0.6px
-    var rim = function (pts, pr) { for (var j = 0; j < pts.length - 1; j++) s += piece('dp-rim', pts[j], pts[j + 1], BD.zf, BD.zb, 'background-image:url(assets/prof-' + pr[j < (pts.length - 1) / 2 ? 0 : 1] + '.webp)'); };
+    var rim = function (pts, pr) { for (var j = 0; j < pts.length - 1; j++) s += piece('dp-rim', pts[j], pts[j + 1], BD.zf, BD.zb, 'background-image:url(assets/prof-' + pr[j < (pts.length - 1) / 2 ? 0 : 1] + '.webp?v=3)'); };
     s += piece('dp-rim dp-rim-t', [r - e, 0], [w - r + e, 0], BD.zf, BD.zb);
     rim(cornerPts(w - r, r, r, 1, -1, T0, T1, [w - r + e, 0], [w, r - e], 10), 'tr');
     s += piece('dp-rim dp-rim-r', [w, r - e], [w, h - r + e], BD.zf, BD.zb);
@@ -1044,9 +1044,7 @@
     [[-1, 117, 144], [-1, 164, 206], [-1, 214, 256], [1, 181, 247]].forEach(function (k) {
       var x0 = k[0] < 0 ? 0 : w, x1 = x0 + k[0] * 2.8, yt = k[1], yb = k[2];
       var pos = k[0] < 0 ? -(h - r + e - yb) : -(yt - r + e);
-      s += piece('dp-rim dp-key', k[0] < 0 ? [x1, yb] : [x1, yt], k[0] < 0 ? [x1, yt] : [x1, yb], -11, -21, 'background-image:url(assets/side-' + (k[0] < 0 ? 'l' : 'r') + '.webp);background-size:' + (h - 2 * (r - e)) + 'px 35.85px;background-position:' + n2(pos) + 'px -12.45px');
-      s += piece('dp-keycap', k[0] < 0 ? [x1, yt] : [x0, yt], k[0] < 0 ? [x0, yt] : [x1, yt], -11, -21);
-      s += piece('dp-keycap', k[0] < 0 ? [x0, yb] : [x1, yb], k[0] < 0 ? [x1, yb] : [x0, yb], -11, -21);
+      s += piece('dp-rim dp-key', k[0] < 0 ? [x1, yb] : [x1, yt], k[0] < 0 ? [x1, yt] : [x1, yb], -11, -21, 'background-image:url(assets/side-' + (k[0] < 0 ? 'l' : 'r') + '.webp?v=3);background-size:' + (h - 2 * (r - e)) + 'px 35.85px;background-position:' + n2(pos) + 'px -12.45px');
       var box = 'left:' + Math.min(x0, x1) + 'px;top:' + yt + 'px;height:' + (yb - yt) + 'px';
       s += '<i class="dp-keywall" style="' + box + ';--z:-11px"></i><i class="dp-keywall is-back" style="' + box + ';--z:-21px"></i>';
     });
@@ -1056,14 +1054,16 @@
       .concat(arcPts(263.4, 156.8, 22, 0, 90, 5))
       .concat(arcPts(36.6, 156.8, 22, 90, 180, 5))
       .concat(cornerPts(71, 71, 56.4, -1, -1, 0, 90, [14.6, 71], [71, 14.6], 8).slice(1));
-    for (i = 0; i < P.length - 1; i++) s += piece('dp-platwall', P[i], P[i + 1], -BD.back, -BD.plat);
     var clip = P.map(function (p) { return n2(BD.w - p[0] + 7) + 'px ' + n2(p[1] + 5) + 'px'; }).join(',');
     // מבט מאחור: מיכל מסובב 180°, ובתוכו קואורדינטות של הגב (+7/+5 שולי התמונה)
-    var rear = '<div class="dp-rear" aria-hidden="true">' + back + '<i class="dp-plat" style="clip-path:polygon(' + clip + ')"></i>';
+    var rear = '<div class="dp-rear" aria-hidden="true">' + back;
+    // the plateau's side: thin stacked layers of the same outline (no strips: they cut the lenses behind them into slices)
+    ['#161617', '#222224', '#2c2c2e', '#373739', '#454547', '#58585a'].forEach(function (c, k) { rear += '<i class="dp-platwall" style="clip-path:polygon(' + clip + ');background:' + c + ';--z:' + n2(BD.back + 0.6 + k * 1.05) + 'px"></i>'; });
+    rear += '<i class="dp-plat" style="clip-path:polygon(' + clip + ')"></i>';
     // העדשות: גליל (12 רצועות) שבולט 5.2px מהאי, ומעליו העדשה עצמה מתוך תמונת הגב
     [[55, 55], [55, 128.8], [124.2, 91.9]].forEach(function (l) {
-      var cx = l[0] + 7, cy = l[1] + 5, ring = arcPts(cx, cy, 31, -90, 270, 12);
-      for (var k = 0; k < 12; k++) rear += piece('dp-lenswall', ring[k], ring[k + 1], BD.plat + 5.2, BD.plat);
+      var cx = l[0] + 7, cy = l[1] + 5, pos = 'left:' + n2(cx - 31) + 'px;top:' + n2(cy - 31) + 'px;';
+      for (var k = 0; k < 5; k++) rear += '<i class="dp-lenswall" style="' + pos + '--z:' + n2(BD.plat + 0.4 + k * 1.05) + 'px"></i>';
       rear += '<i class="dp-lens" style="left:' + n2(cx - 31) + 'px;top:' + n2(cy - 31) + 'px;--z:' + n2(BD.plat + 5.2) + 'px;background-position:' + n2(31 - cx) + 'px ' + n2(31 - cy) + 'px"></i>';
     });
     return s + rear + '</div>';
@@ -1079,7 +1079,7 @@
       '<div class="dp-toast" role="status" aria-live="polite"></div><div class="dp-sheet" hidden></div><div class="dp-sheen" aria-hidden="true"></div>' +
       '<div class="dp-cover"><span class="wm" dir="ltr">' + wordmark() + '</span><p>הדגמה חיה של חלק מהממשק</p><button class="dp-start" data-act="start">התחל הדגמה</button></div></div>' +
       '<i class="dp-face" aria-hidden="true"></i>' +   // המסגרת המרונדרת — מעל המסך, שקופה בחלון המסך
-      body('<div class="dp-back"><svg viewBox="0 0 100 100"><path d="M47 9.61A40.5 40.5 0 0 0 47 90.39L47 73.31A23.5 23.5 0 0 1 47 26.69Z" fill="#F07C1A"/><path d="M53 9.61A40.5 40.5 0 0 1 53 90.39L53 73.31A23.5 23.5 0 0 0 53 26.69Z" fill="#12939D"/></svg><span class="brand">FIT<svg class="brand-o" viewBox="0 0 100 100"><path d="M47 9.61A40.5 40.5 0 0 0 47 90.39L47 73.31A23.5 23.5 0 0 1 47 26.69Z"/><path d="M53 9.61A40.5 40.5 0 0 1 53 90.39L53 73.31A23.5 23.5 0 0 0 53 26.69Z"/></svg>POLIS</span></div>');
+      body('<div class="dp-back"><svg viewBox="0 0 100 100"><defs><linearGradient id="dpEdge" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0.75"/><stop offset="0.5" stop-color="#8b8a88" stop-opacity="0.5"/><stop offset="1" stop-color="#fff" stop-opacity="0.6"/></linearGradient></defs><path d="M47 9.61A40.5 40.5 0 0 0 47 90.39L47 73.31A23.5 23.5 0 0 1 47 26.69ZM53 9.61A40.5 40.5 0 0 1 53 90.39L53 73.31A23.5 23.5 0 0 0 53 26.69Z" fill="none" stroke="url(#dpEdge)" stroke-width="1.8" stroke-linejoin="round"/><path d="M47 9.61A40.5 40.5 0 0 0 47 90.39L47 73.31A23.5 23.5 0 0 1 47 26.69Z" fill="#F07C1A"/><path d="M53 9.61A40.5 40.5 0 0 1 53 90.39L53 73.31A23.5 23.5 0 0 0 53 26.69Z" fill="#12939D"/></svg><span class="brand">FIT<svg class="brand-o" viewBox="0 0 100 100"><path d="M47 9.61A40.5 40.5 0 0 0 47 90.39L47 73.31A23.5 23.5 0 0 1 47 26.69Z"/><path d="M53 9.61A40.5 40.5 0 0 1 53 90.39L53 73.31A23.5 23.5 0 0 0 53 26.69Z"/></svg>POLIS</span></div>');
     var ground = document.createElement('div'); ground.className = 'dp-ground'; ground.setAttribute('aria-hidden', 'true');
     root.parentNode.insertBefore(ground, root);
     var placeGround = function () { ground.style.top = (root.offsetTop + root.offsetHeight - 12) + 'px'; };
