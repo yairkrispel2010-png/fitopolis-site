@@ -1,4 +1,4 @@
-/* ההדגמה, החלק האחרון: מסך ההתראות של שני הצדדים (notifications_screen.dart) ומסך סיום האימון (finish_moment.dart).
+/* ההדגמה, החלק האחרון: מסך ההתראות של שני הצדדים ומסך סיום האימון.
    demo.js מעביר לכאן את העזרים שלו, ומקבל מסך אחד ושתי פעולות. בלי ספריות ובלי תמונות. */
 (function () {
   'use strict';
@@ -73,7 +73,7 @@
     /* ── מסך סיום האימון: פעם אחת, 4.2 שניות (6 כשזה סוגר את השבוע), ונשאר עד שלוחצים ─────────────────── */
     var OUT = 'cubic-bezier(.05,.7,.1,1)';
     function signed(v, unit) { return v ? ltr((v < 0 ? '−' : '+') + (Math.round(Math.abs(v) * 10) / 10) + unit) : '0' + unit; }
-    // מה שהאימון נתן, כמו workout_finish_facts.dart: רק תרגילים שהיה להם משקל גם בפעם הקודמת
+    // מה שהאימון נתן: רק תרגילים שהיה להם משקל גם בפעם הקודמת
     function factsOf(ex, before, minutes) {
       var d = 0, was = 0, any = false;
       ex.forEach(function (e) { var b = before(e); if (e.mode === 'time' || !e.w || !b) return; any = true; d += e.w - b; was += b; });

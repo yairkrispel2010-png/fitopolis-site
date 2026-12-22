@@ -1,5 +1,5 @@
 /* The demo, last part: the notifications page of both sides and the finish page of a workout (22/12/2026).
-   Sizes from notifications_screen.dart and finish_moment.dart, in the phone's own unit (--k). */
+   Sizes from the app's own pages, in the phone's own unit (--k). */
 .nt-body { padding: 0 calc(16px * var(--k)) calc(28px * var(--k)); }
 .nt-since { margin: calc(4px * var(--k)) 0 calc(8px * var(--k)); text-align: center; font-size: calc(13px * var(--k)); color: var(--muted); }
 .nt-list { margin-top: 0; padding: 0; overflow: hidden; }
@@ -50,7 +50,7 @@
 .dp-fin .ok { position: relative; text-align: center; flex: none; height: calc(56px * var(--k)); margin-top: calc(16px * var(--k)); border-radius: 999px; background: #fff; color: #331B04; font-size: calc(17px * var(--k)); font-weight: 700; }
 .dp .dp-fin .ok:focus-visible { outline-color: #331B04; outline-offset: -5px; }
 
-/* The trainee's body weight (body_weight_view.dart) */
+/* The trainee's body weight */
 .w-pill { display: table; padding: calc(4px * var(--k)) calc(12px * var(--k)); border-radius: 999px; background: rgba(240, 124, 26, 0.14); font-size: calc(14px * var(--k)); font-weight: 700; color: var(--ink); }
 .d-card .w-from { margin: calc(12px * var(--k)) 0 0; font-size: calc(14px * var(--k)); color: var(--muted); }
 .w-big { margin: 0; text-align: left; font-size: calc(18px * var(--k)); color: var(--muted); }

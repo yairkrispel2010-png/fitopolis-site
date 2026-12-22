@@ -236,7 +236,7 @@ window.FitTiles = function (h) {
     var p = k === 'm' ? st().menu : st().wo, t = B.tplOf(k, p), n = t ? B.diffs(k, t, p).length : 0;
     return '<div class="d-src"><span class="l-bump sq">' + icon(k === 'm' ? 'restaurant' : 'fitness', 'bi') + '</span><p>' + (t ? 'תבנית: <b>' + esc(t.name) + '</b>' : '<b>' + (k === 'm' ? 'תפריט אישי' : 'תוכנית אישית') + '</b>') + (n ? '<small>' + B.changesLine(n) + '</small>' : '') + '</p></div>';
   }
-  /* ── משקל הגוף אצל המתאמן (body_weight_view.dart): הכיוון, השינוי מאז ההתחלה, הגרף, ארבעת השבועות ── */
+  /* ── משקל הגוף אצל המתאמן: הכיוון, השינוי מאז ההתחלה, הגרף, ארבעת השבועות ── */
   var WR = [['m', 'חודש', 30], ['m2', 'חודשיים', 61], ['m3', '3 חודשים', 92]], MON = ["ינו'", "פבר'", 'מרץ', "אפר'", 'מאי', 'יוני', 'יולי', "אוג'", "ספט'", "אוק'", "נוב'", "דצמ'"];
   var KEPT = [null, [1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 0, 1], [1, 1, 1, 1, 1, 1, 1]];      // בשבועות שעברו: באילו ימים עמד בתפריט
   function wdate(off) { var d = h.dayAt(off); return d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear(); }
@@ -313,7 +313,7 @@ window.FitTiles = function (h) {
         sec('התוכנית המלאה') + full + (a ? box('<div class="d-wh"><span class="txt"><b>אירובי</b><small>' + esc(a.kind) + ' • ' + (a.times === 1 ? 'פעם אחת בשבוע' : a.times + ' פעמים בשבוע') + ' • ' + a.min + ' ' + MIN + ' בכל פעם<br>מכסה לשבוע, לא שייכת לאימון מסוים.</small></span></div>', 'wo') : '') +
         sec('שינויים בתוכנית') + box(history(S.wlog, perWeek) + door('לכל השינויים', 'd:open:d-log:w')) + box(door('להתקדמות בכוח', 'd:open:d-str') + door('למשך האימונים', 'd:open:d-len'), 'doors'));
     },
-    // המתאמן: שלושת המדדים שלו, כל אחד בדף משלו (progress_metric_page.dart)
+    // המתאמן: שלושת המדדים שלו, כל אחד בדף משלו
     'm-wgt': function (ph) { return mine('משקל גוף', function () { return page('', bodyWeight(ph)); }); },
     'm-his': function () { return mine('היסטוריית משקל', function () { return page('', rail(weighRows(weights()), KG)); }); },
     'm-mea': function () { return mine('היקפים', function () { return page('', h.measures()); }); },
