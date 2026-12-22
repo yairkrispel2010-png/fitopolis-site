@@ -113,7 +113,7 @@
     B.seedMore(st, meal, grp); D.seedMore(st);
     var r = st.p.ron, s = st.p.shira;
     r.chat = [{ from: 'trainer', text: 'איך הרגליים אחרי הריצה הארוכה?', time: 'אתמול' }, { from: 'trainee', text: 'תפוסות, אבל עומד בתוכנית. אפשר לעבור עליה יחד?', time: 'אתמול' }, { from: 'trainee', req: 'ron', time: 'אתמול' }];
-    s.chat = [{ from: 'trainer', text: 'היי שירה, איזה כיף שהצטרפת! בואי נקבע פגישת היכרות', time: 'אתמול' }, { from: 'trainee', text: 'בכיף! הצעתי שעה אחרת, תגיד אם מתאים לך', time: 'אתמול' }, { from: 'trainee', req: 'shira', time: 'אתמול' }];
+    s.chat = [{ from: 'trainer', text: 'היי שירה, איזה כיף שהצטרפת! בואי נקבע פגישת היכרות', time: 'אתמול' }, { from: 'trainee', text: 'בכיף! הצעתי שעה אחרת — מתאים לך?', time: 'אתמול' }, { from: 'trainee', req: 'shira', time: 'אתמול' }];
     r.unread = 1; s.unread = 0; r.payT = 'basic'; s.payT = null; r.paid = s.paid = false;
     return st;
   }
