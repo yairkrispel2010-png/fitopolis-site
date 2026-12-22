@@ -3,7 +3,7 @@
    הכל נקרא מאותם נתונים של שני הטלפונים: מה שדניאל מסמן מופיע כאן, ומה שהמאמן עורך נרשם ביומן השינויים. ═══ */
 window.FitTiles = function (h) {
   'use strict';
-  var icon = h.icon, esc = h.esc, B = h.B, HIM = 'דניאל כהן', KC = 'קק"ל', KG = 'ק"ג', CM = 'ס"מ', MIN = "דק'";
+  var icon = h.icon, esc = h.esc, B = h.B, KC = 'קק"ל', KG = 'ק"ג', CM = 'ס"מ', MIN = "דק'";
   var DAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'], DAYL = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
   function st() { return h.state(); }
   function ltr(x) { return '\u2066' + x + '\u2069'; }
@@ -30,12 +30,39 @@ window.FitTiles = function (h) {
     S.len[L[0].id] = weekly(-7, [63, 61, 60, 58]); S.len[L[1].id] = weekly(b, [66, 64, 62]); S.len[L[2].id] = weekly(c, [74, 72, 70]);
     L[1].on = b; L[1].at = '18:42';
     S.aerLog = [];
-    // הימים שכבר עברו השבוע: אתמול חסרה ארוחה אחת, ושלושה ימים אחורה עוד אחת
-    var base = [[8, 5], [10, 48], [13, 4], [16, 12], [19, 34]], names = S.menu.list.map(function (m) { return m.name; });
-    S.past = function (ago) {
-      return names.map(function (n, i) { var x = base[i % 5], m = (x[1] + ago * 7) % 60; return { name: n, at: i === names.length - 1 && (ago === 1 || ago === 3) ? null : (x[0] < 10 ? '0' : '') + x[0] + ':' + (m < 10 ? '0' : '') + m }; });
+    S.past = pastOf(S, [1, 3], 0);                                  // אתמול חסרה ארוחה אחת, ושלושה ימים אחורה עוד אחת
+  }
+  // הימים שכבר עברו השבוע, לפי הארוחות שהיו לו אז; miss — לפני כמה ימים חסרה הארוחה האחרונה
+  function pastOf(S, miss, shift) {
+    var names = S.menu.list.map(function (m) { return m.name; }), base = names.length === 5 ? [[8, 5], [10, 48], [13, 4], [16, 12], [19, 34]] : [[7, 40], [13, 6], [16, 20], [19, 25]];
+    return function (ago) {
+      return names.map(function (n, i) { var x = base[i % base.length], m = (x[1] + shift + ago * 7) % 60; return { name: n, at: i === names.length - 1 && miss.indexOf(ago) >= 0 ? null : two(x[0]) + ':' + two(m) }; });
     };
   }
+  function two(n) { return (n < 10 ? '0' : '') + n; }
+  // רון ושירה: אותם נתונים כמו של דניאל, כל אחד במצב אחר. ימי האימון קבועים בשבוע, ומה שעוד לא הגיע היום לא מסומן
+  function seedMore(S) {
+    var r = S.p.ron, s = S.p.shira, t = today();
+    function fill(P, o) {
+      P.weights = weekly(-t, o.kg); P.weighed = true; P.weightLogged = false; P.tracks = o.tracks; P.mlog = o.mlog; P.wlog = o.wlog; P.str = {}; P.len = {}; P.aerLog = []; P.aerobic = o.aer;
+      P.wo.list.forEach(function (w, i) {
+        var off = o.days[i] - t, on = off < 0 || (off === 0 && h.now() >= o.at[i]), lastOff = on ? off : off - 7;
+        w.done = on; if (on) { w.on = off; w.at = o.at[i]; }
+        P.len[w.id] = weekly(lastOff, o.len[i]);
+        w.ex.forEach(function (e, x) { if (o.str[i][x]) P.str[e.name] = weekly(lastOff, o.str[i][x]); else delete P.str[e.name]; });
+      });
+      P.menu.list.forEach(function (m, i) { if (o.ate[i] && h.now() >= o.ate[i]) { m.eaten = true; m.at = o.ate[i]; } });
+      P.past = pastOf(P, o.miss, o.shift);
+    }
+    fill(r, { kg: [92.6, 92.1, 91.4, 91.0, 90.5, 90, 89, 89.5, 88, 88.5, 88, 87.5], aer: t >= 2 ? 1 : 0, days: [0, 2, 4], at: ['07:10', '07:25', '07:05'], ate: ['07:55', '10:40', '13:15'], miss: [2], shift: 9,
+      tracks: [{ id: 'waist', name: 'מותן', pts: [95, 94.5, 94, 93.5, 93, 92.5, 92].map(function (v, i) { return { off: -104 + 14 * i, kg: v }; }) }, { id: 'thigh', name: 'ירך', pts: [61.0, 60.8, 60.5, 60.1, 59.8].map(function (v, i) { return { off: -76 + 14 * i, kg: v }; }) }],
+      mlog: [{ off: -20, v: 2100, d: 100, what: 'עדכון בתפריט' }, { off: -83, v: 2000, d: -300, what: 'מעבר לחיטוב' }, { off: -190, v: 2300, what: 'תפריט חדש' }], wlog: [{ off: -83, v: 3, d: -1, what: 'עדכון בתוכנית' }, { off: -190, v: 4, what: 'תוכנית חדשה' }],
+      str: [[[60, 65, 70, 75, 80], [50, 52.5, 55, 57.5], [45, 47.5, 47.5, 50]], [[80, 85, 90, 95], [30, 32.5, 32.5]], [[20, 22.5, 22.5, 25], [40, 42.5, 45]]], len: [[62, 60, 57], [58, 58, 55], [54, 52]] });
+    fill(s, { kg: [56.2, 56.6, 56.4, 56.5], aer: t >= 4 ? 2 : t >= 1 ? 1 : 0, days: [1, 3, 5], at: ['17:20', '17:35', '09:15'], ate: ['07:40', '13:05', '16:25'], miss: [], shift: 3,
+      tracks: [], mlog: [{ off: -24, v: 1900, what: 'תפריט חדש' }], wlog: [{ off: -24, v: 3, what: 'תוכנית חדשה' }],
+      str: [[[20, 25, 30], [15, 17.5, 20], [15, 17.5, 20]], [[25, 30, 35], [7.5, 7.5, 10]], [[5, 7.5], [12.5, 15]]], len: [[48, 46, 45], [47, 44], [50, 46]] });
+  }
+  function weighed() { return !!(st().weightLogged || st().weighed); }           // נשקל השבוע
   function weights() { var S = st(); return S.weights.concat(S.weightLogged ? [{ off: 0, kg: S.weight }] : []); }
   function backOff(kind, n) { if (kind === 'weeks') return -7 * n; var d = h.dayAt(0), e = new Date(d); e.setMonth(e.getMonth() - n); return Math.round((e - d) / 864e5); }
   function within(list, kind, n) { if (kind === 'all') return list; var from = backOff(kind, n); return list.filter(function (p) { return p.off >= from; }); }
@@ -89,7 +116,7 @@ window.FitTiles = function (h) {
   }
 
   /* ── רכיבים ─────────────────────────────────────────────────────────── */
-  function head(title) { return '<div class="n-phead d-head"><button class="back" data-act="d:back" aria-label="חזרה">' + icon('arrow', 'bi') + '</button><span class="tt"><b role="heading" aria-level="2">' + title + '</b><small>' + HIM + '</small></span></div>'; }
+  function head(title) { return '<div class="n-phead d-head"><button class="back" data-act="d:back" aria-label="חזרה">' + icon('arrow', 'bi') + '</button><span class="tt"><b role="heading" aria-level="2">' + title + '</b><small>' + h.client(h.who()).name + '</small></span></div>'; }
   function page(title, body) { return head(title) + '<div class="d-body">' + body + '</div>'; }
   function sec(t, extra) { return '<div class="d-sec"><h3>' + t + '</h3>' + (extra || '') + '</div>'; }
   function box(inner, cls, k) { return '<section class="d-card' + (cls ? ' ' + cls : '') + '"' + (k ? ' data-k="' + k + '"' : '') + '>' + inner + '</section>'; }
@@ -273,12 +300,12 @@ window.FitTiles = function (h) {
       var step = r.kind === 'all' ? '' : '<div class="d-step"><button data-act="d:less" aria-label="' + w[0] + '"' + (n > 1 ? '' : ' disabled') + '>' + icon('minus', 'bi') + '</button><b data-pop>' + countOf(r.kind, n) + '</b><button data-act="d:more" aria-label="' + w[1] + '"' + (n < 12 ? '' : ' disabled') + '>' + icon('plus', 'bi') + '</button></div>';
       var log = S.mlog.filter(function (e, i) { return i < S.mlog.length - 1 && e.off >= all[0].off; }).map(function (e, i) { return { menu: true, off: e.off, key: S.mlog.length - i, line: e.d ? 'מ-' + (e.v - e.d) + ' ל-' + e.v + ' קלוריות' : '' }; });
       var rows = steps(all).concat(log).sort(function (a, b) { return b.off - a.off || (a.menu ? 1 : 0) - (b.menu ? 1 : 0); });
-      return page('היסטוריית משקל', box(top + (pts.length > 1 ? graph(pts) : '<p class="d-none tall">' + (pts.length ? 'שקילה אחת בתקופה הזאת — הגרף יופיע מהשנייה' : 'לא הוזן משקל בתקופה הזאת') + '</p>') + seg + step + cadence('weight', 'שקילה כל שבוע, ביום ' + DAYS[h.dayAt(-8).getDay()], S.weightLogged ? '' : 'לא נשקל מאז ' + h.dm(z.off))) + sec('כל השקילות') + rail(rows, KG));
+      return page('היסטוריית משקל', box(top + (pts.length > 1 ? graph(pts) : '<p class="d-none tall">' + (pts.length ? 'שקילה אחת בתקופה הזאת — הגרף יופיע מהשנייה' : 'לא הוזן משקל בתקופה הזאת') + '</p>') + seg + step + cadence('weight', 'שקילה כל שבוע, ביום ' + DAYS[h.dayAt(last(S.weights).off).getDay()], weighed() ? '' : 'לא נשקל מאז ' + h.dm(z.off))) + sec('כל השקילות') + rail(rows, KG));
     },
     'd-mea': function (ph) {
       var tr = track(ph), p = tr.pts, d = last(p).kg - p[0].kg;
       return page('היסטוריית היקפים', '<button class="d-field" data-act="d:pick" aria-haspopup="dialog">' + icon('ruler', 'bi v-coach') + '<b>' + tr.name + '</b><span>' + num(last(p).kg) + ' ' + CM + '</span>' + icon('expand', 'bi') + '</button>' +
-        box('<p class="d-since"><b data-pop>' + sign(d) + '</b> ' + CM + ' מאז המדידה הראשונה ב-' + h.dm(p[0].off) + '</p>' + cadence('ruler', 'מדידה כל שבועיים, הבאה ב-' + h.dm(last(p).off + 14))) + sec('כל המדידות') + rail(steps(p), CM));
+        box('<p class="d-since"><b data-pop>' + sign(d) + '</b> ' + CM + ' מאז המדידה הראשונה ב-' + h.dm(p[0].off) + '</p>' + (last(p).off + 14 <= 0 ? cadence('ruler', 'מדידה כל שבועיים', 'הגיע הזמן למדוד היקפים') : cadence('ruler', 'מדידה כל שבועיים, הבאה ב-' + h.dm(last(p).off + 14)))) + sec('כל המדידות') + rail(steps(p), CM));
     }
   };
   function track(ph) { var l = st().tracks; return l.filter(function (t) { return t.id === ph.dTrack; })[0] || l[0]; }
@@ -313,6 +340,6 @@ window.FitTiles = function (h) {
   }
   function clear(ph) { ph.dStack = ph.dArg = ph.dOpen = ph.dDay = ph.dTrack = ph.dShut = ph.dRange = ph.dShape = null; }
 
-  return { seed: seed, screens: screens, sheets: sheets, act: act, clear: clear, after: after, changed: changed, finished: finished, weights: weights, month: month, daysDone: daysDone, tone: tone, num: num, sign: sign, last: last,
+  return { seed: seed, seedMore: seedMore, weighed: weighed, head: head, screens: screens, sheets: sheets, act: act, clear: clear, after: after, changed: changed, finished: finished, weights: weights, month: month, daysDone: daysDone, tone: tone, num: num, sign: sign, last: last,
     yesterday: function () { var l = st().past(1); return [l.filter(function (m) { return m.at !== null; }).length, l.length]; } };
 };
