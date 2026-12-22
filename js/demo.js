@@ -71,6 +71,7 @@
   // הדפים שמאחורי ארבעת הריבועים (demo-tiles.js) מצטרפים לדפי הבנייה: אותו מעבר ואותו עדכון חלק
   var D = window.FitTiles({ state: cs, who: function () { return WHO; }, as: as, full: FULL, client: client, icon: icon, esc: esc, B: B, dayAt: dayAt, dm: dm, dmy: dmy, now: now, formSheet: formSheet, measures: function () { return measList(true); }, strength: function (ph) { return pane('strength', ph, 'var_strength') + FOOTNOTE; } });
   var L = window.FitLast({ root: function () { return S; }, icon: icon, esc: esc, dm: dm, wd: wd, now: now });
+  var F = window.FitFeel;
   Object.keys(D.sheets).forEach(function (k) { B.sheets[k] = D.sheets[k]; });
   var isBuild = B.is; B.is = function (s) { return !!D.screens[s] || !!L.screens[s] || isBuild(s); };
   function nextWo() { for (var i = 0; i < S.wo.list.length; i++) if (!S.wo.list[i].done) return i; return S.wo.list.length ? 0 : -1; }
@@ -814,8 +815,10 @@
     // בדפי הבנייה מתעדכן רק מה שהשתנה; מעבר בין דפים מחליק מהצד
     var here = ph.side + '|' + ph.screen, same = ph._here === here, slide = !same && ph._here && (B.is(ph.screen) || ph.dir === 'back') && ph.dir;
     ph._here = here; ph.dir = null;
+    var marks = same && ph._page !== page && !reduceMotion && !ph.root.classList.contains('no-anim') ? F.mark(ph) : null;
     if (ph._page !== page && same && B.is(ph.screen)) { B.patch(ph.stage, page, reduceMotion); ph._page = page; }
     if (ph._page !== page) { ph.stage.innerHTML = page; ph._page = page; ph.stage.scrollTop = ph.scrollTop || 0; }   // כתיבה ל-DOM רק כשמשהו השתנה — הלחיצה הראשונה על טאב רק פותחת את הבר
+    if (marks) F.slide(ph, marks);
     D.after(ph, reduceMotion);
     if (slide && !reduceMotion && ph.stage.animate) ph.stage.animate([{ opacity: 0, translate: (slide === 'back' ? 26 : -26) + 'px 0' }, { opacity: 1, translate: '0 0' }], { duration: 300, easing: 'cubic-bezier(.05,.7,.1,1)' });
     syncNav(ph, app, before);
@@ -1067,7 +1070,7 @@
     else if (p[0] === 'd') D.act(ph, p);
     else if (p[0] === 'nt') { var to = L.act(ph, p); if (to) { act(ph, to); return; } }
     else if (p[0] === 'go') {
-      ph.screen = p[1]; ph.scrollTop = 0; ph.navOpen = false; ph.catOpen = false;
+      ph.screen = p[1]; ph.scrollTop = 0; ph.navOpen = !!ph.keepOpen; ph.catOpen = false;
       if (p[1] === 'workout') { S.woAt = Date.now() + (ph.counting ? CD_REVEAL - CD_COVERED : 0); S.woOn = {}; }     // השעון מתחיל כשהמסך נחשף
       if (ph.side === 'trainer' && (p[1] === 'profile' || p[1] === 'thread')) {
         var to = (p[1] === 'profile' ? p[3] : p[2]) || 'daniel';
@@ -1155,13 +1158,21 @@
       var key2 = p[0] === 'mcat' ? 'meetCat' : p[0] === 'pcat' ? 'payCat' : 'tMeetCat';
       if (p[0] === 'mcat' && ph.screen !== 'meetings') { ph.screen = 'meetings'; ph.meetCat = p[1]; ph.navOpen = false; ph.scrollTop = 0; }
       else if (!ph.catOpen && !reduceMotion && ph[key2] === p[1]) { ph.catOpen = true; render(ph); return; }
-      else { ph[key2] = p[1]; ph.catOpen = false; ph.scrollTop = 0; }
+      else { ph[key2] = p[1]; ph.catOpen = !!ph.keepOpen; ph.scrollTop = 0; }
     }
     else if (p[0] === 'mfilter') { ph.reqFilter = (ph.reqFilter || 'trainees') === 'trainees' ? 'mine' : 'trainees'; }
     else if (p[0] === 'car') { ph.carousel = p[1]; }
     else if (/^var_/.test(p[0])) { var list = PANES[p[0].slice(4)]; ph[p[0]] = Math.max(0, Math.min(list.length - 1, +p[1])); }
     else if (p[0] === 'reset') { S = initial(); S.meals[0].eaten = true; S.meals[0].at = '08:12'; Object.keys(MEETINGS).forEach(restore); seedNotes(); phones.forEach(function (x) { B.clear(x); D.clear(x); x.client = null; x.profileTab = null; x.screen = x.side === 'trainer' ? 'home' : 'today'; x.navOpen = false; x.sheetKind = null; x.typing = false; x.split = false; x.presetIdx = 0; x.scrollTop = 0; x.catOpen = false; x.openMeal = -1; x.openWo = -1; x.openPwo = false; x.openMe = false; x.clientsNeeds = false; x.carousel = 'weight'; x.var_measures = 0; x.var_strength = 0; x.homeTile = null; x.tTile = null; x.chatSeg = null; x.paySeg = null; x.reqFilter = null; x.meetCat = x.tMeetCat = x.rg = x.wR = x.ntBack = x.ntFrom = null; }); }
     renderAll();
+  }
+  // החלקה עוברת דף ולא נוגעת במצב של הסרגל או הקפסולה: פתוח נשאר פתוח, סגור נשאר סגור
+  function swipeTo(ph, a) {
+    var tab = /^tab:/.test(a), cat = /^[mpn]cat:/.test(a);
+    ph.keepOpen = tab ? ph.navOpen : cat && ph.catOpen;
+    if (cat) ph.catOpen = true;                                        // אחרת הלחיצה הראשונה רק פותחת
+    if (a === 'tab:chat' && ph.side === 'trainee') ph.typing = false;
+    act(ph, tab ? 'go:' + a.slice(4) : a); ph.keepOpen = false;
   }
   function scheduleClose(ph, ms) { clearTimeout(ph.closeT); ph.closeT = setTimeout(function () { if (ph.saved) { ph.sheetKind = null; ph.saved = false; renderAll(); } }, reduceMotion ? 1200 : ms); }
 
@@ -1300,6 +1311,7 @@
       el.scrollTo({ top: el.scrollTop > max - 24 ? 0 : Math.min(max, el.scrollTop + el.clientHeight * 0.72), behavior: reduceMotion ? 'auto' : 'smooth' });
     });
     B.wire(ph, renderAll);
+    F.wire(ph, function (a) { swipeTo(ph, a); });
     var wrap = root.parentNode;
     var fb = wrap.querySelector('.flip-btn'); if (fb) fb.addEventListener('click', function () { act(ph, 'flip'); });
     var rb = wrap.querySelector('.reset-btn'); if (rb) rb.addEventListener('click', function () { act(ph, 'reset'); });
