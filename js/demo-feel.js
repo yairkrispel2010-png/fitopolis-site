@@ -160,7 +160,7 @@
     ph.sheet.addEventListener('pointerdown', function (e) {
       var head = e.target.closest('.handle, .ttl'), form = ph.sheet.firstElementChild;
       if (!head || e.button || e.target.closest('button') || !/kind-b-(meal|food|ex|wo|aer)$/.test(ph.sheet.className) || !form.animate) return;
-      var id = e.pointerId, y0 = e.clientY, tall = form.offsetHeight, k = form.getBoundingClientRect().height / tall || 1, log = [[e.timeStamp, y0]], far = 0;
+      var id = e.pointerId, y0 = e.clientY, tall = form.offsetHeight, k = form.getBoundingClientRect().height / tall || 1, u = k * (parseFloat(getComputedStyle(ph.root).getPropertyValue('--k')) || 1), log = [[e.timeStamp, y0]], far = 0;
       var a = form.animate({ transform: ['none', 'translateY(' + tall + 'px)'] }, { duration: 1000, fill: 'both' }); a.pause();
       function move(v) {
         if (v.pointerId !== id) return;
@@ -170,7 +170,7 @@
       function up(v) {
         if (v.pointerId !== id) return;
         window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
-        var dt = v.timeStamp - log[0][0], speed = dt > 0 && v.timeStamp - log[log.length - 1][0] < 60 ? (log[log.length - 1][1] - log[0][1]) / k / dt * 1000 : 0, x = form.querySelector('.x');
+        var dt = v.timeStamp - log[0][0], speed = dt > 0 && v.timeStamp - log[log.length - 1][0] < 60 ? (log[log.length - 1][1] - log[0][1]) / u / dt * 1000 : 0, x = form.querySelector('.x');
         if (v.type === 'pointerup' && form.isConnected && x && far > 8 && (speed > 700 || (far > tall / 2 && speed > -700))) { x.click(); return; }
         a.cancel(); form.animate({ transform: ['translateY(' + far + 'px)', 'none'] }, { duration: 200, easing: STD });
       }
