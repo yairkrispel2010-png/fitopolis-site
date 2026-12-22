@@ -116,7 +116,10 @@ window.FitTiles = function (h) {
   }
 
   /* ── רכיבים ─────────────────────────────────────────────────────────── */
-  function head(title) { return '<div class="n-phead d-head"><button class="back" data-act="d:back" aria-label="חזרה">' + icon('arrow', 'bi') + '</button><span class="tt"><b role="heading" aria-level="2">' + title + '</b><small>' + h.client(h.who()).name + '</small></span></div>'; }
+  // אותם דפים אצל המתאמן: בלי שם מתחת לכותרת, ועם הכותרות שלו
+  var own = null;
+  function mine(title, fn) { own = title; try { return fn(); } finally { own = null; } }
+  function head(title) { return '<div class="n-phead d-head"><button class="back" data-act="d:back" aria-label="חזרה">' + icon('arrow', 'bi') + '</button><span class="tt"><b role="heading" aria-level="2">' + (own || title) + '</b>' + (own ? '' : '<small>' + h.client(h.who()).name + '</small>') + '</span></div>'; }
   function page(title, body) { return head(title) + '<div class="d-body">' + body + '</div>'; }
   function sec(t, extra) { return '<div class="d-sec"><h3>' + t + '</h3>' + (extra || '') + '</div>'; }
   function box(inner, cls, k) { return '<section class="d-card' + (cls ? ' ' + cls : '') + '"' + (k ? ' data-k="' + k + '"' : '') + '>' + inner + '</section>'; }
@@ -233,6 +236,40 @@ window.FitTiles = function (h) {
     var p = k === 'm' ? st().menu : st().wo, t = B.tplOf(k, p), n = t ? B.diffs(k, t, p).length : 0;
     return '<div class="d-src"><span class="l-bump sq">' + icon(k === 'm' ? 'restaurant' : 'fitness', 'bi') + '</span><p>' + (t ? 'תבנית: <b>' + esc(t.name) + '</b>' : '<b>' + (k === 'm' ? 'תפריט אישי' : 'תוכנית אישית') + '</b>') + (n ? '<small>' + B.changesLine(n) + '</small>' : '') + '</p></div>';
   }
+  /* ── משקל הגוף אצל המתאמן (body_weight_view.dart): הכיוון, השינוי מאז ההתחלה, הגרף, ארבעת השבועות ── */
+  var WR = [['m', 'חודש', 30], ['m2', 'חודשיים', 61], ['m3', '3 חודשים', 92]], MON = ["ינו'", "פבר'", 'מרץ', "אפר'", 'מאי', 'יוני', 'יולי', "אוג'", "ספט'", "אוק'", "נוב'", "דצמ'"];
+  var KEPT = [null, [1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 0, 1], [1, 1, 1, 1, 1, 1, 1]];      // בשבועות שעברו: באילו ימים עמד בתפריט
+  function wdate(off) { var d = h.dayAt(off); return d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear(); }
+  function weighRows(all) {
+    var S = st(), log = S.mlog.filter(function (e, i) { return i < S.mlog.length - 1 && e.off >= all[0].off; }).map(function (e, i) { return { menu: true, off: e.off, key: S.mlog.length - i, line: e.d ? 'מ-' + (e.v - e.d) + ' ל-' + e.v + ' קלוריות' : '' }; });
+    return steps(all).concat(log).sort(function (a, b) { return b.off - a.off || (a.menu ? 1 : 0) - (b.menu ? 1 : 0); });
+  }
+  function weekChart(pts, days) {
+    var W = 312, H = 164, L = 8, T = 10, Rr = 272, v = pts.map(function (p) { return p.kg; }), top = Math.max.apply(null, v), low = Math.min.apply(null, v), lo = low, hi = top;
+    if (hi - lo < 0.5) { lo -= 0.5; hi += 0.5; }
+    var pad = (hi - lo) * 0.12; lo -= pad; hi += pad;
+    var X = function (off) { return L + (off + days - 1) / days * (Rr - L); }, Y = function (kg) { return H - (kg - lo) / (hi - lo) * (H - T); }, P = pts.map(function (p) { return X(p.off).toFixed(1) + ',' + Y(p.kg).toFixed(1); }), names = '', right = 1e9;
+    for (var o = 0; o >= 1 - days; o--) { var d = h.dayAt(o); if (d.getDate() !== 1 && o !== 1 - days) continue; var x = X(o); if (x + 28 <= right) { names += '<text x="' + x.toFixed(1) + '" y="' + (H + 20) + '">\u2067' + MON[d.getMonth()] + '\u2069</text>'; right = x; } }
+    return '<svg class="w-chart" data-k="wchart" viewBox="0 0 ' + W + ' ' + (H + 26) + '" role="img" aria-label="המשקל מ-' + num(pts[0].kg) + ' ל-' + num(last(pts).kg) + '"><path class="a" d="M' + X(pts[0].off).toFixed(1) + ',' + H + ' L' + P.join(' L') + ' L' + X(last(pts).off).toFixed(1) + ',' + H + ' Z"/><path class="l" d="M' + P.join(' L') + '"/>' +
+      P.map(function (p, i) { p = p.split(','); return '<circle' + (i === P.length - 1 ? ' class="z" r="5.5"' : ' r="3"') + ' cx="' + p[0] + '" cy="' + p[1] + '"/>'; }).join('') + '<text x="' + (Rr + 6) + '" y="' + (T + 6) + '">' + (hi - pad).toFixed(1) + '</text><text x="' + (Rr + 6) + '" y="' + H + '">' + (lo + pad).toFixed(1) + '</text>' + names + '</svg>';
+  }
+  function bodyWeight(ph) {
+    var S = st(), all = weights(), z = last(all), r = WR.filter(function (x) { return x[0] === ph.wR; })[0] || WR[2], pts = all.filter(function (p) { return p.off > -r[2]; }), d = z.kg - all[0].kg;
+    var four = all.filter(function (p) { return p.off > -28; }), way = last(four).kg - four[0].kg, dir = Math.abs(way) < 0.3 ? 0 : way < 0 ? -1 : 1, prev = all[all.length - four.length - 1], same = 0;
+    four.forEach(function (p) { if (prev && (p.kg - prev.kg) * dir > 0) same++; prev = p; });
+    var fits = { 'חיטוב': -1, 'מסה': 1, 'סטטי': 0 }[S.menu.goal] === dir, sun = -today(), latest = function (a, b) { var l = all.filter(function (p) { return p.off >= a && p.off < b; }); return l.length ? last(l).kg : null; }, sum = 0, any = false;
+    var weeks = [0, 1, 2, 3].map(function (i) {
+      var a = sun - 7 * i, kept = i ? KEPT[i] : daysDone('m').map(function (x, j) { return j > today() ? null : x; }), e = latest(a, a + 7), b = latest(a - 7, a), ch = e !== null && b !== null ? e - b : null, A = h.dayAt(a), Z = h.dayAt(a + 6);
+      if (ch !== null && kept.every(Boolean)) { sum += ch; any = true; }
+      return '<div class="wk"><span dir="ltr">' + (A.getMonth() === Z.getMonth() ? A.getDate() + '–' + Z.getDate() + '/' + (Z.getMonth() + 1) : A.getDate() + '/' + (A.getMonth() + 1) + '–' + Z.getDate() + '/' + (Z.getMonth() + 1)) + '</span><div role="img" aria-label="' + kept.filter(Boolean).length + ' ימים שעמדת בתפריט">' + kept.map(function (x) { return '<i class="' + (x === null ? 'no' : x ? 'on' : '') + '"></i>'; }).join('') + '</div><b dir="ltr">' + (ch === null ? '' : sign(ch)) + '</b></div>';
+    }).join('');
+    return box('<span class="w-pill">' + (dir ? (dir < 0 ? 'יורד' : 'עולה') + (same >= 3 ? ' בקצב יציב' : '') : 'יציב') + '</span><p class="w-from">מאז שהתחלת · ' + ltr(wdate(all[0].off)) + '</p><p class="w-big" dir="ltr"><b data-pop>' + sign(d) + '</b> ' + KG + '</p>' +
+      '<div class="w-menu">' + (fits ? '<i>' + icon('tick', 'bi') + '</i>' : '') + '<span>' + (fits ? '<b>זה הכיוון של התפריט שלך</b>' : '') + 'התפריט שלך: ' + S.menu.goal + '</span></div>' + (pts.length > 1 ? weekChart(pts, r[2]) : '<p class="d-none tall">לא הוזן משקל בתקופה הזאת</p>') +
+      '<div class="w-nums"><span><b data-pop>' + z.kg.toFixed(1) + '</b>עכשיו</span><span><b>' + all[0].kg.toFixed(1) + '</b>התחלה</span></div><div class="k-range">' + WR.map(function (x) { return '<button class="' + (x === r ? 'on' : '') + '" aria-pressed="' + (x === r) + '" data-act="d:wr:' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+      (weighed() ? '' : '<button class="k-primary v-trainee d-log" data-act="weight">' + icon('plus', 'bi') + 'הזנת משקל</button>'), 'w-main') +
+      box('<h3>ההתקדמות שלך</h3>' + (any ? '<p class="w-line">בשבועות שעמדת בתפריט — ' + (Math.abs(sum) < 0.1 ? 'נשארת יציב' : sum < 0 ? 'ירדת' : 'עלית') + '</p>' : '') + '<div class="wk hd" aria-hidden="true"><span></span><div>' + 'אבגדהוש'.split('').map(function (x) { return '<i>' + x + '</i>'; }).join('') + '</div><b></b></div>' + weeks + '<p class="w-leg"><i class="on"></i>עמדת בתפריט<i></i>לא סימנת</p>', 'w-weeks') +
+      '<button class="d-card w-all" data-act="d:open:m-his"><span><b>כל ההיסטוריה</b>מאז ' + ltr(wdate(all[0].off)) + '</span>' + chev() + '</button>';
+  }
   var screens = {
     'd-nut': function (ph) {
       var S = st(), t = today(), sel = picked(ph), l = mealsOf(sel), done = l.filter(function (m) { return m.at !== null; }).length, now = mealsOf(t), r = B.menuRange(S.menu.list), v = B.verdict(S.menu.kcal, r), next = true;
@@ -275,6 +312,14 @@ window.FitTiles = function (h) {
         sec('התוכנית') + box(menuHead('w') + '<div class="d-panel"><span><small>אימונים בשבוע</small><b data-pop>' + L.length + '</b></span>' + (a ? '<span><small>אירובי · ' + esc(a.kind) + '</small><b data-pop>' + ltr(a.times + ' × ' + a.min) + '</b> ' + MIN + '</span>' : '') + '</div><p class="d-info">' + icon('info', 'bi') + 'שונתה לאחרונה ב-' + h.dm(S.wlog[0].off) + '.</p>' + door('עריכת התוכנית', 'd:edit')) +
         sec('התוכנית המלאה') + full + (a ? box('<div class="d-wh"><span class="txt"><b>אירובי</b><small>' + esc(a.kind) + ' • ' + (a.times === 1 ? 'פעם אחת בשבוע' : a.times + ' פעמים בשבוע') + ' • ' + a.min + ' ' + MIN + ' בכל פעם<br>מכסה לשבוע, לא שייכת לאימון מסוים.</small></span></div>', 'wo') : '') +
         sec('שינויים בתוכנית') + box(history(S.wlog, perWeek) + door('לכל השינויים', 'd:open:d-log:w')) + box(door('להתקדמות בכוח', 'd:open:d-str') + door('למשך האימונים', 'd:open:d-len'), 'doors'));
+    },
+    // המתאמן: שלושת המדדים שלו, כל אחד בדף משלו (progress_metric_page.dart)
+    'm-wgt': function (ph) { return mine('משקל גוף', function () { return page('', bodyWeight(ph)); }); },
+    'm-his': function () { return mine('היסטוריית משקל', function () { return page('', rail(weighRows(weights()), KG)); }); },
+    'm-mea': function () { return mine('היקפים', function () { return page('', h.measures()); }); },
+    'm-str': function (ph) {
+      var bare = function (k) { return screens[k](ph).replace(/^.*?<div class="d-body">/, '').replace(/<\/div>$/, ''); };
+      return mine('כוח', function () { return page('', h.strength(ph) + sec('המשקל בכל תרגיל') + bare('d-str') + sec('משך כל אימון') + bare('d-len')); });
     },
     'd-str': function (ph) {
       var stuck = [], up = [], none = [], seen = {};
@@ -364,11 +409,12 @@ window.FitTiles = function (h) {
       go(ph, p[2], 0);
       if (ph.dOpen) ph.reveal = ph.dOpen;
     }
-    else if (v === 'back') { var b = (ph.dStack || []).pop() || { s: 'profile', top: 0 }; ph.dArg = b.arg; ph.dOpen = b.open; go(ph, b.s, b.top, true); }
+    else if (v === 'back') { var b = (ph.dStack || []).pop() || { s: ph.side === 'trainee' ? 'today' : 'profile', top: 0 }; ph.dArg = b.arg; ph.dOpen = b.open; go(ph, b.s, b.top, true); }
     else if (v === 'day') ph.dDay = +p[2];
     else if (v === 'fold') { ph.dOpen = ph.dOpen === p[2] ? null : p[2]; if (ph.dOpen) ph.reveal = ph.dOpen; }
     else if (v === 'meal') { ph.dShut = ph.dShut || {}; ph.dShut[p[2]] = !ph.dShut[p[2]]; }
     else if (v === 'range') r.kind = p[2];
+    else if (v === 'wr') ph.wR = p[2];
     else if (v === 'more') r[r.kind] = Math.min(12, r[r.kind] + 1);
     else if (v === 'less') r[r.kind] = Math.max(1, r[r.kind] - 1);
     else if (v === 'pick') { ph.sheetKind = 'd-track'; ph.saved = false; }

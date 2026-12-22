@@ -15,7 +15,9 @@
     { id: 'ron',    name: 'רון גולדברג', ini: 'רג', c: 'amber',  goal: 'חיטוב',    since: '15/05/2025', pic: 'ron' },
     { id: 'shira',  name: 'שירה כהן',    ini: 'שכ', c: 'green',  goal: 'סטטי',     since: '05/09/2026', pic: 'shira' }
   ];
-  function client(id) { for (var i = 0; i < CLIENTS.length; i++) if (CLIENTS[i].id === id) return CLIENTS[i]; return CLIENTS[1]; }
+  var NOA = { id: 'noa', name: 'נועה ברק', ini: 'נב', c: 'purple', goal: 'לא הוגדר', since: '' };       // מי שמוסיפים בהדגמה
+  function client(id) { if (id === 'noa') return NOA; for (var i = 0; i < CLIENTS.length; i++) if (CLIENTS[i].id === id) return CLIENTS[i]; return CLIENTS[1]; }
+  function clients() { return S.added ? CLIENTS.concat(NOA) : CLIENTS; }
   // הפגישות של הדמו (mock_data): יום יחסי להיום; התאריכים עצמם נכתבים למטה
   var MEETINGS = {
     michal: { cl: 'michal', off: 2, topic: 'לקיחת היקפים + תמונות מעקב', time: '17:30', dur: 45, platform: 'פרונטלי', place: 'הרצליה פיתוח', synced: true },
@@ -33,6 +35,8 @@
     danielh2:{ cl: 'daniel', off: -45, topic: 'מעבר לחיטוב', time: '10:00', dur: 45, platform: 'טלפון', past: true },
     ronh2:   { cl: 'ron', off: -83, topic: 'מעבר לחיטוב', time: '08:30', dur: 30, platform: 'טלפון', past: true }
   };
+  // הצעה חדשה של המאמן, אחת לכל מתאמן: קיימת רק אחרי שנשלחה (S.co)
+  CLIENTS.concat(NOA).forEach(function (c) { MEETINGS['nw-' + c.id] = { cl: c.id, off: 6, topic: 'בדיקת התקדמות', time: '12:00', dur: 30, platform: 'טלפון', by: 'trainer', open: [0, ''] }; });
   /* ── שלושה מתאמנים נפתחים לדף מלא. לכל אחד מצב משלו: של דניאל הוא S עצמו (כי הוא גם הטלפון השני), ושל רון ושירה — S.p ── */
   var FULL = ['daniel', 'ron', 'shira'], WHO = 'daniel';
   var ABOUT = {
@@ -42,11 +46,11 @@
   function isFull(id) { return FULL.indexOf(id) >= 0; }
   function pOf(id) { return S.p[id] || S; }
   function as(id, fn) { var was = WHO; WHO = id; try { return fn(); } finally { WHO = was; } }
-  function toPage(id, tab) { return !isFull(id) ? 'noop' : id === 'daniel' ? 'go:profile' + (tab ? ':' + tab : '') : 'go:profile:' + (tab || '') + ':' + id; }
-  function toChat(id) { return !isFull(id) ? 'noop' : id === 'daniel' ? 'go:thread' : 'go:thread:' + id; }
+  function toPage(id, tab) { return !isFull(id) ? null : id === 'daniel' ? 'go:profile' + (tab ? ':' + tab : '') : 'go:profile:' + (tab || '') + ':' + id; }
+  function toChat(id) { return !isFull(id) ? null : id === 'daniel' ? 'go:thread' : 'go:thread:' + id; }
   // תשלומים: יום החיוב נקבע יחסית להיום, כדי שההדגמה לא תתיישן
   var PAYT = [{ id: 'std', name: 'מנוי סטנדרטי', amt: 800, plus: 4 }, { id: 'basic', name: 'מנוי בסיסי', amt: 700, plus: 2 }, { id: 'online', name: 'ליווי אונליין', amt: 650, plus: -5 }];
-  var PAYO = { or: { payT: 'std' }, yossi: { payT: 'online', debt: 650 }, michal: {} };
+  var PAYO = { or: { payT: 'std' }, yossi: { payT: 'online', debt: 650 }, michal: {}, noa: {} };
   function payOf(id, tid) {
     var P = isFull(id) ? pOf(id) : PAYO[id], t = PAYT.filter(function (x) { return x.id === (tid || P.payT); })[0]; if (!t) return null;
     var d = new Date(), y = d.getFullYear(), mo = d.getMonth(), end = new Date(y, mo + 1, 0).getDate(), day = Math.max(1, Math.min(end, d.getDate() + t.plus)), n = new Date(y, mo + 1, 1);
@@ -56,17 +60,19 @@
   function payTag(p) { return p.paid ? tag('שולם ✓', 'paid') : p.late ? tag('באיחור', 'bad') : tag('עדיין לא שולם', 'quiet'); }
   var trainerPresets = ['עדכנתי לך את התפריט — תיכנס ללשונית תזונה', 'תזכור לעדכן משקל היום', 'כל הכבוד על השבוע 💪'];
   var morePresets = { ron: ['תיאמנו — נעבור על התוכנית בפגישה', 'בפגישה הבאה נמדוד גם היקפים', 'יופי של התקדמות בסקוואט 💪'], shira: ['איזה יופי של התחלה 💪', 'נתראה בסטודיו', 'איך הרגיש האימון האחרון?'] };
-  function presetsOf(id) { return morePresets[id] || trainerPresets; }
+  // תשובה שמדברת על פגישה שנקבעה מופיעה רק אחרי שהיא אושרה
+  function presetsOf(id) { var l = morePresets[id] || trainerPresets, i = id === 'ron' ? 0 : id === 'shira' ? 1 : -1; return i < 0 || upcoming(id).length ? l : l.filter(function (_, x) { return x !== i; }); }
   var traineePresets = ['תודה! הבנתי את ההנחיות 💪', 'סיימתי את הצהריים, היה טעים', 'אפשר להזיז את הפגישה לשבוע הבא?'];
   // פריט מזון: [שם, גרם, חלבון, פחמימה, שומן, קלוריות]; קבוצת "בחר אחד" מציגה טווח עד שבוחרים
   function meal(name, time, groups) { return { name: name, time: time, eaten: false, groups: groups }; }
   function grp(type, rule, items, free) { return { type: type, rule: rule, free: !!free, items: items }; }
   function cs() { return pOf(WHO); }
-  var B = window.FitBuilder({ state: cs, who: function () { return WHO; }, as: as, full: FULL, pay: function (tid) { return payOf(WHO, tid); }, payTpls: function () { return PAYT; }, icon: icon, esc: esc, client: client, cav: cav, facts: function (c, n) { return facts(c, n); }, changed: function (k, was, is) { D.changed(k, was, is); } });
+  var B = window.FitBuilder({ state: cs, who: function () { return WHO; }, as: as, full: FULL, pay: function (tid) { return payOf(WHO, tid); }, payTpls: function () { return PAYT; }, icon: icon, esc: esc, client: client, cav: cav, facts: function (c, n) { return facts(c, n); }, changed: function (k, was, is) { D.changed(k, was, is); if (WHO === 'daniel' && B.diffs(k, was, is).length) L.tell('trainee', k === 'm' ? 'menu' : 'plan', 'יואב'); } });
   // הדפים שמאחורי ארבעת הריבועים (demo-tiles.js) מצטרפים לדפי הבנייה: אותו מעבר ואותו עדכון חלק
-  var D = window.FitTiles({ state: cs, who: function () { return WHO; }, as: as, full: FULL, client: client, icon: icon, esc: esc, B: B, dayAt: dayAt, dm: dm, dmy: dmy, now: now, formSheet: formSheet });
+  var D = window.FitTiles({ state: cs, who: function () { return WHO; }, as: as, full: FULL, client: client, icon: icon, esc: esc, B: B, dayAt: dayAt, dm: dm, dmy: dmy, now: now, formSheet: formSheet, measures: function () { return measList(true); }, strength: function (ph) { return pane('strength', ph, 'var_strength') + FOOTNOTE; } });
+  var L = window.FitLast({ root: function () { return S; }, icon: icon, esc: esc, dm: dm, wd: wd, now: now });
   Object.keys(D.sheets).forEach(function (k) { B.sheets[k] = D.sheets[k]; });
-  var isBuild = B.is; B.is = function (s) { return !!D.screens[s] || isBuild(s); };
+  var isBuild = B.is; B.is = function (s) { return !!D.screens[s] || !!L.screens[s] || isBuild(s); };
   function nextWo() { for (var i = 0; i < S.wo.list.length; i++) if (!S.wo.list[i].done) return i; return S.wo.list.length ? 0 : -1; }
   function doneWos() { return S.wo.list.filter(function (w) { return w.done; }).length; }
   function initial() {
@@ -78,14 +84,14 @@
         { from: 'trainer', card: true, time: '13:55' }                       // הצעת פגישה מהמאמן — ממתינה לתשובת המתאמן
       ],
       unreadByTrainee: 1, unread: 1,
-      req: { ron: 'wait', shira: 'wait', daniel: null }, booked: {}, reqAt: '',      // בקשות פגישה של מתאמנים, ומה שאושר מהן
-      get traineeRequestSent() { return this.req.daniel === 'wait'; },
+      // תיאומי פגישות: wait מחכה לצד השני, alt הוצעה חלופה וחזר למי שפתח, ok, no, gone; ומה שקרה בכל אחד
+      co: { 'rq-ron': 'wait', 'rq-shira': 'wait', prop: 'wait' }, coAt: {}, ev: {}, off: {}, sync: {}, added: false,
       get meals() { return this.menu.list; },          // התפריט והאימונים של דניאל: S.menu ו-S.wo (demo-builder.js)
       get exercises() { return this.wo.list[this.woI] ? this.wo.list[this.woI].ex : []; },
       woI: 0,
       workoutDone: false, aerobic: 0,
       weightLogged: false, weight: 76.8,
-      proposalApproved: false, attendance: null, payT: 'std', paid: false, calendarSynced: false
+      attendance: null, payT: 'std', paid: false
     };
     meals = [
         meal('ארוחת בוקר', '07:30–08:30', [
@@ -135,16 +141,38 @@
   function danielReasons() { return S.weightLogged ? [] : ['אין שקילה השבוע']; }   // סיבה אחת, כדי שעדכון משקל בטלפון של המתאמן יוריד אותו מהרשימה אצל המאמן
   function clientReasons(id) { return id === 'daniel' ? danielReasons() : as(id, function () { return D.measureDue() ? ['נדרשים היקפים'] : []; }); }
   function unreadTotal() { return FULL.reduce(function (a, id) { return a + pOf(id).unread; }, 0); }
-  function waiting() { return ['ron', 'shira', 'daniel'].filter(function (id) { return S.req[id] === 'wait'; }); }
+  /* ── תיאום פגישה: מי פתח, אצל מי זה עכשיו, ומה כתוב על זה בכל צד ── */
+  function coKeys() { return ['rq-ron', 'rq-shira', 'rq-daniel', 'prop'].concat(Object.keys(S.co).filter(function (k) { return k.slice(0, 3) === 'nw-'; })); }
+  function turn(k) { var by = MEETINGS[k].by, s = S.co[k]; return s === 'wait' ? (by === 'trainee' ? 'trainer' : 'trainee') : s === 'alt' ? by : null; }
+  function waiting() { return coKeys().filter(function (k) { return turn(k) === 'trainer'; }); }
   function requestsCount() { return waiting().length; }
-  function reqStatus(id, viewer) { var s = S.req[id]; return s === 'ok' ? ['אושרה ✓', 'ok'] : s === 'no' ? ['נדחתה', 'quiet'] : viewer === 'trainee' ? ['ממתין לאישור המאמן', 'big'] : [MEETINGS['rq-' + id].alt ? 'הצעה חלופית - ממתין לאישורך' : 'ממתין לאישורך', 'big']; }
+  function coStatus(k, viewer) {
+    var s = S.co[k], t = turn(k);
+    if (S.off[k] || s === 'gone') return ['בוטלה', 'quiet'];
+    return s === 'ok' ? ['אושרה ✓', 'ok'] : s === 'no' ? ['נדחתה', 'quiet'] : [(s === 'alt' || MEETINGS[k].alt ? 'הצעה חלופית - ' : '') + (t === viewer ? 'ממתין לאישורך' : viewer === 'trainer' ? 'ממתין לאישור המתאמן' : 'ממתין לאישור המאמן'), 'big'];
+  }
+  function coId(k) { return k.slice(0, 3) === 'rq-' ? k.slice(3) : k; }
+  function coKey(a) { return /^(rq-|nw-|prop$)/.test(a) ? a : 'rq-' + a; }
+  function okAct(k, viewer) { return viewer === 'trainer' ? 'reqok:' + coId(k) : k === 'prop' ? 'approve' : 'cook:' + k; }
+  function noAct(k, viewer) { return viewer === 'trainer' ? 'reqno:' + coId(k) : 'cono:' + k; }
+  // צד אחד ענה: המצב, השורה בהיסטוריית הפעולות, וההתראה אצל השני
+  function settle(k, s, side) {
+    var m = MEETINGS[k]; S.co[k] = s; delete S.off[k];
+    S.ev[k] = (S.ev[k] || []).concat([[side, s, now()]]);
+    if (side === 'trainee') L.tell('trainer', { ok: 'approved', no: 'rejected', alt: 'counter', gone: 'withdrawn' }[s], 'דניאל כהן', m);
+    else if (m.cl === 'daniel') L.tell('trainee', { ok: 'approved', no: 'refused', alt: 'counter' }[s], 'יואב', m);
+  }
+  function place(k, off, time) { var m = MEETINGS[k]; m.off = off; m.time = time; m.dd = dnum(off); m.mon = monOf(off); m.date = dmy(off); m.wd = wd(off); }
+  function restore(k) { var b = MEETINGS[k].base; if (b) place(k, b[0], b[1]); }
+  function synced(k) { return !!(MEETINGS[k].synced || S.sync[k]); }
+  function msgKey(m) { return m.card ? 'prop' : m.req ? 'rq-' + m.req : m.co; }
   // מה שנקבע, מהקרוב לרחוק: הפגישות הקבועות מראש, ומה שאושר תוך כדי ההדגמה
   function upcoming(cl) {
-    return ['michal', 'yossi', 'daniel'].concat(S.proposalApproved ? ['prop'] : [], Object.keys(S.booked)).filter(function (k) { return !cl || MEETINGS[k].cl === cl; }).sort(function (a, b) { a = MEETINGS[a]; b = MEETINGS[b]; return a.off - b.off || (a.time < b.time ? -1 : 1); });
+    return ['michal', 'yossi', 'daniel'].concat(coKeys().filter(function (k) { return S.co[k] === 'ok'; })).filter(function (k) { return !S.off[k] && (!cl || MEETINGS[k].cl === cl); }).sort(function (a, b) { a = MEETINGS[a]; b = MEETINGS[b]; return a.off - b.off || (a.time < b.time ? -1 : 1); });
   }
   function pastMeetings(cl) { return Object.keys(MEETINGS).filter(function (k) { var x = MEETINGS[k]; return x.past && (!cl || x.cl === cl); }).sort(function (a, b) { return MEETINGS[b].off - MEETINGS[a].off; }); }
-  function lastTrainerText() { for (var i = S.chat.length - 1; i >= 0; i--) if (S.chat[i].from === 'trainer') return S.chat[i].card ? 'תיאום פגישה · בדיקת התקדמות' : S.chat[i].text; return ''; }
-  function preview(id) { var c = pOf(id).chat, x = c[c.length - 1]; return x.card ? 'תיאום פגישה · ' + (S.proposalApproved ? 'אושרה ✓' : 'ממתין לאישור המתאמן') : x.req ? 'תיאום פגישה · ' + (x.end || reqStatus(id, 'trainer'))[0] : x.text; }
+  function lastTrainerText() { for (var i = S.chat.length - 1; i >= 0; i--) if (S.chat[i].from === 'trainer') return msgKey(S.chat[i]) ? 'תיאום פגישה · ' + MEETINGS[msgKey(S.chat[i])].topic : S.chat[i].text; return ''; }
+  function preview(id) { var c = pOf(id).chat, x = c[c.length - 1]; return msgKey(x) ? 'תיאום פגישה · ' + (x.end || coStatus(msgKey(x), 'trainer'))[0] : x.text; }
   function lastTime(id) { var c = pOf(id).chat; return c[c.length - 1].time; }
   // מאקרו של ארוחה: קבוצה שנענתה — ערך הנבחרת; אחרת אמצע הטווח בין האפשרויות (כמו באפליקציה)
   function mealMacros(m) {
@@ -180,7 +208,6 @@
   function statusTag(text, color) { return '<span class="k-stag c-' + color + '">' + text + '</span>'; }
   function dateBadge(dd, mon) { return '<span class="k-date"><b>' + dd + '</b><small>' + mon + '</small></span>'; }
   function filterToggle(label, act, voice) { return '<div class="k-filterwrap"><button class="k-filter v-' + (voice || 'coach') + '" data-act="' + act + '"><span>' + label + '</span>' + icon('swap', 'bi') + '</button></div>'; }
-  function search(hint) { return '<div class="k-search">' + icon('search', 'bi') + '<span>' + hint + '</span></div>'; }
   function catBar(items, active, prefix, open, voice) {
     return '<div class="k-catbar' + (open ? ' is-open' : '') + '">' + items.map(function (it) {
       var on = it[0] === active;
@@ -230,27 +257,18 @@
   // עמוד קטגוריה בקרוסלה: כותרת ווריאציה (+ מסילה כשיש יותר מאחת), מספר גדול, "מ-", גרף, פוטר
   function spread(a, b) { return [0, 1, 2, 3].map(function (i) { return dm(Math.round(a + (b - a) * i / 3)); }); }
   var PANES = {
-    weight: [{ name: 'משקל גוף', hint: 'המשקל שאתה מזין בעצמך, לאורך הטווח שבחרת', big: function () { return (S.weightLogged ? '76.5' : '76.8') + ' ק"ג'; }, from: function () { return 'מ-' + D.month()[0].kg.toFixed(1) + ' ק"ג'; }, vals: function () { return D.month().map(function (p) { return p.kg; }); }, color: '#F07C1A', dates: function () { return D.month().map(function (p) { return dm(p.off); }); }, ranges: ['חודש', 'שבועיים', 'שבוע'], weightBtn: true }],
-    get measures() {
-      return S.tracks.map(function (t) {
-        var p = t.pts, z = p[p.length - 1];
-        return { name: t.name, hint: 'ההיקפים שהמאמן מודד לך — מדד אחד בכל פעם', big: z.kg.toFixed(1) + ' ס"מ', from: 'מ-' + p[0].kg.toFixed(1) + ' ס"מ', vals: p.map(function (x) { return x.kg; }), color: '#12939D', dates: p.length > 1 ? spread(p[0].off, z.off) : [dm(z.off)], ranges: ['חודש', 'חודשיים', 'שלושה'] };
-      });
-    },
     strength: [
-      { name: 'מדד התקדמות', hint: 'כמה התחזקת מאז ההתחלה (0 = נקודת ההתחלה)', big: '+18%', from: 'מ-0%', vals: [0, 3, 5, 4, 8, 11, 10, 14, 15, 18], color: '#F07C1A', dates: spread(-49, -7), ranges: ['חודש', 'שבועיים', 'שבוע'] },
-      { name: 'התקדמות בנפח', hint: 'סך העומס: סטים × חזרות × משקל, בכל התרגילים', big: '4860 ק"ג', from: 'מ-3900 ק"ג', vals: [3900, 4100, 4050, 4300, 4500, 4480, 4700, 4860], color: '#F07C1A', dates: spread(-49, -7), ranges: ['חודש', 'שבועיים', 'שבוע'], foot: 'לא המשקל שעל המוט. תרגילי משקל גוף ואירובי (0 ק"ג) לא נספרים' },
-      { name: 'תרגיל ספציפי', hint: 'המשקל שהרמת ב"לחיצת חזה במוט" לאורך זמן', big: '60.0 ק"ג', from: 'מ-50.0 ק"ג', vals: [50, 52.5, 52.5, 55, 55, 57.5, 60], color: '#F07C1A', dates: spread(-49, -7), ranges: ['חודש', 'שבועיים', 'שבוע'], exercise: 'לחיצת חזה במוט' },
-      { name: 'משך אימון', hint: 'כמה זמן לוקח לך אימון, מהתחלה ועד סוף.', empty: ['timer', 'עדיין אין נתוני משך', 'המשך נשמר בסיום כל אימון, מהיום — אחרי שני אימונים תראה כאן גרף'] }]
+      { name: 'מדד התקדמות', hint: 'כמה התחזקת מאז ההתחלה (0 = נקודת ההתחלה)', big: '+18%', unit: '%', vals: [0, 3, 5, 4, 8, 11, 10, 14, 15, 18], color: '#F07C1A' },
+      { name: 'התקדמות בנפח', hint: 'סך העומס: סטים × חזרות × משקל, בכל התרגילים', big: '4860 ק"ג', unit: ' ק"ג', vals: [3900, 4100, 4050, 4300, 4500, 4480, 4700, 4860], color: '#F07C1A', foot: 'לא המשקל שעל המוט. תרגילי משקל גוף ואירובי (0 ק"ג) לא נספרים' }]
   };
+  var RANGES = [['חודש', 30], ['שבועיים', 14], ['שבוע', 7]];
   function pane(cat, ph, key) {
     var list = PANES[cat], vi = Math.max(0, Math.min(list.length - 1, ph[key] || 0)), v = list[vi], multi = list.length > 1;
     var head = '<div class="k-varhead' + (multi ? ' withrail' : '') + '"><div class="txt"><b>' + v.name + '</b><small>' + v.hint + '</small>' + (multi ? '<span class="railhint">החצים והנקודות מחליפים תצוגה</span>' : '') + '</div>' + (multi ? rail(list.length, vi, key) : '') + '</div>';
     var body;
-    if (v.empty) body = '<div class="k-empty compact stack">' + icon(v.empty[0], 'bi v-faint') + '<b>' + v.empty[1] + '</b><p>' + v.empty[2] + '</p></div>';
-    else body = '<div class="k-bignum"><b>' + (typeof v.big === 'function' ? v.big() : v.big) + '</b><span>נוכחי</span></div><div class="k-from">' + (typeof v.from === 'function' ? v.from() : v.from) + '</div>' + chart(typeof v.vals === 'function' ? v.vals() : v.vals, v.color, 150, typeof v.dates === 'function' ? v.dates() : v.dates) +
-      rangePicker(v.ranges, v.ranges[0], 'noop') + (v.exercise ? '<div class="k-labeled"><small>תרגיל</small><span class="k-fieldbox">' + v.exercise + '</span></div>' : '') +
-      (v.weightBtn && !S.weightLogged ? '<button class="k-primary v-trainee" data-act="weight">' + icon('plus', 'bi') + 'הזנת משקל</button>' : '') + (v.foot ? '<p class="k-varfoot">' + v.foot + '</p>' : '');
+    var sel = RANGES.filter(function (r) { return r[0] === ph.rg; })[0] || RANGES[0], n = v.vals.length, pts = v.vals.map(function (x, i) { return [Math.round(-29 + 28 * i / (n - 1)), x]; }).filter(function (p) { return p[0] >= -sel[1]; });
+    body = '<div class="k-bignum"><b>' + v.big + '</b><span>נוכחי</span></div><div class="k-from">מ-' + pts[0][1] + v.unit + '</div>' + chart(pts.map(function (p) { return p[1]; }), v.color, 150, spread(pts[0][0], -1)) +
+      rangePicker(RANGES.map(function (r) { return r[0]; }), sel[0], 'rg') + (v.foot ? '<p class="k-varfoot">' + v.foot + '</p>' : '');
     return card(head + body, 'pane');
   }
   var FOOTNOTE = '<p class="k-footnote">הגרפים נבנים מהנתונים שמוזנים — שלך ושל המאמן. ככל שמזינים יותר, הם ברורים ומדויקים יותר.</p>';
@@ -291,7 +309,12 @@
   function monthYear() { var d = new Date(); return MONTHS[d.getMonth()] + ' ' + d.getFullYear(); }
   function greet() { var h = new Date().getHours(); return h >= 5 && h < 12 ? 'בוקר טוב' : h >= 12 && h < 17 ? 'צהריים טובים' : h >= 17 && h < 23 ? 'ערב טוב' : 'שלום'; }
   function waitLine() { var h = new Date().getHours(); return h < 12 ? 'מה מחכה לך היום' : h < 17 ? 'מה עוד מחכה לך היום' : 'מה נשאר להיום'; }
-  Object.keys(MEETINGS).forEach(function (k) { var m = MEETINGS[k]; m.dd = dnum(m.off); m.mon = monOf(m.off); m.date = dmy(m.off); m.wd = wd(m.off); });
+  Object.keys(MEETINGS).forEach(function (k) { var m = MEETINGS[k]; if (m.open) m.base = [m.off, m.time]; m.dd = dnum(m.off); m.mon = monOf(m.off); m.date = dmy(m.off); m.wd = wd(m.off); });
+  NOA.since = dmy(0);
+  function seedNotes() {
+    L.seed(S, { meetings: MEETINGS, unread: unreadTotal(), needs: FULL.filter(function (id) { return clientReasons(id).length; }).length, asks: requestsCount(), lastFromDaniel: S.chat[1].text, lastFromYoav: S.chat[0].text, menuOff: S.mlog[0].off });
+  }
+  seedNotes();
   client('shira').since = dmy(-24);                                 // מתאמנת חדשה, תמיד
 
   /* ── הרכיבים העדכניים (n-*) ── */
@@ -299,7 +322,7 @@
     return '<span class="n-face">' + av(cl.c, cl.ini, 34, 'trainee', 'tight', cl.pic) + (badgeIcon ? '<span class="n-badge ' + (badgeVoice || 'v-coach') + '">' + icon(badgeIcon, 'bi') + '</span>' : '') + '</span>';
   }
   function personRow(cl, o) {
-    return '<button class="n-row" data-act="' + (o.act || 'noop') + '">' + face(cl, o.badge, o.badgeVoice) +
+    return '<button class="n-row" data-act="' + o.act + '">' + face(cl, o.badge, o.badgeVoice) +
       '<span class="txt"><span class="nm"><b>' + cl.name + '</b>' + (o.meta ? '<small>' + o.meta + '</small>' : '') + (o.count ? '<i class="n-cpill' + (o.countCoach ? ' coach' : '') + '">' + o.count + '</i>' : '') + '</span>' +
       (o.lines || []).map(function (l) { return '<span class="ln' + (o.clamp ? ' two' : '') + '">' + l + '</span>'; }).join('') +
       (o.whys || []).map(function (w) { return '<span class="why">' + w + '</span>'; }).join('') + '</span>' + icon('chev-l', 'bi chev') + '</button>';
@@ -309,7 +332,7 @@
   function lookHead(ic, voice, title) { return '<div class="l-head"><span class="l-bump sq">' + icon(ic, 'bi ' + voice) + '</span><b>' + title + '</b></div>'; }
   function chevBump() { return '<span class="l-bump chev">' + icon('chev-l', 'bi') + '</span>'; }
   function reqRow(cl, o) {
-    return '<button class="l-row" data-act="' + (o.act || 'noop') + '">' + face(cl, o.badge, o.badgeVoice) +
+    return '<button class="l-row" data-act="' + o.act + '">' + face(cl, o.badge, o.badgeVoice) +
       '<span class="txt"><b>' + cl.name + '</b><span class="ln">' + o.topic + '</span></span>' +
       '<span class="when"><b>' + o.time + '</b><small>' + o.day + '</small></span>' + chevBump() + '</button>';
   }
@@ -341,7 +364,7 @@
       '<div class="n-topic">' + m.topic + '</div>' + facts(cells, m.place ? 2 : 3) + '<div class="n-gap16"></div>' + opens('לפרטי הפגישה', 'event-note') +
       (m.footer ? '<div class="k-footer">' + icon('repeat', 'bi v-coach') + '<span>' + m.footer + '</span></div>' : '') + '</div>';
   }
-  function opened(q) { return dm(q.open[0]) + ' · ' + (q.open[1] || S.reqAt); }
+  function opened(k) { var q = MEETINGS[k]; q = { open: q.open, at: S.coAt[k] || q.open[1] }; return dm(q.open[0]) + ' · ' + q.at; }
   function requestCard2(r) {
     var cells = [['שעה', r.time], ['משך', r.dur + ' דקות'], ['פלטפורמה', r.platform]];
     if (r.place) cells.push(['מיקום', r.place]);
@@ -352,8 +375,8 @@
   function clientCard(cl, extra, act) {
     var reasons = clientReasons(cl.id);
     var t = reasons.length ? tag(reasons[0] + (reasons.length > 1 ? ' +' + (reasons.length - 1) : '')) : tag('הכל תקין ✓', 'ok');
-    var dead = !act || act === 'noop';
-    return '<div class="n-card" data-act="' + (act || 'noop') + '"><div class="n-ctop">' + bigAv(cl, 46) + (dead ? '<span class="name">' + cl.name + '</span>' : '<button class="name" data-act="' + act + '">' + cl.name + '</button>') + (extra && extra.tag !== undefined ? extra.tag : t) + '</div>' + (extra && extra.body ? extra.body : '') + '</div>';
+    var dead = !act;
+    return '<div class="n-card"' + (dead ? '' : ' data-act="' + act + '"') + '><div class="n-ctop">' + bigAv(cl, 46) + (dead ? '<span class="name">' + cl.name + '</span>' : '<button class="name" data-act="' + act + '">' + cl.name + '</button>') + (extra && extra.tag !== undefined ? extra.tag : t) + '</div>' + (extra && extra.body ? extra.body : '') + '</div>';
   }
 
   /* ── הכרטיסים של "יצירת קשר" ו"תשלומים" בדף המתאמן: בלי שם המתאמן, כי זה הדף שלו ── */
@@ -383,15 +406,14 @@
       if (ph.screen === 'profile' || ph.screen === 'thread') return '';        // שכבת-על מסך מלא — בלי סרגל עליון
       if (B.is(ph.screen)) return '';
       return '<span class="k-wm" dir="ltr">' + wordmark() + '</span>' +
-        '<button class="k-tbtn" aria-label="התראות">' + icon('bell', 'bi v-coach') + (unreadTotal() || requestsCount() ? '<i class="k-dot"></i>' : '') + '</button>' +
+        '<button class="k-tbtn" data-act="nt:show" aria-label="התראות">' + icon('bell', 'bi v-coach') + (L.unseen('trainer') ? '<i class="k-dot"></i>' : '') + '</button>' +
         '<button class="k-tbtn" data-act="flip" aria-label="מעבר לממשק המתאמן">' + icon('swap', 'bi v-system') + '</button>' +
-        (ph.screen === 'meetings' || ph.screen === 'chat' ? '<button class="k-tbtn" aria-label="הגדרות">' + icon('settings', 'bi v-system') + '</button>' : '') +
         '<button class="k-me ring-coach pic" data-act="b:lib" aria-label="החשבון שלי"><i><svg class="k-face" viewBox="0 0 100 100"><use href="#a-yoav"/></svg></i></button>';
     },
     screens: {
       home: function (ph) {
         var reqRows = [], msgRows = [], needRows = [];
-        waiting().forEach(function (id) { var q = MEETINGS['rq-' + id]; reqRows.push(reqRow(client(id), { badge: 'event-ok', badgeVoice: id === 'daniel' ? 'v-trainee' : 'v-attention', topic: q.short || q.topic, time: q.time, day: q.wd + ' ' + dm(q.off), act: 'sheet:coord:' + id })); });
+        waiting().forEach(function (k) { var q = MEETINGS[k]; reqRows.push(reqRow(client(q.cl), { badge: 'event-ok', badgeVoice: q.cl === 'daniel' ? 'v-trainee' : 'v-attention', topic: q.short || q.topic, time: q.time, day: q.wd + ' ' + dm(q.off), act: 'sheet:coord:' + coId(k) })); });
         FULL.forEach(function (id) { if (pOf(id).unread) msgRows.push(personRow(client(id), { meta: lastTime(id), count: pOf(id).unread, lines: [esc(preview(id))], clamp: true, act: toChat(id) })); });
         FULL.forEach(function (id) { if (clientReasons(id).length) needRows.push(personRow(client(id), { whys: clientReasons(id), act: toPage(id) })); });
         var tiles = [];
@@ -410,14 +432,14 @@
           '<div class="l-card">' + lookHead('calendar', 'v-coach', 'הפגישות הקרובות') + '<div class="l-rows">' + up + '</div>' + lookDoor('calendar', 'לכל הפגישות', 'go:meetings') + '</div>';
       },
       clients: function (ph) {
-        var needsOnly = ph.clientsNeeds !== false, nNeeds = CLIENTS.filter(function (c) { return clientReasons(c.id).length; }).length;
-        var list = CLIENTS.filter(function (cl) { return !needsOnly || clientReasons(cl.id).length; }).map(function (cl) {
+        var needsOnly = ph.clientsNeeds !== false, nNeeds = clients().filter(function (c) { return clientReasons(c.id).length; }).length;
+        var list = clients().filter(function (cl) { return !needsOnly || clientReasons(cl.id).length; }).map(function (cl) {
           var mk = upcoming(cl.id)[0], m = mk && MEETINGS[mk];
           var body = m ? '<div class="n-mini"><div class="row">' + chipDate(m.dd, m.wd) + '<span class="col"><small>פגישה קרובה</small><b>' + m.topic + '</b></span></div><i class="sep"></i>' + opens('לפרטי הפגישה', 'event-note', isFull(cl.id) ? toPage(cl.id, 'connection') : 'sheet:tmeeting:' + mk) + '</div>' : '';
           return clientCard(cl, { body: body }, toPage(cl.id));
         }).join('');
-        return screenTitle('מתאמנים') + '<div class="k-gap8"></div>' + search('חפש לפי שם...') +
-          '<div class="n-segrow">' + seg([['needs', 'נדרש טיפול', nNeeds], ['all', 'כולם', CLIENTS.length]], needsOnly ? 'needs' : 'all', 'cseg') + '<button class="n-arch" aria-label="ארכיון">' + icon('archive', 'bi') + '</button></div>' + list;
+        return screenTitle('מתאמנים') + '<div class="k-gap8"></div>' +
+          '<div class="n-segrow">' + seg([['needs', 'נדרש טיפול', nNeeds], ['all', 'כולם', clients().length]], needsOnly ? 'needs' : 'all', 'cseg') + '</div>' + list;
       },
       profile: function (ph) {
         var P = cs(), cl = client(WHO), me = ABOUT[WHO], reasons = clientReasons(WHO), tab = ph.profileTab || 'progress', w = D.last(D.weights()).kg;
@@ -442,13 +464,13 @@
             '<div class="t-tile meas' + (P.tracks.length ? '' : ' none') + '">' + (P.tracks.length ? '<button class="t-cover" data-act="d:open:d-mea" aria-label="היסטוריית היקפים"></button>' : '') + '<div class="t-h"><b>היקפים</b>' + (P.tracks.length ? chevBump() : '') + '</div>' +
               (P.tracks.length ? '<div class="t-rows">' + P.tracks.slice(0, 2).map(function (t) { var n = t.pts.length, d = n > 1 ? t.pts[n - 1].kg - t.pts[n - 2].kg : null; return '<span><i>' + t.name + '</i><b>' + D.num(t.pts[n - 1].kg) + '</b>' + (d === null ? '' : '<small class="' + (D.tone(d) || 'flat') + '">' + D.sign(d) + '</small>') + '</span>'; }).join('') + '</div>' + (P.tracks.length > 2 ? '<p class="t-none">ועוד ' + (P.tracks.length - 2) + '</p>' : '') : '<p class="t-none">אין עדיין מדדים</p>') +
               '<button class="t-foot t-add" data-act="d:add">+ הזנת מדידה</button></div>' +
-            '</div><h3 class="n-psec later">הערות</h3><div class="t-notes"><small>הערות קבועות</small><p>' + me.notes + '</p><button data-act="noop">' + icon('edit', 'bi') + 'עריכה</button></div>' + chatBtn();
+            '</div><h3 class="n-psec later">הערות</h3><div class="t-notes"><small>הערות קבועות</small><p>' + me.notes + '</p></div>' + chatBtn();
         } else if (tab === 'connection') {
           // הסדר של האפליקציה: בקשות, פגישה קרובה, פגישה קבועה, היסטוריית פגישות, הערה קצרה, הכפתור לצ'אט
-          var asks = (WHO === 'daniel' && !S.proposalApproved ? [meetBox('prop', { tags: tag('ממתין לאישור המתאמן', 'big'), full: true })] : []).concat(S.req[WHO] === 'wait' ? [meetBox('rq-' + WHO, { tags: tag(reqStatus(WHO, 'trainer')[0], 'big'), full: true, act: 'sheet:coord:' + WHO })] : []);
+          var asks = ['prop', 'rq-' + WHO, 'nw-' + WHO].filter(function (k) { return MEETINGS[k].cl === WHO && turn(k); }).map(function (k) { return meetBox(k, { tags: tag(coStatus(k, 'trainer')[0], 'big'), full: true, act: turn(k) === 'trainer' ? 'sheet:coord:' + coId(k) : null }); });
           var near = upcoming(WHO)[0], hist = pastMeetings(WHO);
           body = (asks.length ? '<h3 class="n-psec">בקשות</h3>' + asks.join('') : '') +
-            '<h3 class="n-psec' + (asks.length ? ' later' : '') + '">פגישה קרובה</h3>' + (near ? meetBox(near, { tags: S.attendance === near ? tag('אישר הגעה ✓', 'ok') : '' }) : '<div class="p-box"><p>אין פגישות קרובות</p><button data-act="sheet:newMeeting">' + icon('event', 'bi') + 'קבע פגישה</button></div>') +
+            '<h3 class="n-psec' + (asks.length ? ' later' : '') + '">פגישה קרובה</h3>' + (near ? meetBox(near, { tags: S.attendance === near ? tag('אישר הגעה ✓', 'ok') : '' }) : '<div class="p-box"><p>אין פגישות קרובות</p>' + (S.co['nw-' + WHO] ? '' : '<button data-act="sheet:newMeet:' + WHO + '">' + icon('event', 'bi') + 'קבע פגישה</button>') + '</div>') +
             '<h3 class="n-psec later">פגישה קבועה</h3>' + (WHO === 'daniel' ? meetBox('danielrec') : '<div class="p-box"><p>לא הוגדר</p></div>') +
             '<h3 class="n-psec later">היסטוריית פגישות</h3>' + (hist.length ? '<div class="n-card p-card"><div class="p-in p-one"><small>התקיימו</small><b>' + hist.length + '</b></div>' + footRow('history', hist.length === 1 ? 'פגישה אחת' : hist.length + ' פגישות', 'd:open:p-meets') + '</div>' : '<div class="p-box"><p>אין פגישות בהיסטוריה</p></div>') +
             '<h3 class="n-psec later">הערה קצרה</h3><div class="p-box"><small>הערה פרטית שלך על המתאמן. הוא לא רואה אותה.</small><p' + (me.memo ? ' class="ink"' : '') + '>' + (me.memo || 'אין עדיין הערה') + '</p></div>' + chatBtn();
@@ -472,7 +494,7 @@
         var unreadOnly = ph.chatSeg === 'unread', nUnread = rows.filter(function (r) { return r.n; }).length;
         return screenTitle("צ'אט") + '<div class="k-gap8"></div>' + '<div class="n-segrow">' + seg([['unread', 'לא נקראו', nUnread], ['all', 'הכל', rows.length]], unreadOnly ? 'unread' : 'all', 'chatseg') + '</div>' +
           rows.filter(function (r) { return !unreadOnly || r.n; }).map(function (r) {
-            return '<div class="n-card n-chatrow" role="button" tabindex="0" data-act="' + (r.act || 'noop') + '"><span class="avw">' + bigAv(r.cl, 46) + (r.online ? '<i class="online"></i>' : '') + '</span><span class="txt"><b>' + r.cl.name + '</b><span>' + esc(r.pv) + '</span></span><span class="meta"><time>' + r.t + '</time>' + (r.n ? '<i class="n-cpill coach">' + r.n + '</i>' : '') + '</span></div>';
+            return '<div class="n-card n-chatrow"' + (r.act ? ' role="button" tabindex="0" data-act="' + r.act + '"' : '') + '><span class="avw">' + bigAv(r.cl, 46) + (r.online ? '<i class="online"></i>' : '') + '</span><span class="txt"><b>' + r.cl.name + '</b><span>' + esc(r.pv) + '</span></span><span class="meta"><time>' + r.t + '</time>' + (r.n ? '<i class="n-cpill coach">' + r.n + '</i>' : '') + '</span></div>';
           }).join('');
       },
       thread: function (ph) {
@@ -489,33 +511,34 @@
           body = sectionTitle('קרובות — לפי הסדר') + upcoming().map(function (k) { return meetingCard2(k, { tags: S.attendance === k ? tag('אישר הגעה ✓', 'ok') : '' }); }).join('') +
             '<div class="k-gap8"></div>' + sectionTitle('פגישות קבועות') + meetingCard2('danielrec');
         } else if (cat === 'requests') {
-          var f = ph.reqFilter || 'trainees';
-          body = '<div class="n-segrow">' + seg([['trainees', 'בקשות מתאמנים', requestsCount()], ['mine', 'הבקשות שלי', 1]], f, 'mseg') + '</div>' +
+          var f = ph.reqFilter || 'trainees', mine = coKeys().filter(function (k) { return S.co[k] && (MEETINGS[k].by === 'trainer' ? turn(k) !== 'trainer' : turn(k) === 'trainee'); }).reverse();
+          var reqCard = function (k, act) { var q = MEETINGS[k], s = coStatus(k, 'trainer'); return requestCard2({ cl: client(q.cl), off: q.off, status: s[0], cls: s[1], topic: q.topic, time: q.time, dur: q.dur, platform: q.platform, place: q.place, received: opened(k), act: act }); };
+          body = '<div class="n-segrow">' + seg([['trainees', 'בקשות מתאמנים', requestsCount()], ['mine', 'הבקשות שלי', mine.length]], f, 'mseg') + '</div>' +
             (f === 'trainees'
-              ? waiting().reverse().map(function (id) { var q = MEETINGS['rq-' + id]; return requestCard2({ cl: client(id), off: q.off, status: reqStatus(id, 'trainer')[0], topic: q.topic, time: q.time, dur: q.dur, platform: q.platform, place: q.place, received: opened(q), act: 'sheet:coord:' + id }); }).join('') || '<div class="p-box"><p>אין בקשות ממתינות</p></div>'
-              : requestCard2({ cl: client('daniel'), off: 3, status: S.proposalApproved ? 'אושרה ✓' : 'ממתין לאישור המתאמן', cls: S.proposalApproved ? 'ok' : 'big', topic: 'בדיקת התקדמות', time: '17:30', dur: 45, platform: 'טלפון', received: dm(0) + ' · 13:55', act: 'sheet:tmeeting:prop' }));
+              ? waiting().reverse().map(function (k) { return reqCard(k, 'sheet:coord:' + coId(k)); }).join('') || '<div class="p-box"><p>אין בקשות ממתינות</p></div>'
+              : mine.map(function (k) { return reqCard(k, 'sheet:tmeeting:' + k); }).join('') || '<div class="p-box"><p>אין בקשות ממתינות</p></div>');
         } else {
-          body = search('חפש לפי שם...') + pastMeetings().map(function (k) { return meetingCard2(k, { tags: tag('התקיימה', 'ok') }); }).join('');
+          body = pastMeetings().map(function (k) { return meetingCard2(k, { tags: tag('התקיימה', 'ok') }); }).join('');
         }
         return screenTitle('פגישות') + '<div class="k-gap8"></div>' + bar + body;
       },
       payments: function (ph) {
         var cat = ph.payCat || 'month', open = !!ph.catOpen;
         var bar = '<div class="n-catwrap">' + catBar([['month', 'payments', 'החודש'], ['history', 'history', 'תשלומים אחרונים']], cat, 'pcat', open) + '</div>';
-        var P = {}; CLIENTS.forEach(function (c) { P[c.id] = payOf(c.id); });
+        var P = {}; clients().forEach(function (c) { P[c.id] = payOf(c.id); });
         var body;
         if (cat === 'month') {
-          var unpaid = CLIENTS.filter(function (c) { var p = P[c.id]; return p && !p.paid; }).length, onlyUnpaid = ph.paySeg !== 'all';
-          body = '<p class="n-month">' + monthYear() + '</p>' + search('חפש לפי שם...') + '<div class="n-segrow">' + seg([['unpaid', 'לא שילמו', unpaid], ['all', 'כולם', CLIENTS.length]], onlyUnpaid ? 'unpaid' : 'all', 'payseg') + '</div>' +
-            CLIENTS.filter(function (c) { var p = P[c.id]; return !onlyUnpaid || (p && !p.paid); }).map(function (cl) {
+          var unpaid = clients().filter(function (c) { var p = P[c.id]; return p && !p.paid; }).length, onlyUnpaid = ph.paySeg !== 'all';
+          body = '<p class="n-month">' + monthYear() + '</p><div class="n-segrow">' + seg([['unpaid', 'לא שילמו', unpaid], ['all', 'כולם', clients().length]], onlyUnpaid ? 'unpaid' : 'all', 'payseg') + '</div>' +
+            clients().filter(function (c) { var p = P[c.id]; return !onlyUnpaid || (p && !p.paid); }).map(function (cl) {
               var p = P[cl.id], act = toPage(cl.id, 'payments');
-              if (!p) return clientCard(cl, { tag: '', body: '<p class="p-dash">אין תבנית מוקצית</p>' + opens('לתשלומי המתאמן', 'payments', act) }, act);
-              return clientCard(cl, { tag: payTag(p), body: '<div class="n-gap16"></div>' + facts([['סכום תשלום', '₪' + p.amt], ['מועד התשלום', p.due], ['שולם', '₪' + (p.paid ? p.amt : 0)], ['חוב מחודשים קודמים', '₪' + p.debt, p.debt ? 'neg' : '']], 2) + '<div class="n-gap16"></div>' + opens('לתשלומי המתאמן', 'payments', act) }, act);
+              if (!p) return clientCard(cl, { tag: '', body: '<p class="p-dash">אין תבנית מוקצית</p>' + (act ? opens('לתשלומי המתאמן', 'payments', act) : '') }, act);
+              return clientCard(cl, { tag: payTag(p), body: '<div class="n-gap16"></div>' + facts([['סכום תשלום', '₪' + p.amt], ['מועד התשלום', p.due], ['שולם', '₪' + (p.paid ? p.amt : 0)], ['חוב מחודשים קודמים', '₪' + p.debt, p.debt ? 'neg' : '']], 2) + (act ? '<div class="n-gap16"></div>' + opens('לתשלומי המתאמן', 'payments', act) : '') }, act);
             }).join('');
         } else {
-          body = '<p class="n-month">כל התשלומים שנרשמו, מהאחרון</p>' + search('חפש לפי שם...') +
+          body = '<p class="n-month">כל התשלומים שנרשמו, מהאחרון</p>' +
             FULL.map(function (id) { return !P[id] || !P[id].paid ? '' : clientCard(client(id), { tag: tag('שולם ✓', 'paid'), body: '<div class="n-gap16"></div>' + facts([['אמצעי תשלום', 'ביט'], ['לאיזה חודש', monthYear()]], 2) }, toPage(id, 'payments')); }).join('') +
-            clientCard(client('or'), { tag: tag('שולם ✓', 'paid'), body: '<div class="n-gap16"></div>' + facts([['אמצעי תשלום', 'העברה בנקאית'], ['לאיזה חודש', MONTHS[dayAt(-31).getMonth()] + ' ' + dayAt(-31).getFullYear()]], 2) }, 'noop');
+            clientCard(client('or'), { tag: tag('שולם ✓', 'paid'), body: '<div class="n-gap16"></div>' + facts([['אמצעי תשלום', 'העברה בנקאית'], ['לאיזה חודש', MONTHS[dayAt(-31).getMonth()] + ' ' + dayAt(-31).getFullYear()]], 2) });
         }
         return screenTitle('תשלומים') + '<div class="k-gap8"></div>' + bar + body;
       }
@@ -547,29 +570,28 @@
     }).join('');
     return '<div class="l-card e-meas"><b class="nm">' + name + '</b>' + (total < 2 ? '' : '<div class="big"><b>' + since + '</b><span>ס"מ מאז המדידה הראשונה ב-' + dm(firstOff) + '</span></div>') +
       '<p class="lbl">כל מדידה, ובכמה זזה מהקודמת</p><div class="e-rail">' + list + '</div>' +
-      (total > rows.length ? '<button class="e-mall" data-act="noop">' + icon('expand', 'bi') + 'לכל ' + total + ' המדידות</button>' : '') + '</div>';
+      (total > rows.length ? '<button class="e-mall" data-act="d:open:m-mea">' + icon('expand', 'bi') + 'לכל ' + total + ' המדידות</button>' : '') + '</div>';
   }
-  function measList() {                                               // אותן מדידות שהמאמן רואה בדף ההיקפים
+  function measList(all) {                                               // אותן מדידות שהמאמן רואה בדף ההיקפים
     return S.tracks.map(function (tr) {
       var p = tr.pts, n = p.length, rows = p.map(function (x, i) { return [x.off, x.kg.toFixed(1), i ? D.sign(x.kg - p[i - 1].kg) : '']; }).reverse();
-      return measCard(tr.name, D.sign(p[n - 1].kg - p[0].kg), p[0].off, n > 5 ? rows.slice(0, 4) : rows, n);
+      return measCard(tr.name, D.sign(p[n - 1].kg - p[0].kg), p[0].off, n > 5 && !all ? rows.slice(0, 4) : rows, n);
     }).join('');
   }
   var trainee = {
     tabs: [['today', 'today', 'בית'], ['nutrition', 'restaurant', 'תזונה'], ['workouts', 'fitness', 'אימונים'], ['meetings', 'calendar', 'פגישות'], ['chat', 'chat', "צ'אט"]],
     topbar: function (ph) {
-      if (ph.screen === 'chat' || ph.screen === 'workout') return '';
+      if (ph.screen === 'chat' || ph.screen === 'workout' || B.is(ph.screen)) return '';
       return '<span class="k-wm" dir="ltr">' + wordmark() + '</span>' +
-        '<button class="k-tbtn" aria-label="התראות">' + icon('bell', 'bi v-trainee') + (S.unreadByTrainee || !S.proposalApproved ? '<i class="k-dot"></i>' : '') + '</button>' +
+        '<button class="k-tbtn" data-act="nt:show" aria-label="התראות">' + icon('bell', 'bi v-trainee') + (L.unseen('trainee') ? '<i class="k-dot"></i>' : '') + '</button>' +
         '<button class="k-tbtn" data-act="flip" aria-label="מעבר לממשק המאמן">' + icon('swap', 'bi v-system') + '</button>' +
-        (/nutrition|workouts|meetings/.test(ph.screen) ? '<button class="k-tbtn" aria-label="הגדרות">' + icon('settings', 'bi v-system') + '</button>' : '') +
         '<span class="k-me ring-trainee pic" aria-hidden="true"><i><svg class="k-face" viewBox="0 0 100 100"><use href="#a-daniel"/></svg></i></span>';
     },
     screens: {
       today: function (ph) {
         var eaten = S.meals.filter(function (m) { return m.eaten; }).length, total = S.meals.length, nm = nextMeal();
-        var sel = ph.tTile || 'meals';
-        var tiles = [['meals', eaten + '<small>/' + total + '</small>', 'ארוחות היום', null, total && eaten === total], ['workouts', doneWos() + '<small>/' + S.wo.list.length + '</small>', 'אימונים השבוע'], ['weight', '<i>ק"ג</i>' + (S.weightLogged ? '76.5' : '76.8'), 'משקל', null, S.weightLogged, !S.weightLogged]];
+        var sel = ph.tTile && !(ph.tTile === 'weight' && S.weightLogged) ? ph.tTile : 'meals';
+        var tiles = [['meals', eaten + '<small>/' + total + '</small>', 'ארוחות היום', null, total && eaten === total], ['workouts', doneWos() + '<small>/' + S.wo.list.length + '</small>', 'אימונים השבוע'], ['weight', '<i>ק"ג</i>' + (S.weightLogged ? '76.5' : '76.8'), 'משקל', null, false, true]].slice(0, S.weightLogged ? 2 : 3);     // אין שקילה שמחכה: הריבוע יורד
         var out = '';
         var strip = S.unreadByTrainee ? '<button class="e-strip" data-act="go:chat">' + icon('campaign', 'bi v-coach') + '<span class="txt"><b>יואב שלח לך הודעה</b><span>' + esc(lastTrainerText()) + '</span></span>' + chevBump() + '</button>' : '';
         // הארוחה
@@ -586,7 +608,7 @@
         if (!S.weightLogged) {
           if (sel === 'weight') out += '<div class="n-open nofoot"><div class="n-slbl">' + icon('weight', 'bi v-attention') + 'שקילה</div><div class="n-mrow"><b>מחכה מאתמול</b></div><p class="n-late">המאמן שלך ביקש שקילה פעם בשבוע.</p><div class="n-gap16"></div><button class="n-big" data-act="weight">' + icon('weight', 'bi') + 'הזנת משקל</button></div>';
         }
-        var prows = '<div class="l-card e-prows">' + [['weight', 'משקל גוף', (S.weightLogged ? '76.5' : '76.8') + ' ק"ג · לפני חודש ' + D.num(D.month()[0].kg), 'ttile:weight'], ['ruler', 'היקפים', S.tracks.slice(0, 2).map(function (t) { return t.name + ' ' + D.num(D.last(t.pts).kg); }).join(' · ') + ' ס"מ', 'go:nutrition'], ['fitness', 'כוח', '10 תרגילים במעקב', 'go:workouts']].map(function (r) {
+        var prows = '<div class="l-card e-prows">' + [['weight', 'משקל גוף', (S.weightLogged ? '76.5' : '76.8') + ' ק"ג · לפני חודש ' + D.num(D.month()[0].kg), 'd:open:m-wgt'], ['ruler', 'היקפים', S.tracks.slice(0, 2).map(function (t) { return t.name + ' ' + D.num(D.last(t.pts).kg); }).join(' · ') + ' ס"מ', 'd:open:m-mea'], ['fitness', 'כוח', '10 תרגילים במעקב', 'd:open:m-str']].map(function (r) {
           return '<button class="e-prow" data-act="' + r[3] + '"><span class="l-bump sq">' + icon(r[0], 'bi v-coach') + '</span><span class="txt"><b>' + r[1] + '</b><span>' + r[2] + '</span></span>' + chevBump() + '</button>';
         }).join('') + '</div>';
         return '<div class="n-greet"><h2>' + greet() + ', דניאל</h2><p>' + waitLine() + '</p></div>' + strip + counter(tiles, sel, 'ttile', true) + out +
@@ -620,11 +642,11 @@
             (open ? '<div class="body"><i class="k-div"></i>' + w[3].map(function (e) { return '<div class="k-exrow">' + icon('chev-l', 'bi v-faint') + '<span>' + e[0] + '</span><small>' + e[1] + '</small></div>'; }).join('') + '<div class="k-gap8"></div>' +
               (w[2] ? '<div class="k-donebar">' + icon('check-circle-fill', 'bi v-trainee') + 'בוצע השבוע</div>' : '<button class="n-big" data-act="go:workout:' + i + '">' + icon('play', 'bi') + 'התחל אימון</button>') + '</div>' : '') + '</div>';
         }).join('');
-        return screenTitle('אימונים') + '<div class="k-gap12"></div>' + next + cardio + sectionTitle('התקדמות כוח') + pane('strength', ph, 'var_strength') + FOOTNOTE +
+        return screenTitle('אימונים') + '<div class="k-gap12"></div>' + next + cardio + sectionTitle('התקדמות כוח') + pane('strength', ph, 'var_strength') + '<div class="l-card e-prows e-all"><button class="e-prow" data-act="d:open:m-str"><span class="txt"><b>לכל התרגילים והאימונים</b><span>המשקל בכל תרגיל ומשך כל אימון, עם כל הפעמים</span></span>' + chevBump() + '</button></div>' + FOOTNOTE +
           '<div class="k-gap20"></div>' + sectionTitle('האימונים שלי') + list;
       },
       workout: function (ph) {
-        return '<div class="k-ahead"><button class="k-iconbtn" data-act="go:workouts" aria-label="חזרה">' + icon('back', 'bi') + '</button><b>' + esc((S.wo.list[S.woI] || { name: '' }).name) + '</b><span class="k-timer">' + icon('timer', 'bi') + '07:12</span></div>' +
+        return '<div class="k-ahead"><button class="k-iconbtn" data-act="go:workouts" aria-label="חזרה">' + icon('back', 'bi') + '</button><b>' + esc((S.wo.list[S.woI] || { name: '' }).name) + '</b><span class="k-timer">' + icon('timer', 'bi') + '<span data-clock dir="ltr">00:00</span></span></div>' +
           '<div class="k-body16">' + S.exercises.map(function (e, i) {
             return '<div class="k-excard"><b>' + esc(e.name) + '</b><small>' + B.exLine(e) + '</small>' + (e.prev ? '<span class="prev">פעם קודמת: ' + e.prev + ' ק"ג</span>' : '') +
               '<button class="k-field num' + (ph.focusEx === i ? ' focus' : '') + '" data-act="set:' + i + '" aria-label="משקל"><small>משקל</small><b>' + (e.w === null ? '' : e.w) + '</b><i>ק"ג</i></button></div>';
@@ -635,16 +657,18 @@
       meetings: function (ph) {
         var cat = ph.tMeetCat || 'upcoming', open = !!ph.catOpen;
         var bar = '<div class="n-catwrap">' + catBar([['upcoming', 'event', 'קרובות'], ['history', 'history', 'היסטוריה']], cat, 'ncat', open, 'trainee') + '</div>';
-        var banner = S.traineeRequestSent ? card('<div class="k-row-ic top">' + icon('info', 'bi v-coach') + '<span>יש לך כבר בקשת פגישה פתוחה — אפשר לפתוח בקשה חדשה אחרי שהמאמן יענה עליה</span></div>', 'block' + (ph.pulse ? ' pulse' : '')) : '';
+        var banner = turn('rq-daniel') ? card('<div class="k-row-ic top">' + icon('info', 'bi v-coach') + '<span>יש לך כבר בקשת פגישה פתוחה — אפשר לפתוח בקשה חדשה אחרי שהמאמן יענה עליה</span></div>', 'block' + (ph.pulse ? ' pulse' : '')) : '';
         var body;
         if (cat === 'upcoming') {
-          var nx = upcoming('daniel')[0], m21 = MEETINGS[nx], m13 = MEETINGS.prop;
-          var req = (S.proposalApproved ? '' : '<div class="n-card n-req" style="padding:calc(16px * var(--k))">' + tag('ממתין לאישורך', 'big') + '<div class="n-topic" style="margin-top:calc(8px * var(--k))">בדיקת התקדמות</div>' + facts([['תאריך', dmy(m13.off)], ['שעה', m13.time], ['משך', m13.dur + ' דקות'], ['פלטפורמה', 'טלפון']], 2) +
-              '<div class="n-gap16"></div>' + opens('לפרטי הפגישה', 'event-note', 'noop') + '<div class="n-acts"><div class="row"><button class="n-ok" data-act="approve">אישור</button><button class="n-no" data-act="noop">דחייה</button></div><button class="n-no" data-act="noop">' + icon('edit-cal', 'bi') + 'הצע פגישה חלופית</button></div></div>') +
-            (S.traineeRequestSent ? '<div class="n-card n-req" style="padding:calc(16px * var(--k))">' + tag('ממתין לאישור המאמן', 'big') + '<div class="n-topic" style="margin-top:calc(8px * var(--k))">עדכון תפריט</div>' + facts([['תאריך', dmy(2)], ['שעה', '18:00'], ['משך', '30 דקות'], ['פלטפורמה', 'טלפון']], 2) + '<div class="n-gap16"></div>' + opens('לפרטי הפגישה', 'event-note', 'noop') + '<div class="n-acts"><button class="n-no" data-act="noop">' + icon('close', 'bi') + 'בטל</button></div></div>' : '');
+          var nx = upcoming('daniel')[0], m21 = MEETINGS[nx];
+          var req = ['prop', 'nw-daniel', 'rq-daniel'].filter(turn).map(function (k) {
+            var q = MEETINGS[k], mine = turn(k) === 'trainee';
+            return '<div class="n-card n-req" style="padding:calc(16px * var(--k))">' + tag(coStatus(k, 'trainee')[0], 'big') + '<div class="n-topic" style="margin-top:calc(8px * var(--k))">' + q.topic + '</div>' + facts([['תאריך', q.date], ['שעה', q.time], ['משך', q.dur + ' דקות'], ['פלטפורמה', q.platform]], 2) +
+              '<div class="n-gap16"></div>' + opens('לפרטי הפגישה', 'event-note', 'sheet:co:' + k) + (mine ? coActs(k, 'trainee') : q.by === 'trainee' ? '<div class="n-acts"><button class="n-no" data-act="cogone:' + k + '">' + icon('close', 'bi') + 'בטל</button></div>' : '') + '</div>';
+          }).join('');
           var soon = function (topic, off, time, dur) { return '<div class="n-soon" role="button" tabindex="0" data-act="sheet:meeting"><div class="n-topic" style="margin:0">' + topic + '</div>' + facts([['תאריך', dmy(off)], ['שעה', time], ['משך', dur + ' דקות'], ['פלטפורמה', 'טלפון']], 2) + (S.attendance === nx ? '<p class="k-center good">אישרת שאתה מגיע ✓</p>' : '') + '<div class="n-gap16"></div>' + opens('לפרטי הפגישה', 'event-note', 'sheet:meeting') + '</div>'; };
           body = banner + (req ? sectionTitle('בקשות פתוחות') + req : '') + sectionTitle('הפגישה הקרובה') +
-            soon(m21.topic, m21.off, m21.time, m21.dur) +
+            (m21 ? soon(m21.topic, m21.off, m21.time, m21.dur) : '<div class="n-card"><p class="k-center muted">אין פגישות קרובות</p></div>') +
             '<div class="k-gap20"></div>' + sectionTitle('פגישה קבועה') + '<div class="n-card" style="padding:calc(16px * var(--k))"><div class="n-topic" style="margin:0">פגישת מעקב</div>' + facts([['יום', MEETINGS.danielrec.wd], ['שעה', '10:00'], ['משך', '30 דקות'], ['פלטפורמה', 'טלפון']], 2) + '<div class="n-gap12"></div><p class="k-center muted">פגישה קבועה, כל שבוע. יש עוד 8 כאלה ביומן שלך.</p></div>';
         } else {
           body = banner + pastMeetings('daniel').map(function (k) { var x = MEETINGS[k]; return '<div class="n-card" style="padding:calc(16px * var(--k))"><div class="n-center">' + tag('התקיימה', 'ok') + '</div><div class="n-topic">' + x.topic + '</div>' + facts([['תאריך', x.date], ['שעה', x.time], ['משך', x.dur + ' דקות'], ['פלטפורמה', x.platform]], 2) + '</div>'; }).join('');
@@ -653,27 +677,24 @@
       },
       chat: function (ph) {
         var preset = traineePresets[ph.presetIdx % traineePresets.length];
-        return '<button class="n-chead" data-act="noopcoach"><span class="k-av ring-coach pic" style="--s:44px"><i class="av-green"><svg class="k-face" viewBox="0 0 100 100"><use href="#a-yoav"/></svg></i></span><span class="col"><b>יואב</b><small>צ\'אט ישיר עם המאמן</small></span></button>' +
+        return '<div class="n-chead"><span class="k-av ring-coach pic" style="--s:44px"><i class="av-green"><svg class="k-face" viewBox="0 0 100 100"><use href="#a-yoav"/></svg></i></span><span class="col"><b>יואב</b><small>צ\'אט ישיר עם המאמן</small></span></div>' +
           '<div class="k-bubbles' + (ph.typing ? '' : ' navpad') + '">' + S.chat.map(function (m) { return bubble(m, 'trainee'); }).join('') + '</div>' +
           (ph.typing ? '<div class="n-composer"><span class="field"><span>' + esc(preset) + '</span>' + icon('photo', 'bi') + '</span><button class="send v-trainee" data-act="send:trainee" aria-label="שלח">' + icon('send', 'bi') + '</button><button class="apps" data-act="typingoff" aria-label="הצג ניווט">' + icon('apps', 'bi') + '</button></div>' : '');
       }
     }
   };
 
+  // התשובות למי שהתור שלו; חלופה אפשר להציע פעם אחת
+  function coActs(k, viewer) {
+    return '<div class="n-acts"><div class="row"><button class="n-ok' + (viewer === 'trainer' ? ' coach' : '') + '" data-act="' + okAct(k, viewer) + '">אישור</button><button class="n-no" data-act="' + noAct(k, viewer) + '">דחייה</button></div>' + (S.co[k] === 'wait' ? '<button class="n-no" data-act="sheet:alt:' + k + '">' + icon('edit-cal', 'bi') + 'הצע פגישה חלופית</button>' : '') + '</div>';
+  }
   function bubble(m, viewer) {
     var mine = m.from === viewer;
-    if (m.req) {
-      var q = MEETINGS['rq-' + m.req], rs = m.end || reqStatus(m.req, viewer), cells = [['תאריך', q.date], ['שעה', q.time], ['משך', q.dur + ' דקות'], ['פלטפורמה', q.platform]]; if (q.place) cells.push(['מיקום', q.place]);
-      return '<div class="k-bub cardwrap ' + (mine ? 'mine' : 'theirs') + ' from-' + m.from + '"><div class="n-coord"><div class="t">' + icon('event', 'bi') + 'תיאום פגישה</div><div class="n-topic">' + q.topic + '</div><div class="n-gap8"></div><div class="n-center">' + tag(rs[0], rs[1]) + '</div>' + facts(cells, 2) +
-        (viewer === 'trainer' && !m.end && S.req[m.req] === 'wait' ? '<div class="n-acts"><div class="row"><button class="n-ok coach" data-act="reqok:' + m.req + '">אישור</button><button class="n-no" data-act="reqno:' + m.req + '">דחייה</button></div></div>' : '') + '<small class="stamp">' + m.time + '</small></div></div>';
-    }
-    if (m.card) {
-      var st = S.proposalApproved ? ['אושרה ✓', 'ok'] : viewer === 'trainer' ? ['ממתין לאישור המתאמן', 'big'] : ['ממתין לאישורך', 'big'];
-      var actions = '';
-      if (viewer === 'trainee' && !S.proposalApproved) actions = '<div class="n-acts"><div class="row"><button class="n-ok" data-act="approve">אישור</button><button class="n-no" data-act="noop">דחייה</button></div><button class="n-no" data-act="noop">' + icon('edit-cal', 'bi') + 'הצע פגישה חלופית</button></div>';
-      else if (S.proposalApproved && !S.calendarSynced) actions = '<div class="n-acts"><button class="n-no' + (viewer === 'trainer' ? ' coach' : '') + '" data-act="calsync">' + icon('calendar-today', 'bi') + 'הוסף ליומן</button></div>';
-      return '<div class="k-bub cardwrap ' + (mine ? 'mine' : 'theirs') + ' from-' + m.from + '"><div class="n-coord"><div class="t">' + icon('event', 'bi') + 'תיאום פגישה</div><div class="n-topic">בדיקת התקדמות</div><div class="n-gap8"></div><div class="n-center">' + tag(st[0], st[1]) + '</div>' +
-        facts([['תאריך', dmy(3)], ['שעה', '17:30'], ['משך', '45 דקות'], ['פלטפורמה', 'טלפון']], 2) + actions + '<small class="stamp">' + m.time + '</small></div></div>';
+    var k = msgKey(m);
+    if (k) {
+      var q = MEETINGS[k], rs = m.end || coStatus(k, viewer), cells = [['תאריך', q.date], ['שעה', q.time], ['משך', q.dur + ' דקות'], ['פלטפורמה', q.platform]]; if (q.place) cells.push(['מיקום', q.place]);
+      var acts = m.end ? '' : turn(k) === viewer ? coActs(k, viewer) : S.co[k] === 'ok' && !S.off[k] && !synced(k) ? '<div class="n-acts"><button class="n-no' + (viewer === 'trainer' ? ' coach' : '') + '" data-act="calsync:' + k + '">' + icon('calendar-today', 'bi') + 'הוסף ליומן</button></div>' : '';
+      return '<div class="k-bub cardwrap ' + (mine ? 'mine' : 'theirs') + ' from-' + m.from + '"><div class="n-coord"><div class="t">' + icon('event', 'bi') + 'תיאום פגישה</div><div class="n-topic">' + q.topic + '</div><div class="n-gap8"></div><div class="n-center">' + tag(rs[0], rs[1]) + '</div>' + facts(cells, 2) + acts + '<small class="stamp">' + m.time + '</small></div></div>';
     }
     var tick = m.from === 'trainee' ? '<span class="tick">' + icon('check', 'bi') + '</span>' : '';
     return '<div class="k-bub ' + (mine ? 'mine' : 'theirs') + ' from-' + m.from + '"><span>' + esc(m.text) + '</span><time>' + (m.from === 'trainee' ? '<span class="tick">' + m.time + icon('check', 'bi') + '</span>' : m.time) + '</time></div>';
@@ -694,10 +715,9 @@
     if (B.is(ph.screen)) return null;
     var t = ph.screen;
     if (ph.side === 'trainer') {
-      if (t === 'home' || t === 'profile' || t === 'thread') return null;
+      if (t === 'home' || t === 'profile' || t === 'thread' || t === 'chat') return null;
       if (t === 'meetings') return { icon: 'plus', cls: 'v-coach', act: 'sheet:newMeeting', label: 'פגישה חדשה' };
-      if (t === 'chat') return { icon: 'plus', cls: 'v-coach', act: 'sheet:newChat', label: 'שיחה חדשה' };
-      return { icon: 'plus', cls: 'v-coach', act: 'sheet:addClient', label: 'הוסף מתאמן' };
+      return S.added ? null : { icon: 'plus', cls: 'v-coach', act: 'sheet:addClient', label: 'הוסף מתאמן' };
     }
     if (t === 'workout') return null;
     if (t === 'chat') return ph.typing ? null : { icon: 'keyboard', cls: 'small', act: 'typing', label: 'מצב הקלדה' };
@@ -708,7 +728,7 @@
     }
     if (t === 'nutrition') return nextMeal() ? { icon: 'check', cls: 'v-trainee', act: 'eatnext', label: 'סמן שאכלת' } : { icon: 'minus', cls: 'v-trainee', act: 'uneatlast', label: 'הורד סימון' };
     if (t === 'workouts') return S.workoutDone ? null : { icon: 'play', cls: 'v-trainee', act: 'go:workout', label: 'התחל אימון' };
-    if (t === 'meetings') return S.traineeRequestSent ? { icon: 'event-note', cls: 'v-trainee disabled', act: 'pulse', label: 'בקשת פגישה — חסום' } : { icon: 'event-note', cls: 'v-trainee', act: 'sheet:request', label: 'בקשת פגישה' };
+    if (t === 'meetings') return turn('rq-daniel') ? { icon: 'event-note', cls: 'v-trainee disabled', act: 'pulse', label: 'בקשת פגישה — חסום' } : { icon: 'event-note', cls: 'v-trainee', act: 'sheet:request', label: 'בקשת פגישה' };
     return null;
   }
 
@@ -720,11 +740,12 @@
   function pickerRow(title, value, ic) { return '<div class="k-picker"><span class="col"><b>' + title + '</b><small>' + value + '</small></span>' + icon(ic, 'bi v-muted') + '</div>'; }
   function confirmCheck(title, detail) { return '<div class="k-confirm"><span class="ring">' + icon('check', 'bi') + '</span><b>' + title + '</b>' + (detail ? '<small>' + detail + '</small>' : '') + '</div>'; }
   // מה קרה בתיאום, לפי הסדר
-  function story(q) {
-    var o = q.open || [-6, '14:02'], tr = q.by === 'trainee', ok = !q.open || (tr ? S.booked['rq-' + q.cl] : S.proposalApproved);
-    var out = [[tr ? 'trainee' : 'coach', 'event', tr ? 'התיאום נפתח על ידי המתאמן' : 'התיאום נפתח על ידי המאמן', dmy(o[0]) + ' · ' + (o[1] || S.reqAt)]];
-    if (ok) out.push([tr ? 'coach' : 'trainee', 'check-circle', tr ? 'אושרה על ידי המאמן' : 'אושרה על ידי המתאמן', q.open ? dmy(0) + ' · ' + (tr ? S.booked['rq-' + q.cl] : S.propAt) : dmy(-6) + ' · 18:40']);
-    return out;
+  function story(k) {
+    var q = MEETINGS[k], o = q.open || [-6, '14:02'], tr = q.by === 'trainee', who = { trainer: 'המאמן', trainee: 'המתאמן' };
+    var EV = { ok: ['check-circle', 'אושרה על ידי '], no: ['close', 'נדחתה על ידי '], alt: ['edit-cal', 'הוצעה הצעה חלופית על ידי '], gone: ['close', 'בוטלה על ידי '] };
+    var out = [[tr ? 'trainee' : 'coach', 'event', 'התיאום נפתח על ידי ' + (tr ? 'המתאמן' : 'המאמן'), dmy(o[0]) + ' · ' + (S.coAt[k] || o[1])]];
+    if (!q.open) out.push([tr ? 'coach' : 'trainee', 'check-circle', 'אושרה על ידי ' + (tr ? 'המאמן' : 'המתאמן'), dmy(-6) + ' · 18:40']);
+    return out.concat((S.ev[k] || []).map(function (e) { return [e[0] === 'trainer' ? 'coach' : 'trainee', EV[e[1]][0], EV[e[1]][1] + who[e[0]], dmy(0) + ' · ' + e[2]]; }));
   }
   function sheetHtml(kind, ph) {
     if (B.sheets[kind]) return B.sheets[kind](ph);
@@ -737,30 +758,46 @@
     if (kind === 'aerobic') return '<div class="k-detsheet bg"><b class="ttl">כמה עשית?</b>' + labeled('אירובי', S.wo.aer.min + ' דק׳', '') + primary('סמן שביצעת', 'aerosave', 'ink') + '</div>';
     var nk = kind === 'meeting' && upcoming('daniel')[0], nm = nk && MEETINGS[nk], here = nk && S.attendance === nk;
     if (nm) return '<div class="k-detsheet"><b class="ttl">פרטי הפגישה</b>' + heading(nm.topic) + factPair(inline('תאריך', nm.date), inline('שעה', nm.time)) + factPair(inline('משך', nm.dur + ' דקות'), inline('פלטפורמה', nm.platform)) +
-      '<div class="k-calrow">' + icon(S.calendarSynced ? 'event-ok' : 'event-busy', 'bi ' + (S.calendarSynced ? 'v-positive' : 'v-negative')) + inline('יומן', S.calendarSynced ? 'מסונכרן ✓' : 'לא מסונכרן') + '</div>' + (S.calendarSynced ? '' : secondary('הוסף ליומן', 'calsync', 'trainee', 'calendar-today')) +
-      (here ? '<p class="k-center good">אישרת שאתה מגיע ✓</p><div class="k-attend"><button class="k-textbtn muted" data-act="unconfirm">' + icon('undo', 'bi') + 'ביטול האישור</button></div>' : '<div class="k-attend"><button class="k-textbtn good" data-act="confirm">' + icon('check-circle', 'bi') + 'אני בוודאות מגיע</button><button class="k-textbtn bad" data-act="sheetclose">' + icon('event-busy', 'bi') + 'לא אוכל להגיע</button></div>') +
-      timeline(story(nm).concat(here ? [['trainee', 'check-circle', 'המתאמן אישר סופית הגעה', 'היום · ' + now()]] : [])) + '</div>';
+      '<div class="k-calrow">' + icon(synced(nk) ? 'event-ok' : 'event-busy', 'bi ' + (synced(nk) ? 'v-positive' : 'v-negative')) + inline('יומן', synced(nk) ? 'מסונכרן ✓' : 'לא מסונכרן') + '</div>' + (synced(nk) ? '' : secondary('הוסף ליומן', 'calsync:' + nk, 'trainee', 'calendar-today')) +
+      (here ? '<p class="k-center good">אישרת שאתה מגיע ✓</p><div class="k-attend"><button class="k-textbtn muted" data-act="unconfirm">' + icon('undo', 'bi') + 'ביטול האישור</button></div>' : '<div class="k-attend"><button class="k-textbtn good" data-act="confirm">' + icon('check-circle', 'bi') + 'אני בוודאות מגיע</button></div>') +
+      timeline(story(nk).concat(here ? [['trainee', 'check-circle', 'המתאמן אישר סופית הגעה', 'היום · ' + now()]] : [])) + '</div>';
+    if (kind === 'co') {
+      var ck = ph.sheetArg, cq = MEETINGS[ck], cs2 = coStatus(ck, 'trainee');
+      return '<div class="k-detsheet"><b class="ttl">פרטי הפגישה</b>' + heading(cq.topic) + '<div class="n-center">' + tag(cs2[0], cs2[1]) + '</div>' + factPair(inline('תאריך', cq.date), inline('שעה', cq.time)) + factPair(inline('משך', cq.dur + ' דקות'), inline('פלטפורמה', cq.platform)) + timeline(story(ck)) + '</div>';
+    }
+    if (kind === 'alt') {
+      var ak = ph.sheetArg, aq = MEETINGS[ak];
+      return formSheet('הצעה חלופית', '<div class="k-explain"><b>' + aq.topic + '</b><small>במקום יום ' + aq.wd + ' ' + B.ltr(dm(aq.off)) + ' ב-' + B.ltr(aq.time) + '</small></div>' + pickerRow('תאריך', dmy(aq.off + 2), 'calendar-today') + pickerRow('שעה', '12:00', 'schedule') + primary('שלח הצעה', 'altsend:' + ak, ph.side === 'trainer' ? 'coach' : 'trainee'));
+    }
     if (kind === 'tmeeting') {
-      var m = MEETINGS[ph.sheetArg] || MEETINGS.michal;
+      var mk = MEETINGS[ph.sheetArg] ? ph.sheetArg : 'michal', m = MEETINGS[mk], closed = m.past || (m.open && S.co[mk] !== 'ok') || S.off[mk], sy = synced(mk);
       return '<div class="k-detsheet">' + heading(m.topic) + factPair(inline('תאריך', m.date), inline('שעה', m.time)) + factPair(inline('משך', m.dur + ' דקות'), inline('פלטפורמה', m.platform)) + (m.place ? '<div class="k-center">' + inline('מיקום', m.place) + '</div>' : '') +
-        (m.past || (ph.sheetArg === 'prop' && !S.proposalApproved) ? '' : '<i class="k-div"></i><div class="k-calrow">' + icon(m.synced ? 'event-ok' : 'event-busy', 'bi ' + (m.synced ? 'v-positive' : 'v-negative')) + inline('יומן', m.synced ? 'מסונכרן ✓' : 'לא מסונכרן') + '</div>' + (m.synced ? '' : secondary('הוסף ליומן', 'sheetdone:הפגישה נוספה ליומן', null, 'calendar-today')) +
-          '<i class="k-div"></i>' + primary('פתח דף מתאמן ←', toPage(m.cl, 'connection'), 'coach') + '<button class="k-secondary v-negative" data-act="sheetclose">' + icon('event-busy', 'bi') + 'בטל פגישה</button>') +
-        (m.open ? timeline(story(m)) : '<i class="k-div"></i><p class="k-center muted">הפגישה נקבעה ישירות — לא קדמה לה בקשה</p>') + '</div>';
+        (m.open ? '<div class="n-center">' + tag(coStatus(mk, 'trainer')[0], coStatus(mk, 'trainer')[1]) + '</div>' : '') + (closed ? '' : '<i class="k-div"></i><div class="k-calrow">' + icon(sy ? 'event-ok' : 'event-busy', 'bi ' + (sy ? 'v-positive' : 'v-negative')) + inline('יומן', sy ? 'מסונכרן ✓' : 'לא מסונכרן') + '</div>' + (sy ? '' : secondary('הוסף ליומן', 'calsync:' + mk, null, 'calendar-today')) +
+          (isFull(m.cl) || !m.footer ? '<i class="k-div"></i>' : '') + (isFull(m.cl) ? primary('פתח דף מתאמן ←', toPage(m.cl, 'connection'), 'coach') : '') + (m.footer ? '' : '<button class="k-secondary v-negative" data-act="mcancel:' + mk + '">' + icon('event-busy', 'bi') + 'בטל פגישה</button>')) +
+        (m.open ? timeline(story(mk)) : '<i class="k-div"></i><p class="k-center muted">הפגישה נקבעה ישירות — לא קדמה לה בקשה</p>') + '</div>';
     }
     if (kind === 'coord') {
-      var c = ph.sheetArg || 'ron', q = MEETINGS['rq-' + c];
-      return '<div class="k-detsheet"><b class="ttl">פרטי תיאום</b>' + heading(q.topic) + '<div class="k-tags">' + statusTag(reqStatus(c, 'trainer')[0], 'coach') + '</div>' + factPair(inline('תאריך', q.date), inline('שעה', q.time)) + factPair(inline('משך', q.dur + ' דקות'), inline('פלטפורמה', q.platform)) + (q.place ? '<div class="k-center">' + inline('מיקום', q.place) + '</div>' : '') +
-        '<p class="k-center muted">נפתח על ידי: ' + client(c).name + ' ב-' + dmy(q.open[0]) + '</p><div class="k-actions"><div class="row">' + primary('אישור', 'reqok:' + c, 'coach') + secondary('דחייה', 'reqno:' + c) + '</div>' + secondary('הצע פגישה חלופית', 'sheetclose', null, 'edit-cal') + secondary("לצ'אט", toChat(c), null, 'chat') + '</div>' + timeline(story(q)) + '</div>';
+      var c = coKey(ph.sheetArg || 'ron'), q = MEETINGS[c];
+      return '<div class="k-detsheet"><b class="ttl">פרטי תיאום</b>' + heading(q.topic) + '<div class="k-tags">' + statusTag(coStatus(c, 'trainer')[0], 'coach') + '</div>' + factPair(inline('תאריך', q.date), inline('שעה', q.time)) + factPair(inline('משך', q.dur + ' דקות'), inline('פלטפורמה', q.platform)) + (q.place ? '<div class="k-center">' + inline('מיקום', q.place) + '</div>' : '') +
+        '<p class="k-center muted">נפתח על ידי: ' + (q.by === 'trainer' ? 'יואב' : client(q.cl).name) + ' ב-' + dmy(q.open[0]) + '</p><div class="k-actions">' + (turn(c) === 'trainer' ? '<div class="row">' + primary('אישור', okAct(c, 'trainer'), 'coach') + secondary('דחייה', noAct(c, 'trainer')) + '</div>' + (S.co[c] === 'wait' ? secondary('הצע פגישה חלופית', 'sheet:alt:' + c, null, 'edit-cal') : '') : '') + secondary("לצ'אט", toChat(q.cl), null, 'chat') + '</div>' + timeline(story(c)) + '</div>';
     }
-    if (kind === 'addClient') return formSheet('הוספת מתאמן חדש', labeled('שם מלא', 'נועה ברק', '') + labeled('תאריך תחילת ליווי', dmy(0), '') + primary('שמירה', 'sheetdone:נועה נוספה — עכשיו הפרטים שלה', 'coach'));
-    if (kind === 'newMeeting') return formSheet('שליחת הצעת פגישה', '<p class="k-lblp">בחר מתאמן:</p>' + CLIENTS.map(function (cl) { return '<button class="k-pick" data-act="sheetdone:ההצעה נשלחה ל' + cl.name.split(' ')[0] + '">' + cav(cl, 40, 'trainee') + '<b>' + cl.name + '</b>' + icon('chev-l', 'bi v-faint') + '</button>'; }).join(''));
-    if (kind === 'newChat') return formSheet('שיחה חדשה', '<p class="k-lblp">בחר מתאמן:</p><button class="k-pick" data-act="sheetdone:נפתחה שיחה עם יוסי">' + cav(client('yossi'), 40, 'trainee') + '<b>יוסי מזרחי</b>' + icon('chev-l', 'bi v-faint') + '</button>');
+    if (kind === 'addClient') return formSheet('הוספת מתאמן חדש', labeled('שם מלא', 'נועה ברק', '') + labeled('תאריך תחילת ליווי', dmy(0), '') + primary('שמירה', 'addclient', 'coach'));
+    if (kind === 'newMeeting') {
+      var free = clients().filter(function (cl) { return !S.co['nw-' + cl.id]; });
+      return formSheet('שליחת הצעת פגישה', free.length ? '<p class="k-lblp">בחר מתאמן:</p>' + free.map(function (cl) { return '<button class="k-pick" data-act="sheet:newMeet:' + cl.id + '">' + cav(cl, 40, 'trainee') + '<b>' + cl.name + '</b>' + icon('chev-l', 'bi v-faint') + '</button>'; }).join('') : '<p class="k-center muted">כבר שלחת הצעה לכל המתאמנים</p>');
+    }
+    if (kind === 'newMeet') {
+      var wq = MEETINGS['nw-' + ph.sheetArg], wc = client(ph.sheetArg);
+      return formSheet('שליחת הצעת פגישה', '<div class="k-pick">' + cav(wc, 40, 'trainee') + '<b>' + wc.name + '</b></div>' + pickerRow('תאריך', dmy(wq.base[0]), 'calendar-today') + pickerRow('שעה', wq.base[1], 'schedule') + labeled('נושא (חובה)', wq.topic, '') + '<div class="k-two">' + labeled('פלטפורמה', wq.platform, '') + labeled('משך הפגישה', wq.dur + ' דקות', '') + '</div>' + primary('שלח הצעה', 'newmeet:' + ph.sheetArg, 'coach'));
+    }
     if (kind === 'pay') return formSheet('רישום תשלום חדש', labeled('סכום', '₪' + payOf(WHO).amt, '') + labeled('אמצעי תשלום', 'ביט', '') + labeled('לאיזה חודש', monthYear() + ' (החודש)', '') + labeled('תאריך תשלום (לא חובה)', dmy(0), '') + primary('שמור', 'paysave', 'coach'));
     return '';
   }
 
   /* ── רינדור ──────────────────────────────────────────────────────── */
   [B, D].forEach(function (M) { Object.keys(M.screens).forEach(function (k) { trainer.screens[k] = M.screens[k]; }); });
+  trainer.screens.notif = trainee.screens.notif = L.screens.notif;
+  ['m-wgt', 'm-his', 'm-mea', 'm-str'].forEach(function (k) { trainee.screens[k] = D.screens[k]; });
   var phones = [];
   function render(ph) {
     var app = ph.side === 'trainer' ? trainer : trainee;
@@ -798,6 +835,7 @@
     ph.root.classList.toggle('is-build', B.is(ph.screen));
     ph.root.setAttribute('aria-label', 'הדגמה חיה של ' + (ph.side === 'trainer' ? 'ממשק המאמן' : 'ממשק המתאמן'));
     syncMore(ph);
+    L.clocks(phones);
   }
   // הכפתור מופיע רק כשבאמת יש עוד מה לראות, ומתהפך לחזרה למעלה בסוף המסך
   function syncMore(ph) {
@@ -1020,16 +1058,17 @@
     WHO = ph.side === 'trainer' ? ph.client || 'daniel' : 'daniel';
     if (p[0] === 'start') { startAll(ph); return; }
     if (p[0] === 'flip' && ph.cdStop) ph.cdStop();
-    if (p[0] === 'reset') phones.forEach(function (x) { if (x.cdStop) x.cdStop(); });
+    if (p[0] === 'flip' && ph.finStop) ph.finStop();
+    if (p[0] === 'reset') phones.forEach(function (x) { if (x.cdStop) x.cdStop(); if (x.finStop) x.finStop(); });
     if (p[0] === 'go' && p[1] === 'workout' && !ph.counting) S.woI = p[2] !== undefined ? +p[2] : Math.max(0, nextWo());
     // "התחל אימון" מהמסכים של המתאמן: קודם הספירה לאחור, והיא עוברת למסך האימון כשהצבע מכסה הכל
     if (p[0] === 'go' && p[1] === 'workout' && ph.side === 'trainee' && !ph.counting && ph.screen !== 'workout' && countdown(ph, ph.lastBtn)) return;
     if (p[0] === 'b') B.act(ph, p);
     else if (p[0] === 'd') D.act(ph, p);
-    else if (p[0] === 'noop') { ph.hint = 'בהדגמה זה עוצר כאן — באפליקציה זה ממשיך'; }
-    else if (p[0] === 'noopcoach') { ph.hint = 'באפליקציה נפתח כאן דף המאמן'; }
+    else if (p[0] === 'nt') { var to = L.act(ph, p); if (to) { act(ph, to); return; } }
     else if (p[0] === 'go') {
       ph.screen = p[1]; ph.scrollTop = 0; ph.navOpen = false; ph.catOpen = false;
+      if (p[1] === 'workout') S.woAt = Date.now() + (ph.counting ? CD_REVEAL - CD_COVERED : 0);     // השעון מתחיל כשהמסך נחשף
       if (ph.side === 'trainer' && (p[1] === 'profile' || p[1] === 'thread')) {
         var to = (p[1] === 'profile' ? p[3] : p[2]) || 'daniel';
         if (to !== WHO) { ph.profileTab = null; ph.presetIdx = 0; }
@@ -1044,9 +1083,9 @@
     else if (p[0] === 'flip') { flip(ph); return; }
     else if (p[0] === 'send') {
       var isTrainer = p[1] === 'trainer';
-      var txt = (isTrainer ? presetsOf(WHO) : traineePresets)[ph.presetIdx % 3], P = cs(); ph.presetIdx++; P.chatAt = S.sent = (S.sent || 0) + 1;
+      var pre = isTrainer ? presetsOf(WHO) : traineePresets, txt = pre[ph.presetIdx % pre.length], P = cs(); ph.presetIdx++; P.chatAt = S.sent = (S.sent || 0) + 1;
       P.chat.push({ from: isTrainer ? 'trainer' : 'trainee', text: txt, time: now() });
-      if (!isTrainer) S.unread++; else if (WHO === 'daniel') S.unreadByTrainee++;
+      if (!isTrainer) { S.unread++; L.message('trainer', 'דניאל כהן', txt, 'go:thread'); } else if (WHO === 'daniel') { S.unreadByTrainee++; L.message('trainee', 'יואב', txt, 'go:chat'); }
       ph.scrollTop = 9999;
     }
     else if (p[0] === 'eat') { S.meals[+p[1]].eaten = true; S.meals[+p[1]].at = now(); ph.split = true; }
@@ -1065,23 +1104,46 @@
     else if (p[0] === 'mseg') { ph.reqFilter = p[1]; }
     else if (p[0] === 'payseg') { ph.paySeg = p[1]; }
     else if (p[0] === 'set') { var e = S.exercises[+p[1]]; e.w = (e.w === e.prev || e.w === null) ? (e.prev ? e.prev + 2.5 : e.mode === 'time' ? 0 : 20) : e.prev || null; ph.focusEx = +p[1]; }
-    else if (p[0] === 'finish') { S.workoutDone = true; if (S.wo.list[S.woI]) { S.wo.list[S.woI].done = true; D.finished(S.wo.list[S.woI]); } ph.screen = 'workouts'; ph.scrollTop = 0; ph.hint = 'האימון נשמר ✓'; }
+    else if (p[0] === 'finish') {
+      var fw = S.wo.list[S.woI]; S.workoutDone = true; ph.screen = 'workouts'; ph.scrollTop = 0;
+      if (fw) {
+        var mins = L.minutes(), left = S.wo.list.filter(function (w) { return !w.done; }).length, got = L.factsOf(S.exercises, function (e) { return e.prev; }, mins), wk = null;
+        if (!fw.done && left === 1) {
+          var tot = S.wo.list.length, sum = S.wo.list.reduce(function (a, w) { return a + (w === fw ? mins : S.len[w.id] ? D.last(S.len[w.id]).kg : 0); }, 0);
+          wk = [['fitness', 'אימונים השבוע', function (x) { return Math.round(tot * x) + '/' + tot; }], ['timer', 'דקות אימון השבוע', function (x) { return Math.round(sum * x); }]];
+        }
+        fw.done = true; D.finished(fw); renderAll(); L.finish(ph, { name: fw.name, facts: got, week: wk });
+      }
+    }
+    else if (p[0] === 'rg') { ph.rg = p[1]; }
     else if (p[0] === 'aerosave') { if (S.aerobic < S.wo.aer.times) { S.aerobic++; S.aerLog.push(now()); } ph.sheetKind = null; }
     else if (p[0] === 'aerundo') { S.aerobic = Math.max(0, S.aerobic - 1); S.aerLog.pop(); }
     else if (p[0] === 'weight') { ph.sheetKind = 'weight'; ph.saved = false; ph.navOpen = false; }
     else if (p[0] === 'weightsave') { S.weightLogged = true; S.weight = 76.5; ph.saved = true; scheduleClose(ph, 3200); }
     else if (p[0] === 'requestsend') {
-      S.chat.forEach(function (x) { if (x.req && !x.end) x.end = reqStatus('daniel', 'trainee'); });       // בקשה קודמת שכבר נענתה נשארת בצ'אט כמו שנסגרה
-      delete S.booked['rq-daniel']; S.req.daniel = 'wait'; S.reqAt = now(); S.chat.push({ from: 'trainee', req: 'daniel', time: S.reqAt }); S.unread++; S.chatAt = S.sent = (S.sent || 0) + 1;
+      S.chat.forEach(function (x) { if (x.req && !x.end) x.end = coStatus('rq-daniel', 'trainee'); });       // בקשה קודמת שכבר נענתה נשארת בצ'אט כמו שנסגרה
+      restore('rq-daniel'); S.co['rq-daniel'] = 'wait'; delete S.off['rq-daniel']; delete S.sync['rq-daniel']; S.ev['rq-daniel'] = []; S.coAt['rq-daniel'] = now();
+      S.chat.push({ from: 'trainee', req: 'daniel', time: now() }); S.unread++; S.chatAt = S.sent = (S.sent || 0) + 1; L.tell('trainer', 'asked', 'דניאל כהן', MEETINGS['rq-daniel']);
       ph.saved = true; scheduleClose(ph, 3400);
     }
     else if (p[0] === 'pulse') { ph.pulse = true; ph.scrollTop = 0; }
-    else if (p[0] === 'approve') { S.proposalApproved = true; S.propAt = now(); ph.hint = 'הפגישה אושרה ✓'; }
+    else if (p[0] === 'approve' || p[0] === 'cook') { settle(p[1] || 'prop', 'ok', 'trainee'); ph.hint = 'הפגישה אושרה ✓'; }
+    else if (p[0] === 'cono') { settle(p[1], 'no', 'trainee'); ph.hint = 'ההצעה נדחתה'; }
+    else if (p[0] === 'cogone') { settle(p[1], 'gone', 'trainee'); ph.hint = 'הבקשה בוטלה'; }
+    else if (p[0] === 'altsend') { var am = MEETINGS[p[1]]; place(p[1], am.off + 2, '12:00'); settle(p[1], 'alt', ph.side); ph.sheetKind = null; ph.hint = 'ההצעה נשלחה'; }
+    else if (p[0] === 'newmeet') {
+      var nk = 'nw-' + p[1], np = pOf(p[1]); S.co[nk] = 'wait'; S.coAt[nk] = now(); ph.sheetKind = null; ph.hint = 'ההצעה נשלחה ל' + client(p[1]).name.split(' ')[0];
+      if (isFull(p[1])) { np.chat.push({ from: 'trainer', co: nk, time: now() }); np.chatAt = S.sent = (S.sent || 0) + 1; }
+      if (p[1] === 'daniel') { S.unreadByTrainee++; L.tell('trainee', 'proposed', 'יואב', MEETINGS[nk]); }
+      if (ph.screen === 'meetings') { ph.meetCat = 'requests'; ph.reqFilter = 'mine'; ph.scrollTop = 0; }
+    }
+    else if (p[0] === 'mcancel') { S.off[p[1]] = 1; if (S.attendance === p[1]) S.attendance = null; if (MEETINGS[p[1]].cl === 'daniel') L.tell('trainee', 'cancelled', 'יואב', MEETINGS[p[1]]); ph.sheetKind = null; ph.hint = 'הפגישה בוטלה'; }
+    else if (p[0] === 'addclient') { S.added = true; ph.sheetKind = null; ph.screen = 'clients'; ph.clientsNeeds = false; ph.scrollTop = 9999; ph.hint = 'נועה נוספה'; }
     else if (p[0] === 'confirm') { S.attendance = upcoming('daniel')[0]; }
     else if (p[0] === 'unconfirm') { S.attendance = null; }
-    else if (p[0] === 'calsync') { S.calendarSynced = true; }
-    else if (p[0] === 'reqok') { S.req[p[1]] = 'ok'; S.booked['rq-' + p[1]] = now(); ph.sheetKind = null; ph.hint = 'הפגישה אושרה ✓'; }
-    else if (p[0] === 'reqno') { S.req[p[1]] = 'no'; ph.sheetKind = null; ph.hint = 'הפגישה נדחתה ✓'; }
+    else if (p[0] === 'calsync') { S.sync[p[1]] = 1; }
+    else if (p[0] === 'reqok') { settle(coKey(p[1]), 'ok', 'trainer'); ph.sheetKind = null; ph.hint = 'הפגישה אושרה ✓'; }
+    else if (p[0] === 'reqno') { settle(coKey(p[1]), 'no', 'trainer'); ph.sheetKind = null; ph.hint = 'הפגישה נדחתה ✓'; }
     else if (p[0] === 'paysave') { cs().paid = true; ph.sheetKind = null; ph.hint = 'התשלום נרשם'; }
     else if (p[0] === 'sheet') { ph.sheetKind = p[1]; ph.sheetArg = p[2]; ph.saved = false; ph.navOpen = false; }
     else if (p[0] === 'sheetdone') { ph.sheetKind = null; ph.hint = p.slice(1).join(':'); }
@@ -1098,7 +1160,7 @@
     else if (p[0] === 'mfilter') { ph.reqFilter = (ph.reqFilter || 'trainees') === 'trainees' ? 'mine' : 'trainees'; }
     else if (p[0] === 'car') { ph.carousel = p[1]; }
     else if (/^var_/.test(p[0])) { var list = PANES[p[0].slice(4)]; ph[p[0]] = Math.max(0, Math.min(list.length - 1, +p[1])); }
-    else if (p[0] === 'reset') { S = initial(); S.meals[0].eaten = true; S.meals[0].at = '08:12'; phones.forEach(function (x) { B.clear(x); D.clear(x); x.client = null; x.profileTab = null; x.screen = x.side === 'trainer' ? 'home' : 'today'; x.navOpen = false; x.sheetKind = null; x.typing = false; x.split = false; x.presetIdx = 0; x.scrollTop = 0; x.catOpen = false; x.openMeal = -1; x.openWo = -1; x.openPwo = false; x.openMe = false; x.clientsNeeds = false; x.carousel = 'weight'; x.var_measures = 0; x.var_strength = 0; x.homeTile = null; x.tTile = null; x.chatSeg = null; x.paySeg = null; x.reqFilter = null; }); }
+    else if (p[0] === 'reset') { S = initial(); S.meals[0].eaten = true; S.meals[0].at = '08:12'; Object.keys(MEETINGS).forEach(restore); seedNotes(); phones.forEach(function (x) { B.clear(x); D.clear(x); x.client = null; x.profileTab = null; x.screen = x.side === 'trainer' ? 'home' : 'today'; x.navOpen = false; x.sheetKind = null; x.typing = false; x.split = false; x.presetIdx = 0; x.scrollTop = 0; x.catOpen = false; x.openMeal = -1; x.openWo = -1; x.openPwo = false; x.openMe = false; x.clientsNeeds = false; x.carousel = 'weight'; x.var_measures = 0; x.var_strength = 0; x.homeTile = null; x.tTile = null; x.chatSeg = null; x.paySeg = null; x.reqFilter = null; x.meetCat = x.tMeetCat = x.rg = x.wR = x.ntBack = x.ntFrom = null; }); }
     renderAll();
   }
   function scheduleClose(ph, ms) { clearTimeout(ph.closeT); ph.closeT = setTimeout(function () { if (ph.saved) { ph.sheetKind = null; ph.saved = false; renderAll(); } }, reduceMotion ? 1200 : ms); }
