@@ -12,7 +12,7 @@
     // רשומה: [כותרת, גוף, סמל, לאן נפתחת]
     var SAY = {
       asked: function (n, m) { return ['בקשת פגישה', n + ' מבקש פגישה ' + moment(m) + '.', 'event', 'mcat:requests']; },
-      counter: function (n, m, she) { return ['הצעה חלופית', n + (she ? ' הציעה' : ' הציע') + ' במקום: ' + instead(m) + '.', 'event', null]; },
+      counter: function (n, m) { return ['הצעה חלופית', n + ': הצעה במקום — ' + instead(m) + '.', 'event', null]; },
       approved: function (n, m) { return ['הפגישה אושרה', n + ' אישר את הפגישה ' + moment(m) + '.', 'event', null]; },
       rejected: function (n, m) { return ['ההצעה נדחתה', n + ' דחה את הצעת הפגישה ל-' + ltr(h.dm(m.off)) + '.', 'event', null]; },
       refused: function (n, m) { return ['הבקשה נדחתה', n + ' דחה את בקשת הפגישה ל-' + ltr(h.dm(m.off)) + '.', 'event', null]; },
@@ -39,7 +39,7 @@
       var M = c.meetings, day = function (t) { return t > h.now() ? -1 : 0; };
       S.nt = { trainer: [], trainee: [] };
       put(S, 'trainer', SAY.asked('רון גולדברג', M['rq-ron']), -1, '09:40');
-      put(S, 'trainer', SAY.counter('שירה כהן', M['rq-shira'], true).slice(0, 3).concat('mcat:requests'), -1, '14:20');
+      put(S, 'trainer', SAY.counter('שירה כהן', M['rq-shira']).slice(0, 3).concat('mcat:requests'), -1, '14:20');
       put(S, 'trainer', digest(c), day('08:00'), '08:00');
       put(S, 'trainer', ['דניאל כהן', c.lastFromDaniel, 'chat', 'go:thread'], day('11:25'), '11:25');
       put(S, 'trainee', SAY.menu('יואב'), c.menuOff, '19:05');
