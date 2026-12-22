@@ -111,7 +111,7 @@
     return t;
   }
   function avg(items, i) { return items.reduce(function (a, x) { return a + x[i]; }, 0) / items.length; }
-  function kcalText(m) { var t = mealMacros(m); return t.open ? t.klo + '–' + t.khi + ' קלוריות' : t.k + ' קלוריות'; }
+  function kcalText(m) { var t = mealMacros(m); return t.open ? '\u2066' + t.klo + '–' + t.khi + '\u2069 קלוריות' : t.k + ' קלוריות'; }
 
   /* ── אטומים משותפים ────────────────────────────────────────────────── */
   function screenTitle(t) { return '<div class="k-stitle"><i></i><span>' + t + '</span><i></i></div>'; }
@@ -500,7 +500,7 @@
         var strip = S.unreadByTrainee ? '<button class="e-strip" data-act="go:chat">' + icon('campaign', 'bi v-coach') + '<span class="txt"><b>יואב שלח לך הודעה</b><span>' + esc(lastTrainerText()) + '</span></span>' + chevBump() + '</button>' : '';
         // הארוחה
         if (sel === 'meals') {
-          if (nm) { var b = mealOpenBody(nm); out += '<div class="n-open"><div class="n-slbl">' + icon('restaurant', 'bi v-coach') + 'הארוחה הבאה</div><div class="n-mrow"><b>' + esc(nm.name) + '</b>' + (nm.time ? '<span class="n-tchip">' + icon('schedule', 'bi v-coach') + nm.time + '</span>' : '') + '</div>' + mealLate(nm) + b.parts + '<button class="n-eat" data-act="eatnext">' + icon('check-circle', 'bi') + 'סמן שאכלת</button>' + b.macros + lookDoor('restaurant', 'לתפריט המלא', 'go:nutrition') + '</div>'; }
+          if (nm) { var b = mealOpenBody(nm); out += '<div class="n-open"><div class="n-slbl">' + icon('restaurant', 'bi v-coach') + 'הארוחה הבאה</div><div class="n-mrow"><b>' + esc(nm.name) + '</b>' + (nm.time ? '<span class="n-tchip">' + icon('schedule', 'bi v-coach') + B.ltr(nm.time) + '</span>' : '') + '</div>' + mealLate(nm) + b.parts + '<button class="n-eat" data-act="eatnext">' + icon('check-circle', 'bi') + 'סמן שאכלת</button>' + b.macros + lookDoor('restaurant', 'לתפריט המלא', 'go:nutrition') + '</div>'; }
           else if (!total) out += '<div class="n-open nofoot"><div class="n-slbl">' + icon('restaurant', 'bi v-coach') + 'הארוחות של היום</div><p class="n-late">המאמן עוד לא הגדיר לך תפריט</p></div>';
           else out += '<div class="n-open nofoot"><div class="n-slbl">' + icon('restaurant', 'bi v-coach') + 'הארוחות של היום</div><p class="n-late" style="font-size:calc(15px * var(--k));color:var(--ink)">סיימת את כל הארוחות של היום. הארוחה הבאה תהיה מחר.</p>' + lookDoor('restaurant', 'לתפריט המלא', 'go:nutrition') + '</div>';
         }
@@ -520,12 +520,12 @@
       },
       nutrition: function (ph) {
         var nm = nextMeal(), next;
-        if (nm) { var b = mealOpenBody(nm); next = '<div class="n-card" style="padding:calc(16px * var(--k))"><div class="n-mrow" style="margin:0"><b style="font-size:calc(20px * var(--k))">' + nm.name + '</b></div>' + (nm.time ? '<p class="n-whenl">מתי כדאי לאכול: ' + nm.time + '</p>' : '') + '<div class="n-gap8"></div>' + b.parts + '<div class="n-hr"></div>' + b.macros.replace('n-macros', 'n-macros" style="margin-top:0') + '<button class="n-eat" data-act="eatnext" style="margin-top:calc(16px * var(--k))">' + icon('check-circle', 'bi') + 'סמן שאכלת</button></div>'; }
+        if (nm) { var b = mealOpenBody(nm); next = '<div class="n-card" style="padding:calc(16px * var(--k))"><div class="n-mrow" style="margin:0"><b style="font-size:calc(20px * var(--k))">' + nm.name + '</b></div>' + (nm.time ? '<p class="n-whenl">מתי כדאי לאכול: ' + B.ltr(nm.time) + '</p>' : '') + '<div class="n-gap8"></div>' + b.parts + '<div class="n-hr"></div>' + b.macros.replace('n-macros', 'n-macros" style="margin-top:0') + '<button class="n-eat" data-act="eatnext" style="margin-top:calc(16px * var(--k))">' + icon('check-circle', 'bi') + 'סמן שאכלת</button></div>'; }
         else if (!S.meals.length) next = '<div class="n-card"><p class="k-center muted">המאמן עוד לא הגדיר לך תפריט</p></div>';
         else next = '<div class="n-card"><div class="k-celebrate"><span class="big">' + icon('check', 'bi') + '</span><b>סיימת את כל הארוחות של היום! הארוחה הבאה תהיה מחר.</b></div></div>';
         var tiles = S.meals.map(function (m, i) {
           var open = ph.openMeal === i;
-          return '<div class="k-tile' + (open ? ' open' : '') + '"><button class="head" data-act="xm:' + i + '"><span class="col"><b>' + esc(m.name) + '</b><small>' + kcalText(m) + (m.time ? ' · ' + m.time : '') + '</small></span>' + (m.eaten ? icon('check-circle-fill', 'bi v-trainee') : '') + icon('expand', 'bi v-faint chev') + '</button>' +
+          return '<div class="k-tile' + (open ? ' open' : '') + '"><button class="head" data-act="xm:' + i + '"><span class="col"><b>' + esc(m.name) + '</b><small>' + kcalText(m) + (m.time ? ' · ' + B.ltr(m.time) : '') + '</small></span>' + (m.eaten ? icon('check-circle-fill', 'bi v-trainee') : '') + icon('expand', 'bi v-faint chev') + '</button>' +
             (open ? '<div class="body"><i class="k-div"></i>' + sources(m, i) + (m.eaten ? '<div class="k-eatrow"><span class="eaten">' + icon('check-circle-fill', 'bi') + 'נאכל</span><button class="undo" data-act="uneat:' + i + '">הורד סימון</button></div>' : '<button class="k-eatctl" data-act="eat:' + i + '">סמן שאכלת</button>') + '</div>' : '') + '</div>';
         }).join('');
         return screenTitle('תזונה') + '<p class="n-goal">' + S.menu.goal + (S.menu.kcal ? ' · ' + S.menu.kcal + ' קלוריות' : '') + '</p>' + sectionTitle('הארוחה הבאה') + next +
@@ -707,6 +707,7 @@
     var lab = ph.root.parentNode.querySelector('.flip-btn');
     if (lab) lab.querySelector('span').textContent = ph.side === 'trainer' ? 'לממשק המתאמן' : 'לממשק המאמן';
     ph.root.setAttribute('data-side', ph.side);
+    ph.root.classList.toggle('is-build', B.is(ph.screen));
     ph.root.setAttribute('aria-label', 'הדגמה חיה של ' + (ph.side === 'trainer' ? 'ממשק המאמן' : 'ממשק המתאמן'));
     syncMore(ph);
   }
@@ -1006,7 +1007,7 @@
     if (!ph.started) startAll(ph);   // סיבוב = גם התחלה, בשני הטלפונים
     var wrap = ph.root.parentNode;
     var to = ph.side === 'trainer' ? 'trainee' : 'trainer';
-    var swap = function () { quiet(ph, function () { ph.side = to; B.clear(ph); ph.screen = to === 'trainer' ? 'home' : 'today'; ph.navOpen = false; ph.sheetKind = null; ph.typing = false; ph.scrollTop = 0; ph.catOpen = false; render(ph); }); };
+    var swap = function () { quiet(ph, function () { ph.side = to; B.clear(ph); ph.screen = to === 'trainer' ? 'home' : S.fresh || 'today'; S.fresh = null; ph.navOpen = false; ph.sheetKind = null; ph.typing = false; ph.scrollTop = 0; ph.catOpen = false; render(ph); }); };
     if (reduceMotion) { swap(); return; }
     ph.turning = true;
     wrap.classList.add('is-flipping');

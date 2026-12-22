@@ -55,9 +55,11 @@ window.FitBuilder = function (h) {
   function counted(g) { return !g.free && !g.opt && g.items.length; }
   function mealRange(m) { var lo = 0, hi = 0; m.groups.forEach(function (g) { if (!counted(g)) return; var k = g.items.map(function (x) { return x[5]; }); lo += Math.min.apply(null, k); hi += Math.max.apply(null, k); }); return [lo, hi]; }
   function menuRange(list) { return list.reduce(function (a, m) { var r = mealRange(m); return [a[0] + r[0], a[1] + r[1]]; }, [0, 0]); }
-  function rng(r) { return r[0] === r[1] ? String(r[0]) : '\u2066' + r[0] + '–' + r[1] + '\u2069'; }   // מבודד, כדי שהטווח לא יתהפך בתוך עברית
+  function macro(list, f) { var lo = 0, hi = 0; list.forEach(function (m) { m.groups.forEach(function (g) { if (!counted(g)) return; var k = g.items.map(function (x) { return x[f]; }); lo += Math.min.apply(null, k); hi += Math.max.apply(null, k); }); }); return rng([lo, hi]) + " ג'"; }
+  function ltr(x) { return '\u2066' + x + '\u2069'; }
+  function rng(r) { return r[0] === r[1] ? String(r[0]) : ltr(r[0] + '–' + r[1]); }   // מבודד, כדי שהטווח לא יתהפך בתוך עברית
   function amt(it) { return it[7] === 'u' ? (it[1] === 1 ? 'יחידה אחת' : it[1] + ' יחידות') : it[1] + ' גרם'; }
-  function exLine(e) { return (e.sets === 1 ? 'סט אחד' : e.sets + ' סטים') + ' · ' + (e.mode === 'time' ? e.t + (e.tu === 'm' ? ' דק׳' : ' שנ׳') : /\d/.test(e.reps) ? e.reps + ' חזרות' : e.reps); }
+  function exLine(e) { return (e.sets === 1 ? 'סט אחד' : e.sets + ' סטים') + ' · ' + (e.mode === 'time' ? e.t + (e.tu === 'm' ? ' דק׳' : ' שנ׳') : /\d/.test(e.reps) ? ltr(esc(e.reps)) + ' חזרות' : esc(e.reps)); }
   function rangeLine(w) { return w.from === null || w.from === undefined ? 'בלי טווח ימים' : w.from === w.to ? DAYS[w.from] : DAYS[w.from] + ' עד ' + DAYS[w.to]; }
   function aerLine(a) { return (a.times === 1 ? 'פעם אחת בשבוע' : a.times + ' פעמים בשבוע') + ', ' + a.min + " דק' בכל פעם"; }
   function typeOf(it) { var p = it[2] * 4, c = it[3] * 4, f = it[4] * 9; return p >= c && p >= f ? 'חלבון' : c >= f ? 'פחמימה' : 'שומן'; }
@@ -115,7 +117,7 @@ window.FitBuilder = function (h) {
         else if (x.name !== e.name) add('במקום "' + x.name + '": "' + e.name + '"', back);
         else if (x.mode !== e.mode) add('"' + e.name + '" נמדד ' + (e.mode === 'time' ? 'לפי זמן' : 'לפי חזרות'), back);
         else if (x.sets !== e.sets) add('"' + e.name + '" — ' + e.sets + ' סטים', back);
-        else if (e.mode === 'reps' && x.reps !== e.reps) add('"' + e.name + '" — ' + e.reps + ' חזרות', back);
+        else if (e.mode === 'reps' && x.reps !== e.reps) add('"' + e.name + '" — ' + ltr(e.reps) + ' חזרות', back);
         else if (e.mode === 'time' && (x.t !== e.t || x.tu !== e.tu)) add('"' + e.name + '" — ' + e.t + (e.tu === 'm' ? " דק'" : " שנ'"), back);
       });
       o.ex.forEach(function (x, i) { if (!find(w.ex, x.id)) add('הוסר "' + x.name + '"', function () { restore(w.ex, x, i); }); });
@@ -145,17 +147,18 @@ window.FitBuilder = function (h) {
       x.eaten = !!(o && o.eaten); if (o && !x.time) x.time = o.time;
       x.groups.forEach(function (g) { var q = o && find(o.groups, g.id); if (q && q.pick !== undefined && q.pick < g.items.length) g.pick = q.pick; else delete g.pick; });
     });
+    S.fresh = S.fresh === 'nutrition' || k === 'm' ? 'nutrition' : 'workouts';   // המעבר הבא למתאמן נפתח על מה שהשתנה
     if (k === 'm') S.menu = p; else { S.wo = p; S.aerobic = Math.min(S.aerobic, p.aer ? p.aer.times : 0); }
   }
   function dropFood(m, id) { m.groups.forEach(function (g) { g.items = g.items.filter(function (it) { return it[6] !== id; }); delete g.pick; }); m.groups = m.groups.filter(function (g) { return g.items.length; }); }
 
   /* ── רכיבים ─────────────────────────────────────────────────────────── */
   function head(title, back, right) { return '<div class="n-phead b-head"><button class="back" data-act="' + back + '" aria-label="חזרה">' + icon('arrow', 'bi') + '</button><b>' + title + '</b>' + (right || '') + '</div>'; }
-  function note(text, ic) { return '<p class="b-note">' + (ic ? icon(ic, 'bi') : '') + '<span>' + text + '</span></p>'; }
+  function note(text, ic, cls) { return '<p class="b-note' + (cls ? ' ' + cls : '') + '">' + (ic ? icon(ic, 'bi') : '') + '<span>' + text + '</span></p>'; }
   function side(t, hint) { return '<h3 class="b-side">' + t + '</h3>' + (hint ? '<p class="b-hint">' + hint + '</p>' : ''); }
   function field(label, bind, val, o) {
     o = o || {};
-    return '<label class="b-line"><span class="l">' + label + '</span><span class="b-in' + (o.num ? ' num' : '') + '"><input type="text" data-bind="' + bind + '" value="' + esc(val === null || val === undefined ? '' : val).replace(/"/g, '&quot;') + '"' + (o.num ? ' inputmode="numeric" dir="ltr"' : '') + ' maxlength="' + (o.max || 40) + '" autocomplete="off" enterkeyhint="done"' + (o.ph ? ' placeholder="' + o.ph + '"' : '') + '></span>' + (o.unit ? '<i class="u">' + o.unit + '</i>' : '') + (o.err ? '<span class="err">' + o.err + '</span>' : '') + '</label>';
+    return '<label class="b-line"><span class="l">' + label + '</span><span class="b-in' + (o.num ? ' num' : '') + '"><input type="text" data-bind="' + bind + '" value="' + esc(val === null || val === undefined ? '' : val).replace(/"/g, '&quot;') + '"' + (o.num ? ' inputmode="numeric" dir="ltr"' : o.ltr ? ' dir="ltr"' : '') + ' maxlength="' + (o.max || 40) + '" autocomplete="off" enterkeyhint="done"' + (o.ph ? ' placeholder="' + o.ph + '"' : '') + '></span>' + (o.unit ? '<i class="u">' + o.unit + '</i>' : '') + (o.err ? '<span class="err">' + o.err + '</span>' : '') + '</label>';
   }
   function chips(opts, sel, act, cls) { return '<div class="b-chips' + (cls ? ' ' + cls : '') + '">' + opts.map(function (o) { return '<button class="' + (o[0] === sel ? 'on' : '') + '" aria-pressed="' + (o[0] === sel) + '" data-act="' + act + ':' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>'; }
   function tray(opts, sel, act) { return '<div class="n-tabs b-tray">' + opts.map(function (o) { return '<button class="' + (o[0] === sel ? 'on' : '') + '" data-act="' + (o[2] || act + ':' + o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>'; }
@@ -165,20 +168,18 @@ window.FitBuilder = function (h) {
   function plus(label, act, cls) { return '<button class="b-plus' + (cls ? ' ' + cls : '') + '" data-act="' + act + '">' + label + '</button>'; }
   function chev(open) { return '<span class="l-bump chev b-chev' + (open ? ' up' : '') + '">' + icon('expand', 'bi') + '</span>'; }
   function fold(open, inner) { return '<div class="b-fold' + (open ? ' open' : '') + '"' + (open ? '' : ' inert') + '><div>' + inner + '</div></div>'; }
-  function saveBar(ready, act, ghost) { return '<div class="b-bar"><button class="n-big coach" data-act="' + act + '"' + (ready ? '' : ' disabled') + '>שמור</button><button class="b-ghost" data-act="' + ghost + '">ביטול</button></div>'; }
-  function targetBox(kcal, list) {
-    var r = menuRange(list), v = verdict(kcal, r), top = Math.max(kcal || 0, r[1], 1) * 1.12;
-    return '<div class="b-target"><div class="two"><span><small>היעד</small><b data-pop>' + (kcal || '—') + '</b><i>' + KC + '</i></span><span class="ac"><small>המאכלים נותנים</small><b data-pop>' + rng(r) + '</b><i>' + KC + '</i></span></div>' +
-      '<div class="scale" aria-hidden="true"><i class="r" style="right:' + (r[0] / top * 100).toFixed(1) + '%;width:' + Math.max(1.5, (r[1] - r[0]) / top * 100).toFixed(1) + '%"></i><i class="t' + (kcal ? '' : ' none') + '" style="right:' + ((kcal || 0) / top * 100).toFixed(1) + '%"></i></div>' +
-      '<p class="v ' + v[1] + '" data-pop>' + v[0] + '</p></div>';
+  function saveBar(ready, act, ghost) { return '<div class="b-bar"><button class="n-big coach" data-act="' + act + '"' + (ready ? '' : ' disabled') + '>שמור</button><button class="b-out" data-act="' + ghost + '">ביטול</button></div>'; }
+  function targetBox(kcal, list, edit) {
+    var r = menuRange(list), v = verdict(kcal, r);
+    return '<div class="b-target"><div class="two">' + (edit ? '' : '<span><small>היעד</small><b data-pop>' + (kcal || '—') + '</b><i>' + KC + '</i></span>') + '<span class="ac"><small>המאכלים נותנים</small><b data-pop>' + rng(r) + '</b><i>' + KC + '</i></span></div><p class="v ' + v[1] + '" data-pop>' + v[0] + '</p></div>';
   }
   function foodRows(m, edit) {
     if (!m.groups.length) return '<p class="b-empty">אין עדיין מאכלים בארוחה הזאת</p>';
     return m.groups.map(function (g) {
       return '<div class="b-grp" data-k="' + g.id + '">' + g.items.map(function (it, i) {
         var tg = g.free ? 'חופשי' : g.opt ? 'לא חובה' : '';
-        var inner = '<span class="txt"><b>' + esc(it[0]) + '</b>' + (g.free ? '' : '<small>' + amt(it) + ' · ' + it[5] + ' ' + KC + '</small>') + '</span>' + (tg ? '<em>' + tg + '</em>' : '');
-        return (i ? '<i class="or" data-k="or-' + it[6] + '"><b>או</b></i>' : '') + (edit ? '<button class="b-food" data-k="' + it[6] + '" data-act="b:food:' + m.id + ':' + it[6] + '">' + inner + icon('edit', 'bi') + '</button>' : '<div class="b-food" data-k="' + it[6] + '">' + inner + '</div>');
+        var inner = (i ? '<i class="or">או</i>' : '') + '<span class="txt"><b>' + esc(it[0]) + '</b>' + (g.free ? '' : '<small>' + amt(it) + ' · ' + it[5] + ' ' + KC + '</small>') + '</span>' + (tg ? '<em>' + tg + '</em>' : '');
+        return (edit ? '<button class="b-food" data-k="' + it[6] + '" data-act="b:food:' + m.id + ':' + it[6] + '">' + inner + '<span class="pe">' + icon('edit', 'bi') + '</span></button>' : '<div class="b-food" data-k="' + it[6] + '">' + inner + '</div>');
       }).join('') + '</div>';
     }).join('');
   }
@@ -191,19 +192,20 @@ window.FitBuilder = function (h) {
     return '<section class="b-plan" data-k="plan-' + o.k + '"><div class="hd"><span class="l-bump sq">' + icon(o.ic, 'bi v-coach') + '</span><div class="tt"><span class="r"><b>' + o.title + '</b>' + (o.tag ? '<em>' + o.tag + '</em>' : '') + '</span><small>' + o.line + '</small></div><div class="nm"><b data-pop>' + o.num + '</b><small>' + o.unit + '</small></div></div>' +
       '<div class="cells">' + o.cells.map(function (c) { return '<span><small>' + c[0] + '</small><b>' + c[1] + '</b></span>'; }).join('') + '</div><button class="go" data-act="' + o.act + '">' + icon('edit', 'bi') + 'עריכה</button></section>';
   }
-  function letterCell(w) { var p = w.name.split(' – '), l = p[0].replace(/^אימון /, '').replace('Full Body ', ''); return '<span class="wo"><b>' + esc(l.length > 3 ? l.charAt(0) : l) + '</b><small>' + esc(p[1] || (/Full Body/.test(w.name) ? 'כל הגוף' : p[0])) + '</small></span>'; }
+  function payNext() { var d = new Date(); if (d.getDate() > 15 || st().danielPaid) d = new Date(d.getFullYear(), d.getMonth() + 1, 15); return '15/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear(); }
+  function letterCell(w) { var p = w.name.split(' – '), l = p[0].replace(/^אימון /, '').replace('Full Body ', ''); return '<span class="wo"><b>' + esc(l.length > 3 ? l.charAt(0) : l) + '</b><small>' + esc(w.name) + '</small></span>'; }
   var screens = {
     cedit: function (ph) {
-      var m = plan(ph, 'm'), w = plan(ph, 'w'), tm = tplOf('m', m), tw = tplOf('w', w), r = menuRange(m.list);
+      var m = plan(ph, 'm'), w = plan(ph, 'w'), tm = tplOf('m', m), tw = tplOf('w', w);
       var dm = tm ? diffs('m', tm, m).length : 0, dw = tw ? diffs('w', tw, w).length : 0;
       var cnt = function (n) { return n ? ' · ' + (n === 1 ? 'שינוי אישי אחד' : n + ' שינויים אישיים') : ''; };
-      var wc = planCard({ k: 'w', ic: 'fitness', title: 'אימונים', line: (tw ? 'תבנית: ' + esc(tw.name) : 'תוכנית אישית') + cnt(dw), num: w.list.length, unit: w.list.length === 1 ? 'אימון בשבוע' : 'אימונים בשבוע', cells: [], act: 'b:opts:w' })
+      var wc = planCard({ k: 'w', ic: 'fitness', title: 'תוכנית אימונים', line: (tw ? 'תבנית: ' + esc(tw.name) : 'תוכנית אישית') + cnt(dw), num: w.list.length, unit: w.list.length === 1 ? 'אימון בשבוע' : 'אימונים בשבוע', cells: [], act: 'b:opts:w' })
         .replace('<div class="cells"></div>', '<div class="cells">' + w.list.slice(0, 4).map(letterCell).join('') + '</div>');
-      return head('עריכת ' + HIM, 'b:leave', '<button class="b-save" data-act="b:commit"' + (cdDirty(ph) ? '' : ' disabled') + '>שמור</button>') +
+      return head('עריכת ' + HIM, 'b:leave', '<button class="b-save" data-act="b:commit"' + (cdDirty(ph) ? '' : ' disabled') + '>' + icon('tick', 'bi') + 'שמור</button>') +
         tray([['d', 'פרטים', 'noop'], ['p', 'תוכניות', 'b:stay'], ['f', 'מעקב', 'noop']], 'p') +
-        '<div class="b-body">' + note('רק אתה קובע כאן. המתאמן רואה את התוצאה ולא יכול לשנות אותה.') +
-        planCard({ k: 'm', ic: 'restaurant', title: 'תזונה', tag: m.goal, line: (tm ? 'תבנית: ' + esc(tm.name) : 'תפריט אישי') + cnt(dm), num: m.kcal || '—', unit: 'קלוריות ביום', cells: [['ארוחות', m.list.length], ['המאכלים נותנים', rng(r)]], act: 'b:opts:m' }) + wc +
-        planCard({ k: 'p', ic: 'card', title: 'תשלום', line: 'כל חודש', num: '800', unit: '₪ בחודש', cells: [['יום החיוב', '15'], ['אמצעי תשלום', 'ביט']], act: 'noop' }) + '</div>';
+        '<div class="b-body">' + note('רק אתה קובע כאן. המתאמן רואה את התוצאה ולא יכול לשנות אותה.', 'lock', 'quiet') +
+        planCard({ k: 'm', ic: 'restaurant', title: 'תזונה', tag: m.goal, line: (tm ? 'תבנית: ' + esc(tm.name) : 'תפריט אישי') + cnt(dm), num: m.kcal || '—', unit: 'קלוריות ביום', cells: [['חלבון', macro(m.list, 2)], ['פחמימה', macro(m.list, 3)], ['שומן', macro(m.list, 4)]], act: 'b:opts:m' }) + wc +
+        planCard({ k: 'p', ic: 'card', title: 'תשלום', line: 'תבנית: מנוי סטנדרטי', num: '₪800', unit: 'כל חודש', cells: [['התשלום הבא', payNext()], ['החודש', st().danielPaid ? 'שולם' : 'עדיין לא שולם']], act: 'noop' }) + '<button class="b-arch" data-act="noop">' + icon('archive', 'bi') + 'העברה לארכיון</button></div>';
     },
     library: function (ph) {
       var k = ph.lib || 'm';
@@ -211,46 +213,46 @@ window.FitBuilder = function (h) {
         var n = linked(k, t).length;
         return '<section class="b-tpl" data-k="' + t.id + '"><b class="nm">' + esc(t.name) + '</b>' + h.facts(k === 'm' ? [['כיוון התוכנית', t.goal], ['קלוריות', t.kcal], ['מתאמנים בתבנית', n]] : [['אימונים בשבוע', t.list.length], ['אירובי', t.aer ? t.aer.kind : '—'], ['מתאמנים בתבנית', n]], 3) + '<button class="n-big coach" data-act="b:view:' + k + ':' + t.id + '">פתח</button></section>';
       }).join('');
-      return head('החשבון שלי', 'go:home') + '<div class="b-cat"><span>' + icon('library', 'bi') + 'תבניות</span></div>' + tray([['m', 'תזונה'], ['w', 'אימונים'], ['p', 'תשלום', 'noop']], k, 'b:lib') +
+      return head('החשבון שלי', 'go:home', '<i class="b-bal"></i>') + '<div class="b-cat"><span>' + icon('library', 'bi') + 'תבניות</span></div>' + tray([['m', 'תזונה'], ['w', 'אימונים'], ['p', 'תשלום', 'noop']], k, 'b:lib') +
         '<div class="b-body">' + cards + '<button class="b-new" data-k="new" data-act="b:newtpl:' + k + '"><b>הוסף תבנית</b><span class="l-bump chev">' + icon('plus', 'bi') + '</span></button></div>';
     },
     tview: function (ph) {
       var k = ph.tv.k, t = find(tpls(k), ph.tv.id), people = linked(k, t);
-      var who = side('מתאמנים בתבנית') + (people.length ? '<div class="b-card b-who">' + people.map(function (id) { var c = h.client(id); return '<span>' + h.cav(c, 34, 'trainee') + '<b>' + c.name + '</b></span>'; }).join('') + '</div>' : '<p class="b-hint">אין עדיין מתאמנים בתבנית</p>');
+      var who = side('מתאמנים בתבנית') + (people.length ? '<div class="b-card b-who">' + people.map(function (id) { var c = h.client(id); return '<span>' + h.cav(c, 34, 'trainee') + '<span class="col"><b>' + c.name + '</b><small>' + (id === 'daniel' && diffs(k, t, cur(k)).length ? 'יש לו שינויים אישיים' : 'על התבנית בדיוק') + '</small></span></span>'; }).join('') + '</div>' : '<p class="b-hint">אין עדיין מתאמנים בתבנית</p>');
       var edit = '<button class="n-edit" data-act="b:edittpl">' + icon('edit', 'bi') + 'עריכה</button>', top = head(esc(t.name), 'b:tolib', edit);
       if (k === 'm') return top + '<div class="b-body"><div class="b-card pad"><p class="b-dir">כיוון: <b>' + t.goal + '</b></p>' + targetBox(t.kcal, t.list) + '</div>' + side('יום רגיל', 'התפריט שהמתאמן מקבל בכל יום, אלא אם הגדרת ליום הזה משהו אחר.') +
-        '<div class="b-card">' + t.list.map(function (m) {
+        '<div class="b-card b-list">' + t.list.map(function (m) {
           var o = ph.bo === m.id;
           return '<div class="b-item' + (o ? ' open' : '') + '" data-k="' + m.id + '"><button class="b-rowbtn" data-act="b:open:' + m.id + '" aria-expanded="' + o + '"><span class="txt"><b>' + esc(m.name) + '</b><small>' + rng(mealRange(m)) + ' ' + KC + '</small></span>' + chev(o) + '</button>' + fold(o, '<div class="b-in-card">' + foodRows(m) + '</div>') + '</div>';
         }).join('') + '</div>' + who + '</div>';
-      return top + '<div class="b-body"><p class="b-hint">' + (t.list.length === 1 ? 'אימון אחד בשבוע.' : t.list.length + ' אימונים בשבוע, לפי הסדר.') + '</p>' + t.list.map(function (w) {
+      var shown = find(t.list, ph.bo) || t.list[0];
+      return top + '<div class="b-body">' + side('אימונים') + '<p class="b-hint">' + (t.list.length === 1 ? 'אימון אחד בשבוע.' : t.list.length + ' אימונים בשבוע, לפי הסדר.') + '</p>' + (t.list.length > 1 ? '<div class="b-strip">' + t.list.map(function (w) { return '<button class="' + (w === shown ? 'on' : '') + '" aria-pressed="' + (w === shown) + '" data-act="b:show:' + w.id + '">' + esc(w.name) + (w.from === null ? '' : '<small>' + rangeLine(w) + '</small>') + '</button>'; }).join('') + '</div>' : '') + (shown ? [shown] : []).map(function (w) {
         return '<section class="b-card b-wo" data-k="' + w.id + '"><div class="wh"><b>' + esc(w.name) + '</b><small>' + rangeLine(w) + '</small></div>' + w.ex.map(function (e) { return '<div class="b-ex"><b>' + esc(e.name) + '</b><small>' + exLine(e) + '</small></div>'; }).join('') + '</section>';
       }).join('') + (t.aer ? side('אירובי', 'מכסה לשבוע, לא שייכת לאימון מסוים.') + '<div class="b-card"><div class="b-ex"><b>' + esc(t.aer.kind) + '</b><small>' + aerLine(t.aer) + '</small></div></div>' : '') + who + '</div>';
     },
     editor: function (ph) {
       var ed = ph.ed, d = ed.d, k = ed.k, t = ed.mode === 'him' ? tplOf(k, d) : null, tplMode = ed.mode === 'tpl' || ed.mode === 'newtpl';
-      var ready = edDirty(ph) && (!tplMode || String(d.name).trim());
-      var title = ed.mode === 'newtpl' ? 'תבנית חדשה' : tplMode ? esc(ed.title) : (k === 'm' ? 'תפריט של ' : 'תוכנית של ') + HIM;
+      var ready = edDirty(ph);
+      var title = esc(String(d.name).trim()) || 'תבנית חדשה';
       var strip = ed.mode === 'him' ? (k === 'm' ? 'עריכת התפריט של ' : 'עריכת התוכנית של ') + HIM + ' · התבנית עצמה לא משתנה' : 'מצב עריכה · שום שינוי לא נשמר עד שתלחץ "שמור"';
       var changed = '';
       if (t) {
         var df = diffs(k, t, d);
-        changed = side('שינויים אישיים', 'מה שונה אצלו מ' + esc(t.name) + '. נשאר אצלו גם כשתשנה את התבנית.') + '<div class="b-card b-diff">' + (df.length ? df.map(function (x, i) { return '<div class="dr" data-k="d-' + esc(x.text).replace(/"/g, '') + '"><span>' + esc(x.text) + '</span><button data-act="b:revert:' + i + '">' + icon('undo', 'bi') + 'כמו בתבנית</button></div>'; }).join('') : '<p class="b-empty">עוד לא שינית לו כלום מהתבנית.</p>') + '</div>';
+        changed = side('שינויים אישיים', 'מה שונה אצלו מ' + esc(t.name) + '. נשאר אצלו גם כשתשנה את התבנית.') + (df.length ? '<div class="b-card b-diff">' + df.map(function (x, i) { return '<div class="dr" data-k="d-' + esc(x.text).replace(/"/g, '') + '"><span>' + esc(x.text) + '</span><button data-act="b:revert:' + i + '">' + icon('undo', 'bi') + 'כמו בתבנית</button></div>'; }).join('') + '</div>' : '<p class="b-hint">עוד לא שינית לו כלום מהתבנית.</p>');
       }
-      var details = (tplMode ? side('פרטי התבנית') : '') + (k === 'm' || tplMode ? '<div class="b-card">' + (tplMode ? field('שם', 'ed.name', d.name, { ph: 'שם התבנית', err: ed.nameErr && !String(d.name).trim() ? 'צריך שם לתבנית' : '' }) : '') +
-        (k === 'm' ? block('כיוון', chips(GOALS.map(function (g) { return [g, g]; }), d.goal, 'b:goal', 'seg')) + field('יעד קלוריות ליום', 'ed.kcal', d.kcal, { num: 1, max: 5, unit: KC, ph: '0' }) : '') + '</div>' : '');
+      var details = side('פרטי התבנית') + '<div class="b-card">' + field('שם התבנית', 'ed.name', d.name, { err: ed.nameErr && !String(d.name).trim() ? 'צריך שם לתבנית' : '' }) +
+        (k === 'm' ? block('כיוון', chips(GOALS.map(function (g) { return [g, g]; }), d.goal, 'b:goal', 'seg')) + field('יעד קלוריות ליום', 'ed.kcal', d.kcal, { num: 1, max: 5, unit: KC, ph: '0' }) : '') + '</div>' + (k === 'm' ? '<div class="b-card pad">' + targetBox(d.kcal, d.list, true) + '</div>' : '');
       var body;
-      if (k === 'm') body = '<div class="b-card pad">' + targetBox(d.kcal, d.list) + '</div>' + side('יום רגיל') + '<div class="b-card" data-list="meals">' + (d.list.length ? d.list.map(function (m) {
+      if (k === 'm') body = side('יום רגיל', 'התפריט שהמתאמן מקבל בכל יום, אלא אם הגדרת ליום הזה משהו אחר.') + '<div class="b-card b-list"><div data-list="meals">' + (d.list.length ? d.list.map(function (m) {
           var o = ph.bo === m.id;
           return '<div class="b-item' + (o ? ' open' : '') + '" data-k="' + m.id + '"><div class="b-row">' + drag('meals', m.id) + '<button class="b-rowbtn" data-act="b:open:' + m.id + '" aria-expanded="' + o + '"><span class="txt"><b>' + esc(m.name) + '</b><small data-pop>' + rng(mealRange(m)) + ' ' + KC + '</small></span></button>' + pen('b:meal:' + m.id, 'עריכת ארוחה') + '<button class="b-chevb" data-act="b:open:' + m.id + '" tabindex="-1" aria-hidden="true">' + chev(o) + '</button></div>' +
-            fold(o, '<div class="b-in-card">' + foodRows(m, true) + '</div>' + plus('+ מאכל', 'b:food:' + m.id)) + '</div>';
-        }).join('') : '<p class="b-empty">אין עדיין ארוחות</p>') + '</div>' + plus('+ ארוחה', 'b:meal', 'wide');
-      else body = '<p class="b-hint">המתאמן עושה אותם לפי הסדר. אפשר לתת לאימון טווח ימים בשבוע.</p><div data-list="wos">' + d.list.map(function (w) {
-          var o = ph.bo === w.id;
-          return '<section class="b-card b-wo ed' + (o ? ' open' : '') + '" data-k="' + w.id + '"><div class="wh">' + drag('wos', w.id) + '<button class="b-rowbtn" data-act="b:open:' + w.id + '" aria-expanded="' + o + '"><span class="txt"><b>' + esc(w.name) + '</b><small>' + rangeLine(w) + (o ? '' : ' · ' + (w.ex.length === 1 ? 'תרגיל אחד' : w.ex.length + ' תרגילים')) + '</small></span></button>' + pen('b:wo:' + w.id, 'עריכת אימון') + '<button class="b-chevb" data-act="b:open:' + w.id + '" tabindex="-1" aria-hidden="true">' + chev(o) + '</button></div>' +
-            fold(o, '<div data-list="ex:' + w.id + '">' + (w.ex.length ? w.ex.map(function (e) { return '<div class="b-row" data-k="' + e.id + '">' + drag('ex:' + w.id, e.id) + '<button class="b-rowbtn" data-act="b:ex:' + w.id + ':' + e.id + '"><span class="txt"><b>' + esc(e.name) + '</b><small>' + exLine(e) + '</small></span>' + icon('edit', 'bi pe') + '</button></div>'; }).join('') : '<p class="b-empty">אין עדיין תרגילים</p>') + '</div>' + plus('+ תרגיל', 'b:ex:' + w.id)) + '</section>';
+            fold(o, '<div class="b-in-card">' + foodRows(m, true) + plus('+ מאכל', 'b:food:' + m.id, 'soft') + '</div>') + '</div>';
+        }).join('') : '<p class="b-empty">אין עדיין ארוחות</p>') + '</div>' + plus('+ ארוחה', 'b:meal', 'foot') + '</div>';
+      else body = side('אימונים', 'המתאמן עושה אותם לפי הסדר. אפשר לתת לאימון טווח ימים בשבוע.') + '<div class="b-wos">' + d.list.map(function (w) {
+          return '<section class="b-card b-wo ed" data-k="' + w.id + '"><div class="wh"><span class="txt"><b>' + esc(w.name) + '</b><small>' + rangeLine(w) + '</small></span>' + pen('b:wo:' + w.id, 'עריכת אימון') + '</div><div data-list="ex:' + w.id + '">' +
+            (w.ex.length ? w.ex.map(function (e) { return '<div class="b-row" data-k="' + e.id + '">' + drag('ex:' + w.id, e.id) + '<button class="b-rowbtn" data-act="b:ex:' + w.id + ':' + e.id + '"><span class="txt"><b>' + esc(e.name) + '</b><small>' + exLine(e) + '</small></span></button>' + pen('b:ex:' + w.id + ':' + e.id, 'עריכת תרגיל') + '</div>'; }).join('') : '<p class="b-empty">אין עדיין תרגילים</p>') + '</div>' + plus('+ תרגיל', 'b:ex:' + w.id, 'foot') + '</section>';
         }).join('') + '</div>' + plus('+ אימון', 'b:wo', 'wide') + side('אירובי', 'מכסה לשבוע, לא שייכת לאימון מסוים.') + (d.aer ? '<div class="b-card"><div class="b-row aer"><button class="b-rowbtn" data-act="b:aer"><span class="txt"><b>' + esc(d.aer.kind) + '</b><small>' + aerLine(d.aer) + '</small></span></button>' + pen('b:aer', 'עריכת האירובי') + '</div></div>' : plus('+ אירובי', 'b:aer', 'wide'));
-      return head(title, 'b:leave') + '<div class="b-body ed">' + note(strip, 'edit') + changed + details + body + '</div>' + saveBar(ready, 'b:save', 'b:leave');
+      return head(title, 'b:leave') + note(strip, 'edit', 'strip') + '<div class="b-body ed">' + details + changed + body + '</div>' + saveBar(ready, 'b:save', 'b:leave');
     }
   };
   function snap(d) { return bare(d); }
@@ -302,7 +304,7 @@ window.FitBuilder = function (h) {
     'b-ex': function (ph) {
       var s = ph.sd;
       return frame(s.id ? 'עריכת תרגיל' : 'תרגיל חדש', '<div class="b-card">' + field('שם התרגיל', 'sd.name', s.name, { err: s.err && !s.name.trim() ? 'צריך שם לתרגיל' : '' }) + block('איך נמדד', chips([['reps', 'לפי חזרות'], ['time', 'לפי זמן']], s.mode, 'b:exmode', 'seg')) + field('סטים', 'sd.sets', s.sets, { num: 1, max: 2 }) +
-        (s.mode === 'reps' ? field('חזרות', 'sd.reps', s.reps, { max: 9, ph: 'לדוגמה 12' }) : field('זמן לכל סט', 'sd.t', s.t, { num: 1, max: 3, ph: 'לדוגמה 45' }) + block('', chips([['s', 'שניות'], ['m', 'דקות']], s.tu, 'b:extu', 'seg'))) + '</div>',
+        (s.mode === 'reps' ? field('חזרות', 'sd.reps', s.reps, { max: 9, ltr: 1, ph: 'לדוגמה 12' }) : field('זמן לכל סט', 'sd.t', s.t, { num: 1, max: 3, ph: 'לדוגמה 45' }) + block('', chips([['s', 'שניות'], ['m', 'דקות']], s.tu, 'b:extu', 'seg'))) + '</div>',
         { main: s.id ? 'סיום' : 'הוסף', act: 'b:exok', del: s.id && 'מחיקת התרגיל', delAct: 'b:exdel' });
     },
     'b-wo': function (ph) {
@@ -343,7 +345,7 @@ window.FitBuilder = function (h) {
     ph.ed = { k: k, mode: mode, d: d, orig: mode === 'adapt' ? '' : snap(d), title: d.name, from: ph.screen };
     if (mode === 'adapt') ph.ed.mode = 'him';
     if (extra) for (var x in extra) ph.ed[x] = extra[x];
-    ph.bo = d.list.length && k === 'w' ? d.list[0].id : null; go(ph, 'editor');
+    ph.bo = null; go(ph, 'editor');
   }
   function num(v) { var n = parseInt(String(v).replace(/\D/g, ''), 10); return isNaN(n) ? 0 : n; }
   function sheet(ph, kind, arg) { ph.sheetKind = kind; ph.sheetArg = arg; ph.saved = false; }
@@ -354,6 +356,7 @@ window.FitBuilder = function (h) {
   function act(ph, p) {
     var v = p[1], S = st(), ed = ph.ed, d = ed && ed.d, s = ph.sd, t;
     if (v === 'stay') return;
+    if (v === 'show') { ph.bo = p[2]; return; }
     if (v === 'cedit') { ph.cd = {}; go(ph, 'cedit'); }
     else if (v === 'lib') { ph.lib = p[2] || ph.lib || 'm'; if (ph.screen !== 'library') go(ph, 'library'); }
     else if (v === 'tolib') { ph.bo = null; go(ph, 'library', true); }
@@ -402,7 +405,7 @@ window.FitBuilder = function (h) {
           if (target) { target.items.push(ni); delete target.pick; }
           else ml.groups.splice(Math.min(at + (old && old.g.items.length ? 1 : 0), ml.groups.length), 0, { id: uid(), type: free ? '' : typeOf(ni), rule: '', free: free, opt: s.how === 'opt', items: [ni] });
         }
-        ph.sheetKind = null; ph.bo = ml.id;
+        ph.sheetKind = null; ph.bo = ml.id; reveal(ph, ni[6]);
       }
     }
     else if (v === 'fooddel') { dropFood(find(d.list, s.meal), s.id); ph.sheetKind = null; }
@@ -419,7 +422,7 @@ window.FitBuilder = function (h) {
       else {
         var w2 = find(d.list, s.wo), was = s.id && find(w2.ex, s.id), e2 = was || ex(s.name.trim(), 1, '12');
         e2.name = s.name.trim(); e2.sets = num(s.sets) || 1; e2.mode = s.mode; e2.reps = String(s.reps).trim().replace(/-/g, '–') || '12'; e2.t = num(s.t) || 45; e2.tu = s.tu;
-        if (!was) w2.ex.push(e2);
+        if (!was) { w2.ex.push(e2); reveal(ph, e2.id); }
         ph.sheetKind = null; ph.bo = w2.id;
       }
     }
@@ -443,6 +446,7 @@ window.FitBuilder = function (h) {
     }
     else if (v === 'gone') { if (ph.screen === 'editor') leaveEditor(ph); else { ph.cd = null; go(ph, 'profile', true); } }
     else if (v === 'save') {
+      if (!String(d.name).trim()) { ed.nameErr = 1; ph.stage.scrollTo({ top: 0, behavior: 'smooth' }); return; }
       if (ed.mode === 'tpl') { t = find(tpls(ed.k), ed.id); if (linked(ed.k, t).length) sheet(ph, 'b-saveq'); else act(ph, ['b', 'all']); }
       else if (ed.mode === 'newtpl') { var nid = uid(); tpls(ed.k).push(putTpl(ed.k, d, nid)); ph.hint = 'התבנית נשמרה'; leaveEditor(ph); reveal(ph, nid); }
       else { ph.cd[ed.k] = d; leaveEditor(ph); }
@@ -554,6 +558,6 @@ window.FitBuilder = function (h) {
   }
   function clear(ph) { ph.ed = ph.cd = ph.sd = ph.pk = ph.tv = ph.bo = ph.reveal = null; ph.lib = 'm'; }
 
-  return { seed: seed, screens: screens, sheets: sheets, act: act, patch: patch, wire: wire, clear: clear, amt: amt, exLine: exLine, rangeLine: rangeLine,
+  return { ltr: ltr, seed: seed, screens: screens, sheets: sheets, act: act, patch: patch, wire: wire, clear: clear, amt: amt, exLine: exLine, rangeLine: rangeLine,
     is: function (s) { return s === 'cedit' || s === 'library' || s === 'tview' || s === 'editor'; } };
 };
