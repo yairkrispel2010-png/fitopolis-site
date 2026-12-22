@@ -647,18 +647,19 @@ p.k-center { display: block; margin: 0; }
   box-shadow: 0 2px 4px rgba(21, 18, 15, 0.22), 0 18px 36px -10px rgba(21, 18, 15, 0.42), 0 60px 90px -28px rgba(21, 18, 15, 0.38);
 }
 .sides .dp { box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45), 0 22px 40px -10px rgba(0, 0, 0, 0.6), 0 70px 100px -30px rgba(0, 0, 0, 0.55); }
-.dp-screen { height: 610px; border-radius: 24px; }
+.dp { padding: 7px; }                                         /* a thinner, even bezel (22/12/2026): the live screen is 286 x 614 */
+.dp-screen { height: 614px; border-radius: 26px; }
 .dp-screen::before { content: none; }                       /* המצלמה הקדמית — עכשיו בתוך האי שבתמונה */
 .dp-status { height: 40px; padding: 11px 26px 0; }           /* השעה והסמלים משני צדי האי, בגובה שלו */
 .dp-face {
   position: absolute; left: -7px; right: -7px; top: -5px; bottom: -5px;
-  background: url("../assets/phone-front.webp?v=2") 0 0 / 100% 100% no-repeat;
+  background: url("../assets/phone-front.webp?v=3") 0 0 / 100% 100% no-repeat;
   transform: translateZ(2px); backface-visibility: hidden; pointer-events: none; z-index: 8;
 }
 .dp-btn, .dp-tray, .dp-cam { display: none; }
 .dp-back {
   inset: 0; border-radius: 0; overflow: visible; box-shadow: none;
-  background: url("../assets/phone-back.webp?v=2") 0 0 / 100% 100% no-repeat;
+  background: url("../assets/phone-back.webp?v=3") 0 0 / 100% 100% no-repeat;
   transform: translateZ(32.85px);                            /* בתוך .dp-rear: הגב בעובי האמיתי, 8.75 מ"מ */
 }
 
@@ -672,11 +673,11 @@ p.k-center { display: block; margin: 0; }
   background: 0 0 / 100% 100% no-repeat;
   transform: translateZ(var(--zc)) rotateZ(var(--th)) rotateX(90deg);
 }
-.dp-core { position: absolute; inset: 3px; border-radius: 42px; background: #19191b; transform: translateZ(-15.5px); pointer-events: none; }
-.dp-rim-t { background-image: url("../assets/side-t.webp"); }
-.dp-rim-r { background-image: url("../assets/side-r.webp"); }
-.dp-rim-b { background-image: url("../assets/side-b.webp"); }
-.dp-rim-l { background-image: url("../assets/side-l.webp"); }
+.dp-core { position: absolute; inset: 3px; border-radius: 42px; background: #3a3a3c; transform: translateZ(-15.5px); pointer-events: none; }
+.dp-rim-t { background-image: url("../assets/side-t.webp?v=2"); }
+.dp-rim-r { background-image: url("../assets/side-r.webp?v=2"); }
+.dp-rim-b { background-image: url("../assets/side-b.webp?v=2"); }
+.dp-rim-l { background-image: url("../assets/side-l.webp?v=2"); }
 .dp-key { border-radius: 5px; background-repeat: no-repeat; }
 /* האור על הדפנות: מנורה מלמעלה-שמאל-קדימה. כל רצועה מוארת לפי הכיוון שהיא פונה אליו אחרי הסיבוב (--ry מסתובב
    יחד עם הטלפון), והבוהק עובר על הפינות. בלי פונקציות טריגו בדפדפן — הרינדור כמו שהוא */
@@ -699,13 +700,13 @@ p.k-center { display: block; margin: 0; }
 .dp-keywall.is-back { transform: translateZ(var(--z)) rotateY(180deg); }
 /* מבט מאחור: מיכל מסובב 180° בגודל תמונת הגב (עם השוליים), ובתוכו הגב, ראש האי והעדשות */
 .dp-rear { position: absolute; inset: -5px -7px; transform: rotateY(180deg); transform-style: preserve-3d; pointer-events: none; }
-.dp-plat { position: absolute; inset: 0; background: url("../assets/phone-back.webp?v=2") 0 0 / 100% 100% no-repeat; transform: translateZ(39.77px); backface-visibility: hidden; }
+.dp-plat { position: absolute; inset: 0; background: url("../assets/phone-back.webp?v=3") 0 0 / 100% 100% no-repeat; transform: translateZ(39.77px); backface-visibility: hidden; }
 .dp-lens { position: absolute; width: 62px; height: 62px; border-radius: 50%; transform: translateZ(var(--z)); backface-visibility: hidden;
-  background: url("../assets/phone-back.webp?v=2") no-repeat; background-size: 314px 638px; }
+  background: url("../assets/phone-back.webp?v=3") no-repeat; background-size: 314px 638px; }
 .dp-back::before { content: none; }
 .dp-back::after {                                            /* הברק של הסיבוב — רק על הגב, לא על הפינות השקופות */
-  -webkit-mask: url("../assets/phone-back.webp?v=2") 0 0 / 100% 100% no-repeat;
-  mask: url("../assets/phone-back.webp?v=2") 0 0 / 100% 100% no-repeat;
+  -webkit-mask: url("../assets/phone-back.webp?v=3") 0 0 / 100% 100% no-repeat;
+  mask: url("../assets/phone-back.webp?v=3") 0 0 / 100% 100% no-repeat;
 }
 /* our mark, set into the glass like a metal inlay (owner, 22/12/2026: "גם את זה אפשר לשפר"): bigger, a thin edge of light, a soft sheen. Shape and colours are the locked ones */
 .dp-back > svg { top: 53%; width: 100px; height: 100px; margin: -56px 0 0 -50px; opacity: 1; filter: none; }

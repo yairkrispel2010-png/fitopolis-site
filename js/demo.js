@@ -1031,7 +1031,7 @@
   function body(back) {
     var w = BD.w, h = BD.h, r = BD.r, e = 30, s = '<i class="dp-core"></i>', i;   // לוח כהה בתוך הגוף: דרך תפר בין רצועות רואים אותו, לא את הרקע
     var T0 = 79.72, T1 = 10.28;   // זוויות הפינה 30px מכל דופן ישרה (cos t = (30/71)²) — עד שם הדופן הישרה סוטה פחות מ-0.6px
-    var rim = function (pts, pr) { for (var j = 0; j < pts.length - 1; j++) s += piece('dp-rim', pts[j], pts[j + 1], BD.zf, BD.zb, 'background-image:url(assets/prof-' + pr[j < (pts.length - 1) / 2 ? 0 : 1] + '.webp)'); };
+    var rim = function (pts, pr) { for (var j = 0; j < pts.length - 1; j++) s += piece('dp-rim', pts[j], pts[j + 1], BD.zf, BD.zb, 'background-image:url(assets/prof-' + pr[j < (pts.length - 1) / 2 ? 0 : 1] + '.webp?v=2)'); };
     s += piece('dp-rim dp-rim-t', [r - e, 0], [w - r + e, 0], BD.zf, BD.zb);
     rim(cornerPts(w - r, r, r, 1, -1, T0, T1, [w - r + e, 0], [w, r - e], 10), 'tr');
     s += piece('dp-rim dp-rim-r', [w, r - e], [w, h - r + e], BD.zf, BD.zb);
@@ -1044,7 +1044,7 @@
     [[-1, 117, 144], [-1, 164, 206], [-1, 214, 256], [1, 181, 247]].forEach(function (k) {
       var x0 = k[0] < 0 ? 0 : w, x1 = x0 + k[0] * 2.8, yt = k[1], yb = k[2];
       var pos = k[0] < 0 ? -(h - r + e - yb) : -(yt - r + e);
-      s += piece('dp-rim dp-key', k[0] < 0 ? [x1, yb] : [x1, yt], k[0] < 0 ? [x1, yt] : [x1, yb], -11, -21, 'background-image:url(assets/side-' + (k[0] < 0 ? 'l' : 'r') + '.webp);background-size:' + (h - 2 * (r - e)) + 'px 35.85px;background-position:' + n2(pos) + 'px -12.45px');
+      s += piece('dp-rim dp-key', k[0] < 0 ? [x1, yb] : [x1, yt], k[0] < 0 ? [x1, yt] : [x1, yb], -11, -21, 'background-image:url(assets/side-' + (k[0] < 0 ? 'l' : 'r') + '.webp?v=2);background-size:' + (h - 2 * (r - e)) + 'px 35.85px;background-position:' + n2(pos) + 'px -12.45px');
       var box = 'left:' + Math.min(x0, x1) + 'px;top:' + yt + 'px;height:' + (yb - yt) + 'px';
       s += '<i class="dp-keywall" style="' + box + ';--z:-11px"></i><i class="dp-keywall is-back" style="' + box + ';--z:-21px"></i>';
     });
