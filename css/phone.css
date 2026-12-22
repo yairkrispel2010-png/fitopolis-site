@@ -667,7 +667,7 @@ p.k-center { display: block; margin: 0; }
    הדפנות — רצועות שעומדות על קו המתאר (demo.js, body), כל אחת עם הרינדור של הדופן שלה מאותו מודל;
    אי המצלמה מורם 6.9px עם קיר, העדשות בולטות עוד 5.2px, הלחצנים בולטים 2.8px מהדפנות. */
 @property --ry { syntax: "<angle>"; inherits: false; initial-value: 0deg; }   /* לא עובר בירושה: האנימציה רצה על הדפנות עצמן, לא על כל הטלפון */
-.dp-rim, .dp-platwall, .dp-keycap, .dp-lenswall {
+.dp-rim {
   position: absolute; pointer-events: none; backface-visibility: hidden;
   background: 0 0 / 100% 100% no-repeat;
   transform: translateZ(var(--zc)) rotateZ(var(--th)) rotateX(90deg);
@@ -690,10 +690,11 @@ p.k-center { display: block; margin: 0; }
 .dp.is-turning .dp-rim { animation: dp-light 0.95s cubic-bezier(0.62, 0, 0.38, 1) both; }
 @keyframes dp-light { from { --ry: 0deg; } to { --ry: 360deg; } }
 /* קיר האי: שיפוע רך ורחב (באייפון הוא מעוגל), כהה בבסיס ובהיר לכל רוחב העיגול */
-.dp-platwall { background-image: linear-gradient(to top, #202023 0%, #3a3b40 22%, #5f6066 52%, #7c7d83 72%, #5a5b61 88%, #2e2e33 100%); }
+.dp-platwall { position: absolute; inset: 0 0 auto 0; height: 200px; pointer-events: none; backface-visibility: hidden; transform: translateZ(var(--z)); }
 /* קיר העדשה: טבעת מתכת שחורה מט, עם פאה בהירה בקצה העליון */
-.dp-lenswall { background-image: linear-gradient(to bottom, #0d0d0f 0%, #1d1d21 35%, #2c2d31 70%, #8b8c92 86%, #3b3c41 100%); }
-.dp-keycap { background: linear-gradient(90deg, #3b3c41, #55565c 50%, #3b3c41); }
+/* a lens stands on five thin stacked discs, not on strips around it: a smooth circle at every angle, and fewer parts */
+.dp-lenswall { position: absolute; width: 62px; height: 62px; border-radius: 50%; pointer-events: none; backface-visibility: hidden; transform: translateZ(var(--z)); background: linear-gradient(135deg, #6d6d6f 0%, #2c2c2e 38%, #161617 70%, #3c3c3e 100%); }
+/* no caps at the ends of the buttons: 2.8px nobody sees, and their flat plane cut the whole back into slices */
 .dp-keywall { position: absolute; width: 2.8px; border-radius: 1.4px; pointer-events: none; backface-visibility: hidden; transform: translateZ(var(--z)); background: linear-gradient(180deg, #6a6b71, #4a4b51 50%, #2e2f34); }
 .dp-keywall.is-back { transform: translateZ(var(--z)) rotateY(180deg); }
 /* מבט מאחור: מיכל מסובב 180° בגודל תמונת הגב (עם השוליים), ובתוכו הגב, ראש האי והעדשות */
@@ -706,8 +707,9 @@ p.k-center { display: block; margin: 0; }
   -webkit-mask: url("../assets/phone-back.webp?v=2") 0 0 / 100% 100% no-repeat;
   mask: url("../assets/phone-back.webp?v=2") 0 0 / 100% 100% no-repeat;
 }
-.dp-back > svg { top: 53%; width: 70px; height: 70px; margin: -40px 0 0 -35px; filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.10)) drop-shadow(0 -1px 1px rgba(0, 0, 0, 0.6)); }
-.dp-back .brand { top: calc(53% + 40px); font-size: 11px; }   /* הבעלים: "הלוגו שלנו יושב נמוך מידי" (62% → 53%) */
+/* our mark, set into the glass like a metal inlay (owner, 22/12/2026: "גם את זה אפשר לשפר"): bigger, a thin edge of light, a soft sheen. Shape and colours are the locked ones */
+.dp-back > svg { top: 53%; width: 100px; height: 100px; margin: -56px 0 0 -50px; opacity: 1; filter: none; }
+.dp-back .brand { top: calc(53% + 56px); font-size: 14.5px; letter-spacing: 0.26em; color: #b9b8b5; text-shadow: 0 -0.7px 0 rgba(0, 0, 0, 0.85), 0 0.7px 0 rgba(255, 255, 255, 0.22); }   /* הבעלים: "הלוגו שלנו יושב נמוך מידי" (62% → 53%) */
 
 /* ═══ הממשק העדכני — אחרי סבב העיצוב של אוקטובר 2026 (n-*) ════════════════════════════════
    כל מידה ב-dp × --k, כמו באפליקציה. העומק הוא מעבר ממשטח אפור למורם, ועליו הצל. */
