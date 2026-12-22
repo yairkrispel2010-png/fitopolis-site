@@ -1322,6 +1322,7 @@
     });
     B.wire(ph, renderAll);
     F.wire(ph, function (a) { swipeTo(ph, a); });
+    window.FitPull.wire(ph);
     var wrap = root.parentNode;
     var fb = wrap.querySelector('.flip-btn'); if (fb) fb.addEventListener('click', function () { act(ph, 'flip'); });
     var rb = wrap.querySelector('.reset-btn'); if (rb) rb.addEventListener('click', function () { act(ph, 'reset'); });
