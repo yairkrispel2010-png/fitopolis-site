@@ -444,7 +444,7 @@
           body = (asks.length ? '<h3 class="n-psec">בקשות</h3>' + asks.join('') : '') +
             '<h3 class="n-psec' + (asks.length ? ' later' : '') + '">פגישה קרובה</h3>' + (near ? meetBox(near, { tags: S.attendance === near ? tag('אישר הגעה ✓', 'ok') : '' }) : '<div class="p-box"><p>אין פגישות קרובות</p><button data-act="sheet:newMeeting">' + icon('event', 'bi') + 'קבע פגישה</button></div>') +
             '<h3 class="n-psec later">פגישה קבועה</h3>' + (WHO === 'daniel' ? meetBox('danielrec') : '<div class="p-box"><p>לא הוגדר</p></div>') +
-            '<h3 class="n-psec later">היסטוריית פגישות</h3>' + (hist.length ? '<div class="n-card p-card"><div class="p-in">' + facts([['התקיימו', hist.length]], 1) + '</div>' + footRow('history', hist.length === 1 ? 'פגישה אחת' : hist.length + ' פגישות', 'd:open:p-meets') + '</div>' : '<div class="p-box"><p>אין פגישות בהיסטוריה</p></div>') +
+            '<h3 class="n-psec later">היסטוריית פגישות</h3>' + (hist.length ? '<div class="n-card p-card"><div class="p-in p-one"><small>התקיימו</small><b>' + hist.length + '</b></div>' + footRow('history', hist.length === 1 ? 'פגישה אחת' : hist.length + ' פגישות', 'd:open:p-meets') + '</div>' : '<div class="p-box"><p>אין פגישות בהיסטוריה</p></div>') +
             '<h3 class="n-psec later">הערה קצרה</h3><div class="p-box"><small>הערה פרטית שלך על המתאמן. הוא לא רואה אותה.</small><p' + (me.memo ? ' class="ink"' : '') + '>' + (me.memo || 'אין עדיין הערה') + '</p></div>' + chatBtn();
         } else {
           var pay = payOf(WHO), past = pay ? payPast(WHO).length : 0;

@@ -115,3 +115,7 @@ i.ok { display: inline-flex; align-items: center; justify-content: center; width
 .p-rec { padding: calc(16px * var(--k)); margin-top: calc(12px * var(--k)); } .p-rec > b { display: flex; align-items: center; justify-content: center; gap: calc(6px * var(--k)); font-size: calc(16px * var(--k)); font-weight: 700; } .p-rec > b.ok { color: var(--positive); } .p-rec > b svg { width: calc(20px * var(--k)); height: calc(20px * var(--k)); }
 .p-dash { margin: calc(14px * var(--k)) 0; min-height: calc(46px * var(--k)); display: flex; align-items: center; justify-content: center; border: 1.5px dashed var(--borderStrong); border-radius: calc(12px * var(--k)); font-size: calc(14px * var(--k)); font-weight: 600; color: var(--muted); }
 .t-none { margin: calc(10px * var(--k)) 0 0; font-size: calc(14px * var(--k)); color: var(--muted); }
+.p-one { text-align: center; } .p-one small { display: block; font-size: calc(13px * var(--k)); font-weight: 600; color: var(--muted); } .p-one b { font-size: calc(18px * var(--k)); font-weight: 800; }
+.k-detsheet p.k-center.muted { font-size: calc(14px * var(--k)); line-height: 1.45; }
+.n-chead { position: sticky; top: 0; z-index: 4; } .n-composer { position: sticky; bottom: 0; z-index: 4; }
+.n-coord .n-facts.cols2 > span:last-child:nth-child(odd), .p-meet .n-facts.cols2 > span:last-child:nth-child(odd) { grid-column: 1 / -1; }
