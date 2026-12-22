@@ -40,7 +40,14 @@ main.look .contact-card .icon {
   border-radius: 14px;
   box-shadow: var(--sh-bump);
 }
+/* On the sunken colour the site's text teal is 4.47:1; its own darker hover teal passes AA. */
+main.look > section li a, main.look .contact-card .label { color: #0B6068; }
 main.look .contact-group .mini-note { margin: 0; }
 @media (max-width: 600px) {
   main.look > section, main.look > .contact-group { padding: 18px 18px 16px; border-radius: 24px; }
+  /* The English test button is long: narrower sides keep it on one line inside the card. */
+  html[lang="en"] main.look .btn { padding-inline: 18px; }
 }
+/* Narrow phones: the long test button stays on one line. */
+@media (max-width: 370px) { html[lang="en"] main.look .btn { padding-inline: 14px; font-size: 16px; } }
+@media (max-width: 340px) { main.look .btn { padding-inline: 14px; font-size: 16px; } }
