@@ -8,7 +8,7 @@ window.FitTiles = function (h) {
   function st() { return h.state(); }
   function ltr(x) { return '\u2066' + x + '\u2069'; }
   function num(v) { return String(Math.round(v * 10) / 10); }
-  function sign(d, whole) { return ltr((d > 0 ? '+' : '−') + (whole ? Math.abs(d) : Math.abs(d).toFixed(1))); }
+  function sign(d, whole) { if (!Math.round(d * 10)) return whole ? '0' : '0.0'; return ltr((d > 0 ? '+' : '−') + (whole ? Math.abs(d) : Math.abs(d).toFixed(1))); }
   function today() { return h.dayAt(0).getDay(); }
   function clock(t) { return h.now() >= t ? t : null; }       // שעה שעוד לא הגיעה היום לא מוצגת
 
@@ -155,10 +155,10 @@ window.FitTiles = function (h) {
   function rail(rows, unit) {
     return '<div class="d-rail">' + rows.map(function (r) {
       if (r.menu) return '<div class="menu" data-k="r-m' + r.key + '"><i>' + icon('restaurant', 'bi') + '</i><p><b>עודכן התפריט</b><time>' + h.dmy(r.off) + '</time>' + (r.line ? '<small>' + r.line + '</small>' : '') + '</p></div>';
-      return '<div class="' + (r.d === null ? '' : tone(r.d)) + '" data-k="r' + r.off + '"><i></i><p><b>' + num(r.kg) + ' ' + unit + '</b>' + (r.d ? '<span>(' + sign(r.d) + ')</span>' : '') + '<time>' + h.dmy(r.off) + '</time></p></div>';
+      return '<div class="' + (r.d === null ? '' : tone(r.d)) + '" data-k="r' + r.off + (r.twin || '') + '"><i></i><p><b>' + num(r.kg) + ' ' + unit + '</b>' + (r.d ? '<span>(' + sign(r.d) + ')</span>' : '') + '<time>' + h.dmy(r.off) + '</time></p></div>';
     }).join('') + '</div>';
   }
-  function steps(list) { return list.map(function (p, i) { return { off: p.off, kg: p.kg, d: i ? Math.round((p.kg - list[i - 1].kg) * 10) / 10 : null }; }).reverse(); }
+  function steps(list) { return list.map(function (p, i) { return { off: p.off, twin: i && list[i - 1].off === p.off ? '_' + i : '', kg: p.kg, d: i ? Math.round((p.kg - list[i - 1].kg) * 10) / 10 : null }; }).reverse(); }
   function cadence(ic, text, due) { return '<div class="d-cad"><span class="l-bump">' + icon(ic, 'bi') + '</span><p>' + (due ? '<b><i></i>' + due + '</b>' : '') + '<span>' + text + '</span></p></div>'; }
 
   /* ── הגרף: ציר זמן אמיתי, ערך מעל נקודות, ומעבר חלק כשמשנים טווח ───── */
@@ -303,13 +303,50 @@ window.FitTiles = function (h) {
       return page('היסטוריית משקל', box(top + (pts.length > 1 ? graph(pts) : '<p class="d-none tall">' + (pts.length ? 'שקילה אחת בתקופה הזאת — הגרף יופיע מהשנייה' : 'לא הוזן משקל בתקופה הזאת') + '</p>') + seg + step + cadence('weight', 'שקילה כל שבוע, ביום ' + DAYS[h.dayAt(last(S.weights).off).getDay()], weighed() ? '' : 'לא נשקל מאז ' + h.dm(z.off))) + sec('כל השקילות') + rail(rows, KG));
     },
     'd-mea': function (ph) {
-      var tr = track(ph), p = tr.pts, d = last(p).kg - p[0].kg;
-      return page('היסטוריית היקפים', '<button class="d-field" data-act="d:pick" aria-haspopup="dialog">' + icon('ruler', 'bi v-coach') + '<b>' + tr.name + '</b><span>' + num(last(p).kg) + ' ' + CM + '</span>' + icon('expand', 'bi') + '</button>' +
-        box('<p class="d-since"><b data-pop>' + sign(d) + '</b> ' + CM + ' מאז המדידה הראשונה ב-' + h.dm(p[0].off) + '</p>' + (last(p).off + 14 <= 0 ? cadence('ruler', 'מדידה כל שבועיים', 'הגיע הזמן למדוד היקפים') : cadence('ruler', 'מדידה כל שבועיים, הבאה ב-' + h.dm(last(p).off + 14)))) + sec('כל המדידות') + rail(steps(p), CM));
+      var l = st().tracks, tr = track(ph), p = tr.pts, d = last(p).kg - p[0].kg;
+      return page('היסטוריית היקפים', (l.length < 2 ? '' : '<button class="d-field" data-act="d:pick" aria-haspopup="dialog">' + icon('ruler', 'bi v-coach') + '<b>' + tr.name + '</b><span>' + num(last(p).kg) + ' ' + CM + '</span>' + icon('expand', 'bi') + '</button>') +
+        box((p.length < 2 ? '' : '<p class="d-since"><b data-pop>' + sign(d) + '</b> ' + CM + ' מאז המדידה הראשונה ב-' + h.dm(p[0].off) + '</p>') + (measureDue() ? cadence('ruler', 'מדידה כל שבועיים', 'הגיע הזמן למדוד היקפים') : cadence('ruler', 'מדידה כל שבועיים, הבאה ב-' + h.dm(lastMeasured() + 14)))) + sec('כל המדידות') + rail(steps(p), CM));
     }
   };
+  // המדידה האחרונה, של איזה מדד שלא יהיה
+  function lastMeasured() { return Math.max.apply(null, st().tracks.map(function (t) { return last(t.pts).off; })); }
+  function measureDue() { return !!st().tracks.length && lastMeasured() + 14 <= 0; }
   function track(ph) { var l = st().tracks; return l.filter(function (t) { return t.id === ph.dTrack; })[0] || l[0]; }
+  /* ── הזנת מדידה: שדה לכל מדד שכבר קיים (ריק = לא נמדד הפעם), ואפשר להוסיף מדד חדש ── */
+  function readCm(x) { x = String(x || '').trim(); return /^\d+([.,]\d*)?$/.test(x) && parseFloat(x.replace(',', '.')) > 0 ? parseFloat(x.replace(',', '.')) : null; }
+  function measureRows(ph) {
+    var v = ph.ms.v, txt = function (k) { return String(v[k] || '').trim(); }, bad = function (k) { return txt(k) && readCm(txt(k)) === null ? 'לא נקלט — כתוב מספר, למשל 80.5' : ''; };
+    var rows = st().tracks.map(function (t) { return { k: t.id, label: t.name, was: 'בפעם הקודמת ' + num(last(t.pts).kg) + ' ' + CM, ph: 'ערך', cm: true, err: bad(t.id) }; });
+    for (var i = 0; i < ph.ms.more; i++) {
+      rows.push({ k: 'n' + i, label: 'שם מדד חדש', ph: 'שם מדד חדש', err: !txt('n' + i) && txt('m' + i) ? 'חסר שם למדד' : '' });
+      rows.push({ k: 'm' + i, label: 'ערך', ph: '', cm: true, err: bad('m' + i) || (!txt('m' + i) && txt('n' + i) ? 'חסר ערך' : '') });
+    }
+    return rows;
+  }
+  function measureSave(ph) {
+    var S = st(), v = ph.ms.v, rows = measureRows(ph), wrong = rows.some(function (r) { return r.err; }), any = rows.some(function (r) { return String(v[r.k] || '').trim(); });
+    if (wrong || !any) { ph.ms.tried = true; if (wrong) toRow(ph, '.err'); return; }
+    var read = function (k) { return readCm(v[k]); };
+    var next = S.tracks.map(function (t) { var x = read(t.id); return x === null ? t : { id: t.id, name: t.name, pts: t.pts.concat([{ off: 0, kg: x }]) }; });
+    for (var i = 0; i < ph.ms.more; i++) if (read('m' + i) !== null) next.push({ id: 'new' + next.length, name: esc(String(v['n' + i]).trim()).replace(/"/g, '&quot;'), pts: [{ off: 0, kg: read('m' + i) }] });
+    S.tracks = next; ph.ms = null; ph.sheetKind = null; ph.hint = 'המדידה נשמרה';
+  }
+  // גלילה בתוך החלונית בלבד: אל השדה שצריך תיקון, או אל השדה שנוסף
+  function toRow(ph, sel) {
+    setTimeout(function () {
+      var body = ph.sheet && ph.sheet.querySelector('.fbody'), l = body ? body.querySelectorAll(sel) : [], n = sel === '.err' ? l[0] : l[l.length - 1];
+      if (n) { n = n.closest('.d-ms'); body.scrollTo({ top: n.offsetTop - body.offsetTop - 40, behavior: 'smooth' }); }
+    }, 60);
+  }
   var sheets = {
+    'd-add': function (ph) {
+      if (!ph.ms) return '';
+      var v = ph.ms.v, tried = ph.ms.tried, rows = measureRows(ph), empty = !rows.some(function (r) { return String(v[r.k] || '').trim(); });
+      var html = h.formSheet('הזנת מדידה', '<div class="k-labeled"><small>תאריך מדידה</small><span class="k-fieldbox">' + h.dmy(0) + '</span></div>' + rows.map(function (r) {
+        return '<label class="d-ms" data-k="ms-' + r.k + '"><span class="hd"><small>' + r.label + '</small>' + (r.was ? '<i>' + r.was + '</i>' : '') + '</span><span class="fld' + (tried && r.err ? ' bad' : '') + '"><span class="b-in"><input type="text" class="' + (r.cm ? 'cm' : 'nm') + '" data-bind="ms:' + r.k + '" value="' + esc(v[r.k] || '').replace(/"/g, '&quot;') + '"' + (r.cm ? ' inputmode="decimal" maxlength="6"' : ' maxlength="20"') + ' autocomplete="off" enterkeyhint="done" placeholder="' + r.ph + '"></span>' + (r.cm ? '<u>' + CM + '</u>' : '') + '</span>' + (tried && r.err ? '<span class="err">' + r.err + '</span>' : '') + '</label>';
+      }).join('') + '<button class="d-more" data-act="d:newtrack"><span class="l-bump">' + icon('plus', 'bi') + '</span>מדד חדש</button>');
+      return html.replace(/<\/div>$/, '<div class="d-sfoot">' + (tried && empty ? '<p class="err" role="alert">לא הוזנה אף מדידה — כתוב ערך באחד השדות</p>' : '') + '<button class="k-primary v-coach" data-act="d:measave">שמור</button></div></div>');
+    },
     'd-track': function (ph) {
       var me = track(ph).id;
       return h.formSheet('בחר מדידה', st().tracks.map(function (t) { var z = last(t.pts); return '<button class="d-pick' + (t.id === me ? ' on' : '') + '" aria-pressed="' + (t.id === me) + '" data-act="d:track:' + t.id + '"><span class="txt"><b>' + t.name + '</b><small>' + num(z.kg) + ' ' + CM + ' · ' + h.dmy(z.off) + '</small></span>' + (t.id === me ? icon('tick', 'bi') : '') + '</button>'; }).join(''));
@@ -335,11 +372,14 @@ window.FitTiles = function (h) {
     else if (v === 'more') r[r.kind] = Math.min(12, r[r.kind] + 1);
     else if (v === 'less') r[r.kind] = Math.max(1, r[r.kind] - 1);
     else if (v === 'pick') { ph.sheetKind = 'd-track'; ph.saved = false; }
+    else if (v === 'add') { ph.ms = { v: {}, more: 0, tried: false }; ph.sheetKind = 'd-add'; ph.saved = false; }
+    else if (v === 'newtrack') { ph.ms.more++; toRow(ph, '.d-ms .nm'); }
+    else if (v === 'measave') measureSave(ph);
     else if (v === 'track') { ph.dTrack = p[2]; ph.sheetKind = null; }
     else if (v === 'edit') { ph.dStack = null; B.act(ph, ['b', 'cedit']); }
   }
-  function clear(ph) { ph.dStack = ph.dArg = ph.dOpen = ph.dDay = ph.dTrack = ph.dShut = ph.dRange = ph.dShape = null; }
+  function clear(ph) { ph.dStack = ph.dArg = ph.dOpen = ph.dDay = ph.dTrack = ph.dShut = ph.dRange = ph.dShape = ph.ms = null; }
 
-  return { seed: seed, seedMore: seedMore, weighed: weighed, head: head, screens: screens, sheets: sheets, act: act, clear: clear, after: after, changed: changed, finished: finished, weights: weights, month: month, daysDone: daysDone, tone: tone, num: num, sign: sign, last: last,
+  return { seed: seed, seedMore: seedMore, weighed: weighed, measureDue: measureDue, head: head, screens: screens, sheets: sheets, act: act, clear: clear, after: after, changed: changed, finished: finished, weights: weights, month: month, daysDone: daysDone, tone: tone, num: num, sign: sign, last: last,
     yesterday: function () { var l = st().past(1); return [l.filter(function (m) { return m.at !== null; }).length, l.length]; } };
 };

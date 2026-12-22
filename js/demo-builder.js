@@ -493,6 +493,7 @@ window.FitBuilder = function (h) {
 
   function input(ph, bind, val) {
     var k = bind.slice(3);
+    if (bind.slice(0, 2) === 'ms') { if (ph.ms) ph.ms.v[k] = val; return; }                 // טופס המדידה (demo-tiles.js)
     if (bind.slice(0, 2) === 'ed') { if (!ph.ed) return; ph.ed.d[k] = k === 'kcal' ? num(val) : val; }
     else if (ph.sd) ph.sd[k] = /^(q|p|c|f|kc|sets|t|times|min)$/.test(k) ? (String(val).replace(/\D/g, '') === '' ? '' : num(val)) : val;
   }

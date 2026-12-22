@@ -133,7 +133,7 @@
   function nextMeal() { for (var i = 0; i < S.meals.length; i++) if (!S.meals[i].eaten) return S.meals[i]; return null; }
   function lastEaten() { for (var i = S.meals.length - 1; i >= 0; i--) if (S.meals[i].eaten) return S.meals[i]; return null; }
   function danielReasons() { return S.weightLogged ? [] : ['אין שקילה השבוע']; }   // סיבה אחת, כדי שעדכון משקל בטלפון של המתאמן יוריד אותו מהרשימה אצל המאמן
-  function clientReasons(id) { return id === 'daniel' ? danielReasons() : id === 'ron' ? ['נדרשים היקפים'] : []; }
+  function clientReasons(id) { return id === 'daniel' ? danielReasons() : as(id, function () { return D.measureDue() ? ['נדרשים היקפים'] : []; }); }
   function unreadTotal() { return FULL.reduce(function (a, id) { return a + pOf(id).unread; }, 0); }
   function waiting() { return ['ron', 'shira', 'daniel'].filter(function (id) { return S.req[id] === 'wait'; }); }
   function requestsCount() { return waiting().length; }
@@ -209,14 +209,14 @@
   function chart(vals, color, h, dates) {
     var W = 240, H = h, pad = 10, n = vals.length, min = Math.min.apply(null, vals), max = Math.max.apply(null, vals), span = (max - min) || 1;
     var strip = dates ? 18 : 0;
-    var P = vals.map(function (v, i) { return [pad + (W - 2 * pad) * i / (n - 1), pad + (H - 2 * pad) * (1 - (v - min) / span)]; });
+    var P = vals.map(function (v, i) { return [pad + (W - 2 * pad) * i / (n - 1 || 1), pad + (H - 2 * pad) * (1 - (v - min) / span)]; });
     var d = 'M' + P[0][0].toFixed(1) + ',' + P[0][1].toFixed(1);
     for (var i = 1; i < n; i++) { var a = P[i - 1], b = P[i], cx = (a[0] + b[0]) / 2; d += ' C' + cx.toFixed(1) + ',' + a[1].toFixed(1) + ' ' + cx.toFixed(1) + ',' + b[1].toFixed(1) + ' ' + b[0].toFixed(1) + ',' + b[1].toFixed(1); }
     var fill = d + ' L' + P[n - 1][0].toFixed(1) + ',' + (H - pad) + ' L' + P[0][0].toFixed(1) + ',' + (H - pad) + ' Z';
     var dots = '';
     P.forEach(function (p, i) { var last = i === n - 1, r = last ? 5 : (n > 20 ? 2.2 : 3); dots += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + r + '" fill="' + color + '"/><circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + (r * 0.45).toFixed(1) + '" fill="#FFFFFF"/>'; });
     var labels = '';
-    if (dates) dates.forEach(function (t, i) { var x = pad + (W - 2 * pad) * i / (dates.length - 1); labels += '<text x="' + x.toFixed(1) + '" y="' + (H + 13) + '" font-size="10" fill="#5C6B75" text-anchor="' + (i === 0 ? 'start' : i === dates.length - 1 ? 'end' : 'middle') + '" font-family="Rubik, Arial, sans-serif">' + t + '</text>'; });
+    if (dates) dates.forEach(function (t, i) { var x = pad + (W - 2 * pad) * i / (dates.length - 1 || 1); labels += '<text x="' + x.toFixed(1) + '" y="' + (H + 13) + '" font-size="10" fill="#5C6B75" text-anchor="' + (i === 0 ? 'start' : i === dates.length - 1 ? 'end' : 'middle') + '" font-family="Rubik, Arial, sans-serif">' + t + '</text>'; });
     return '<svg class="k-chart" viewBox="0 0 ' + W + ' ' + (H + strip) + '" style="--h:' + (H + strip) + 'px" aria-hidden="true"><path d="' + fill + '" fill="' + color + '" fill-opacity="0.12" stroke="none"/><path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>' + dots + labels + '</svg>';
   }
   function rangePicker(opts, active, prefix) { return '<div class="k-range">' + opts.map(function (o) { return '<button class="' + (o === active ? 'on' : '') + '" data-act="' + prefix + ':' + o + '">' + o + '</button>'; }).join('') + '</div>'; }
@@ -231,9 +231,12 @@
   function spread(a, b) { return [0, 1, 2, 3].map(function (i) { return dm(Math.round(a + (b - a) * i / 3)); }); }
   var PANES = {
     weight: [{ name: 'משקל גוף', hint: 'המשקל שאתה מזין בעצמך, לאורך הטווח שבחרת', big: function () { return (S.weightLogged ? '76.5' : '76.8') + ' ק"ג'; }, from: function () { return 'מ-' + D.month()[0].kg.toFixed(1) + ' ק"ג'; }, vals: function () { return D.month().map(function (p) { return p.kg; }); }, color: '#F07C1A', dates: function () { return D.month().map(function (p) { return dm(p.off); }); }, ranges: ['חודש', 'שבועיים', 'שבוע'], weightBtn: true }],
-    measures: [
-      { name: 'מותן', hint: 'ההיקפים שהמאמן מודד לך — מדד אחד בכל פעם', big: '83.5 ס"מ', from: 'מ-85.0 ס"מ', vals: [85.0, 84.7, 84.4, 84.1, 83.8, 83.5], color: '#12939D', dates: spread(-74, -4), ranges: ['חודש', 'חודשיים', 'שלושה'] },
-      { name: 'ירך', hint: 'ההיקפים שהמאמן מודד לך — מדד אחד בכל פעם', big: '58.8 ס"מ', from: 'מ-59.6 ס"מ', vals: [59.6, 59.4, 59.2, 59.0, 58.8], color: '#12939D', dates: spread(-60, -4), ranges: ['חודש', 'חודשיים', 'שלושה'] }],
+    get measures() {
+      return S.tracks.map(function (t) {
+        var p = t.pts, z = p[p.length - 1];
+        return { name: t.name, hint: 'ההיקפים שהמאמן מודד לך — מדד אחד בכל פעם', big: z.kg.toFixed(1) + ' ס"מ', from: 'מ-' + p[0].kg.toFixed(1) + ' ס"מ', vals: p.map(function (x) { return x.kg; }), color: '#12939D', dates: p.length > 1 ? spread(p[0].off, z.off) : [dm(z.off)], ranges: ['חודש', 'חודשיים', 'שלושה'] };
+      });
+    },
     strength: [
       { name: 'מדד התקדמות', hint: 'כמה התחזקת מאז ההתחלה (0 = נקודת ההתחלה)', big: '+18%', from: 'מ-0%', vals: [0, 3, 5, 4, 8, 11, 10, 14, 15, 18], color: '#F07C1A', dates: spread(-49, -7), ranges: ['חודש', 'שבועיים', 'שבוע'] },
       { name: 'התקדמות בנפח', hint: 'סך העומס: סטים × חזרות × משקל, בכל התרגילים', big: '4860 ק"ג', from: 'מ-3900 ק"ג', vals: [3900, 4100, 4050, 4300, 4500, 4480, 4700, 4860], color: '#F07C1A', dates: spread(-49, -7), ranges: ['חודש', 'שבועיים', 'שבוע'], foot: 'לא המשקל שעל המוט. תרגילי משקל גוף ואירובי (0 ק"ג) לא נספרים' },
@@ -421,7 +424,7 @@
         var hero = '<div class="n-hero"><div class="who">' + bigAv(cl, 92) + facts([['גיל', me.age + ' שנה'], ['גובה', me.tall + ' ס"מ'], ['משקל', D.num(w) + ' ק"ג'], ['מאז', cl.since]], 2) + '</div>' +
           '<div class="n-tbox"><div class="pan"><b>מוגדר:</b><span class="it">מזין ארוחות' + icon('check', 'bi') + '</span><span class="it">מזין אימונים' + icon('check', 'bi') + '</span></div>' +
           '<div class="pan"><b>סטטוס:</b><span class="it">' + (reasons.length ? tag('נדרש טיפול') : tag('הכל תקין ✓', 'ok')) + '</span><span class="it"><span class="lbl">כיוון:</span><span class="n-goalpill">' + P.menu.goal + '</span></span></div></div></div>';
-        var alert = reasons.length ? '<div class="n-alert">' + reasons.map(function (r) { var mea = r === 'נדרשים היקפים'; return '<div class="r"><span>' + r + '</span><button data-act="' + (mea ? 'd:open:d-mea' : toChat(WHO)) + '">' + (mea ? 'להזנת היקפים' : "לצ'אט") + icon('chev-l', 'bi') + '</button></div>'; }).join('') + '</div>' : '';
+        var alert = reasons.length ? '<div class="n-alert">' + reasons.map(function (r) { var mea = r === 'נדרשים היקפים'; return '<div class="r"><span>' + r + '</span><button data-act="' + (mea ? 'd:add' : toChat(WHO)) + '">' + (mea ? 'להזנת היקפים' : "לצ'אט") + icon('chev-l', 'bi') + '</button></div>'; }).join('') + '</div>' : '';
         var tabs = '<div class="n-tabs">' + [['progress', 'מעקב'], ['connection', 'יצירת קשר'], ['payments', 'תשלומים']].map(function (t) { return '<button class="' + (t[0] === tab ? 'on' : '') + '" data-act="ptab:' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
         var body = '';
         if (tab === 'progress') {
@@ -435,7 +438,9 @@
             tile('תזונה', 'd-nut', '<div class="t-num"><b>' + eatenToday + '</b><span>מתוך ' + P.meals.length + ' ארוחות היום</span></div>' + dots(D.daysDone('m')), yest[0] < yest[1] ? '<span class="warn">אתמול סימן ' + yest[0] + ' מתוך ' + yest[1] + '</span>' : '') +
             tile('אימונים', 'd-wos', '<div class="t-num"><b>' + done + '</b><span>מתוך ' + P.wo.list.length + ' השבוע</span></div>' + dots(D.daysDone('w')), P.wo.aer ? '<span>' + esc(P.wo.aer.kind) + ' • ' + P.aerobic + ' מתוך ' + P.wo.aer.times + '</span>' : '') +
             tile('משקל', 'd-wgt', '<div class="t-num big"><b>' + D.num(w) + '</b><span>ק"ג</span></div><div class="t-delta">' + (flat ? '' : diff < 0 ? '↓ ' : '↑ ') + D.num(Math.abs(diff)) + ' ק"ג בחודש</div>', due ? '<span class="warn">לא נשקל מאז ' + dm(D.last(wm).off) + '</span>' : '<span>נשקל ב-' + dm(D.last(wm).off) + '</span>', due ? 'alert' : '') +
-            (P.tracks.length ? tile('היקפים', 'd-mea', '<div class="t-rows">' + P.tracks.map(function (t) { var n = t.pts.length, d = t.pts[n - 1].kg - t.pts[n - 2].kg; return '<span><i>' + t.name + '</i><b>' + t.pts[n - 1].kg.toFixed(1) + '</b><small class="' + (D.tone(d) || 'flat') + '">' + D.sign(d) + '</small></span>'; }).join('') + '</div>', '<span class="add">+ הזנת מדידה</span>') : tile('היקפים', '', '<p class="t-none">אין עדיין מדדים</p>')) +
+            '<div class="t-tile meas' + (P.tracks.length ? '' : ' none') + '">' + (P.tracks.length ? '<button class="t-cover" data-act="d:open:d-mea" aria-label="היסטוריית היקפים"></button>' : '') + '<div class="t-h"><b>היקפים</b>' + (P.tracks.length ? chevBump() : '') + '</div>' +
+              (P.tracks.length ? '<div class="t-rows">' + P.tracks.slice(0, 2).map(function (t) { var n = t.pts.length, d = n > 1 ? t.pts[n - 1].kg - t.pts[n - 2].kg : null; return '<span><i>' + t.name + '</i><b>' + D.num(t.pts[n - 1].kg) + '</b>' + (d === null ? '' : '<small class="' + (D.tone(d) || 'flat') + '">' + D.sign(d) + '</small>') + '</span>'; }).join('') + '</div>' + (P.tracks.length > 2 ? '<p class="t-none">ועוד ' + (P.tracks.length - 2) + '</p>' : '') : '<p class="t-none">אין עדיין מדדים</p>') +
+              '<button class="t-foot t-add" data-act="d:add">+ הזנת מדידה</button></div>' +
             '</div><h3 class="n-psec later">הערות</h3><div class="t-notes"><small>הערות קבועות</small><p>' + me.notes + '</p><button data-act="noop">' + icon('edit', 'bi') + 'עריכה</button></div>' + chatBtn();
         } else if (tab === 'connection') {
           // הסדר של האפליקציה: בקשות, פגישה קרובה, פגישה קבועה, היסטוריית פגישות, הערה קצרה, הכפתור לצ'אט
@@ -539,7 +544,7 @@
     var list = rows.map(function (r, i) {
       return '<div class="e-mrow' + (i === 0 ? ' now' : '') + '"><i class="dot"></i><span class="dt">' + dm(r[0]) + '</span><b>' + r[1] + ' ס"מ</b><span class="dl">' + r[2] + '</span></div>';
     }).join('');
-    return '<div class="l-card e-meas"><b class="nm">' + name + '</b><div class="big"><b>' + since + '</b><span>ס"מ מאז המדידה הראשונה ב-' + dm(firstOff) + '</span></div>' +
+    return '<div class="l-card e-meas"><b class="nm">' + name + '</b>' + (total < 2 ? '' : '<div class="big"><b>' + since + '</b><span>ס"מ מאז המדידה הראשונה ב-' + dm(firstOff) + '</span></div>') +
       '<p class="lbl">כל מדידה, ובכמה זזה מהקודמת</p><div class="e-rail">' + list + '</div>' +
       (total > rows.length ? '<button class="e-mall" data-act="noop">' + icon('expand', 'bi') + 'לכל ' + total + ' המדידות</button>' : '') + '</div>';
   }
@@ -580,7 +585,7 @@
         if (!S.weightLogged) {
           if (sel === 'weight') out += '<div class="n-open nofoot"><div class="n-slbl">' + icon('weight', 'bi v-attention') + 'שקילה</div><div class="n-mrow"><b>מחכה מאתמול</b></div><p class="n-late">המאמן שלך ביקש שקילה פעם בשבוע.</p><div class="n-gap16"></div><button class="n-big" data-act="weight">' + icon('weight', 'bi') + 'הזנת משקל</button></div>';
         }
-        var prows = '<div class="l-card e-prows">' + [['weight', 'משקל גוף', (S.weightLogged ? '76.5' : '76.8') + ' ק"ג · לפני חודש ' + D.num(D.month()[0].kg), 'ttile:weight'], ['ruler', 'היקפים', 'מותן 83.5 · ירך 58.8 ס"מ', 'go:nutrition'], ['fitness', 'כוח', '10 תרגילים במעקב', 'go:workouts']].map(function (r) {
+        var prows = '<div class="l-card e-prows">' + [['weight', 'משקל גוף', (S.weightLogged ? '76.5' : '76.8') + ' ק"ג · לפני חודש ' + D.num(D.month()[0].kg), 'ttile:weight'], ['ruler', 'היקפים', S.tracks.slice(0, 2).map(function (t) { return t.name + ' ' + D.num(D.last(t.pts).kg); }).join(' · ') + ' ס"מ', 'go:nutrition'], ['fitness', 'כוח', '10 תרגילים במעקב', 'go:workouts']].map(function (r) {
           return '<button class="e-prow" data-act="' + r[3] + '"><span class="l-bump sq">' + icon(r[0], 'bi v-coach') + '</span><span class="txt"><b>' + r[1] + '</b><span>' + r[2] + '</span></span>' + chevBump() + '</button>';
         }).join('') + '</div>';
         return '<div class="n-greet"><h2>' + greet() + ', דניאל</h2><p>' + waitLine() + '</p></div>' + strip + counter(tiles, sel, 'ttile', true) + out +
