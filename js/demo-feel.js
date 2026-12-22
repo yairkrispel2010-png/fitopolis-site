@@ -1,7 +1,7 @@
 /* ההדגמה, המגע: החלקה בסרגל התחתון ובקפסולות, והסימון שמחליק למקום החדש. בלי ספריות ובלי תמונות.
    הכללים והזמנים מהקוד של האפליקציה (22/12/2026):
    הסרגל והקפסולות — capsule_swipe.dart, bottom_nav_with_fab.dart: מהירות 150 או דרך של 40, דף אחד בכל החלקה, נעצר בקצוות, ובעברית ימינה מתקדם.
-   בוחר הטווח — range_picker.dart: מהירות 120 בלבד, והאצבע הולכת לכיוון האפשרות (שמאלה מתקדם).
+   בוחר הטווח הולך כאן כמו הסרגל. באפליקציה הוא הפוך (range_picker.dart), וזו טעות שעוברת לתיקון (הניהול, 22/12/2026).
    הסימון — two_part_strip.dart 400ms, הלשוניות 300ms, הקפסולה המתקפלת 450ms, בוחר הטווח 200ms. */
 (function () {
   'use strict';
@@ -34,7 +34,7 @@
       swiped = true; setTimeout(function () { swiped = false; }, 60);                  // הלחיצה שהדפדפן שולח בסוף הגרירה
       var a = g.log[0], rest = e.timeStamp - g.log[g.log.length - 1][0] > 60, dt = e.timeStamp - a[0];
       var speed = rest || dt < 1 ? 0 : (e.clientX - a[1]) / g.u / dt * 1000, far = (e.clientX - g.from) / g.u;
-      var way = g.pick ? (Math.abs(speed) >= 120 ? -speed : 0) : Math.abs(speed) >= 150 ? speed : Math.abs(far) >= 40 ? far : 0;
+      var way = Math.abs(speed) >= 150 ? speed : Math.abs(far) >= 40 ? far : 0;
       if (!way || !g.strip.isConnected) return;
       var all = [].slice.call(g.strip.querySelectorAll('[data-act]')), at = all.findIndex(function (b) { return b.classList.contains('on') || b.classList.contains('is-on'); });
       var to = all[at + (way > 0 ? 1 : -1)];
@@ -45,7 +45,7 @@
       if (e.button || !ph.started || ph.turning || ph.counting) return;
       var strip = e.target.closest && e.target.closest(STRIPS);
       if (!strip) return;
-      d = { id: e.pointerId, strip: strip, pick: strip.matches(PICK), x: e.clientX, y: e.clientY, u: unit(strip), slop: e.pointerType === 'mouse' ? 4 : 18, on: false, log: [[e.timeStamp, e.clientX]] };
+      d = { id: e.pointerId, strip: strip, x: e.clientX, y: e.clientY, u: unit(strip), slop: e.pointerType === 'mouse' ? 4 : 18, on: false, log: [[e.timeStamp, e.clientX]] };
       window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', drop);
     });
     ph.root.addEventListener('click', function (e) { if (swiped) { swiped = false; e.stopPropagation(); e.preventDefault(); } }, true);
