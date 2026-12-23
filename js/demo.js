@@ -594,7 +594,7 @@
         var sel = ph.tTile && !(ph.tTile === 'weight' && S.weightLogged) ? ph.tTile : 'meals';
         var tiles = [['meals', eaten + '<small>/' + total + '</small>', 'ארוחות היום', null, total && eaten === total], ['workouts', doneWos() + '<small>/' + S.wo.list.length + '</small>', 'אימונים השבוע'], ['weight', '<i>ק"ג</i>' + (S.weightLogged ? '76.5' : '76.8'), 'משקל', null, false, true]].slice(0, S.weightLogged ? 2 : 3);     // אין שקילה שמחכה: הריבוע יורד
         var out = '';
-        var strip = S.unreadByTrainee ? '<button class="e-strip" data-act="go:chat">' + icon('campaign', 'bi v-coach') + '<span class="txt"><b>יואב שלח לך הודעה</b><span>' + esc(lastTrainerText()) + '</span></span>' + chevBump() + '</button>' : '';
+        var strip = S.unreadByTrainee ? '<button class="e-strip" data-act="go:chat">' + icon('campaign', 'bi v-coach') + '<span class="txt"><b>הודעה חדשה מיואב</b><span>' + esc(lastTrainerText()) + '</span></span>' + chevBump() + '</button>' : '';
         // הארוחה
         if (sel === 'meals') {
           if (nm) { var b = mealOpenBody(nm); out += '<div class="n-open"><div class="n-slbl">' + icon('restaurant', 'bi v-coach') + 'הארוחה הבאה</div><div class="n-mrow"><b>' + esc(nm.name) + '</b>' + (nm.time ? '<span class="n-tchip">' + icon('schedule', 'bi v-coach') + B.ltr(nm.time) + '</span>' : '') + '</div>' + mealLate(nm) + b.parts + '<button class="n-eat" data-act="eatnext">' + icon('check-circle', 'bi') + 'סמן שאכלת</button>' + b.macros + lookDoor('restaurant', 'לתפריט המלא', 'go:nutrition') + '</div>'; }
