@@ -140,3 +140,18 @@
 }
 /* "איפוס" מתחת לטלפון יושב בחלק הכהה של רקע הפתיח, ולכן מקבל את הגוון הכהה של .fx-num */
 .hero .demo-hint .reset-btn { color: #0B6A71; }
+
+/* Home copy proposal (26/12/2026): the three lines under the contact button, and "will my trainees use it" */
+.after-cta { max-width: 420px; color: var(--ink-soft); font-size: 15.5px; line-height: 1.55; }
+.after-cta-t { margin: 0 0 6px; font-weight: 600; color: var(--ink); }
+.after-cta ol { margin: 0; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 4px; }
+.after-cta li::marker { color: var(--trainer-text); font-weight: 600; }
+.useit { margin-bottom: 120px; }
+.useit .section-title { text-align: center; margin-bottom: 32px; }
+.useit-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; max-width: 960px; margin-inline: auto; align-items: stretch; }
+.useit-card { background: #FFFFFF; border: 1px solid var(--line); border-radius: 26px; padding: 28px 26px; display: flex; flex-direction: column; gap: 14px; }
+.useit-card .voice-dot { width: 14px; height: 14px; border-radius: 999px; }
+.useit-card h3 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 21px; }
+.useit-card p { margin: 0; font-size: 17px; line-height: 1.7; color: var(--ink-soft); }
+@media (min-width: 921px) { .hero-cta { align-items: flex-start; } }
+@media (max-width: 860px) { .useit { margin-bottom: 84px; } .useit-cards { grid-template-columns: 1fr; gap: 18px; } }
