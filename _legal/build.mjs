@@ -44,13 +44,13 @@ const CHROME = {
   he: {
     dir: 'rtl', skip: 'דלג לתוכן הראשי', navLabel: 'ניווט ראשי', home: 'בית', support: 'תמיכה',
     other: 'English', otherLang: 'en', fontLang: 'hebrew',
-    back: 'חזרה לדף הבית', a11y: 'הצהרת נגישות', terms: 'תנאי השימוש', privacy: 'מדיניות הפרטיות', del: 'מחיקת חשבון', copy: '© 2026 פיטופוליס',
+    back: 'חזרה לדף הבית', a11y: 'הצהרת נגישות', terms: 'תנאי השימוש', privacy: 'מדיניות הפרטיות', del: 'מחיקת חשבון', about: 'אודות', copy: '© 2026 פיטופוליס',
     suffix: '',
   },
   en: {
     dir: 'ltr', skip: 'Skip to main content', navLabel: 'Main', home: 'Home', support: 'Support',
     other: 'עברית', otherLang: 'he', fontLang: 'latin',
-    back: 'Back to home', a11y: 'Accessibility statement', terms: 'Terms of Use', privacy: 'Privacy Policy', del: 'Delete account', copy: '© 2026 FITOPOLIS',
+    back: 'Back to home', a11y: 'Accessibility statement', terms: 'Terms of Use', privacy: 'Privacy Policy', del: 'Delete account', about: 'About', copy: '© 2026 FITOPOLIS',
     suffix: '-en',
   },
 };
@@ -220,6 +220,7 @@ function page(docKey, lang, doc, rendered) {
   const c = CHROME[lang];
   const exists = (f) => fs.existsSync(path.join(ROOT, f));
   const foot = [`<a href="/">${c.back}</a>`];
+  if (exists(`about${c.suffix}.html`)) foot.push(`<a href="about${c.suffix}.html">${c.about}</a>`);
   if (exists(DOCS.terms[lang].file)) foot.push(`<a href="${DOCS.terms[lang].file}">${c.terms}</a>`);
   if (exists(DOCS.privacy[lang].file)) foot.push(`<a href="${DOCS.privacy[lang].file}">${c.privacy}</a>`);
   if (exists(`delete-account${c.suffix}.html`)) foot.push(`<a href="delete-account${c.suffix}.html">${c.del}</a>`);

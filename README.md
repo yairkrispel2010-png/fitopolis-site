@@ -8,6 +8,7 @@
 
 - `index.html` — דף הבית (קהל: מאמנים)
 - `support.html` — דף תמיכה
+- `about.html` · `about-en.html` — אודות, והתודה ל-Aharon Fitness (הנוסח אושר, 27/12/2026); האפליקציה פותחת את הדף הזה. שינוי באחד נעשה גם בשני
 - `accessibility.html` — הצהרת נגישות
 - `privacy.html` · `privacy-en.html` · `terms.html` · `terms-en.html` — **נוצרים, לא נערכים ביד.** פקודה אחת מהשורש:
   `node _legal/build.mjs [--date DD/MM/YYYY]`. הסקריפט קורא את הטיוטה של התכנון מ-`origin/main` של ריפו האפליקציה
