@@ -1,7 +1,12 @@
 /* ═══ The app's approved look inside the demo phone (29/12/2026). Loaded last, over phone.css and phone-look.css, only inside .dp:
    worn paper behind everything, one coloured head joined to the white card under it, titles inside their cards.
    The sizes are the app's own, in the phone's unit (--k). To go back: take this file out and restore js/demo.js. ═══ */
+/* the app's title face in its two weights: 600 for a page's title, 500 for names and the titles of cards */
+@font-face { font-family: "Fredoka Phone"; font-weight: 500; font-display: swap; src: url("../assets/fonts/fredoka-500.woff2") format("woff2"); }
+@font-face { font-family: "Fredoka Phone"; font-weight: 600; font-display: swap; src: url("../assets/fonts/fredoka-600-hebrew.woff2") format("woff2"); unicode-range: U+0590-05FF, U+200C-2010, U+20AA; }
+@font-face { font-family: "Fredoka Phone"; font-weight: 600; font-display: swap; src: url("../assets/fonts/fredoka-600-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2011-206F, U+2212; }
 .dp {
+  --fd: "Fredoka Phone", "Fredoka", "Rubik", system-ui, sans-serif;
   --k: 0.73;                                   /* a phone 386 wide: the app's own proportions */
   --tray: #237E85; --onTray: #FFFFFF; --trayHr: rgba(255, 255, 255, 0.34);
   --grain: url("../assets/app-grain.webp"); --grain-size: calc(128px * var(--k)) calc(128px * var(--k));
@@ -333,3 +338,38 @@
 .dp .dp-topbar[hidden] + .dp-stage.is-down {
   --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Crect width='100%25' height='100%25' rx='20'/%3E%3C/svg%3E") calc(18px * var(--k)) calc(4px * var(--k)) / calc(100% - 36px * var(--k)) calc(124px * var(--k)) no-repeat, linear-gradient(180deg, transparent calc(34px * var(--k)), #000 calc(60px * var(--k)));
   -webkit-mask: var(--m); mask: var(--m); }
+
+/* ── after the blind read ── */
+/* counted numbers are in the app's digit face */
+.dp .y-tray .n-count .n-tile .num, .dp .y-tray .n-seg button b, .dp .n-macros .m b, .dp .k-bignum b, .dp .t-num b, .dp .w-big b, .dp .e-meas .big b, .dp .b-plan .nm b, .dp .d-body .d-since b, .dp .y-light .n-seg button b { font-family: var(--fn); font-weight: 400; }
+.dp .y-tray .n-count .n-tile .num { font-size: calc(28px * var(--k)); } .dp .y-tray .n-count .n-tile.on .num { font-size: calc(46px * var(--k)); } .dp .y-tray .n-count .n-tile.on[data-act$=":weight"] .num { font-size: calc(34px * var(--k)); } .dp .y-tray .n-seg button b { font-size: calc(25px * var(--k)); }
+/* a title beside the way back */
+.dp .n-phead > b, .dp .n-phead .tt b, .dp .n-chead b, .dp .n-phead.tall .y-bar > b { font-size: calc(28px * var(--k)); font-weight: 600; } .dp .b-head > b { font-size: calc(27px * var(--k)); } .dp .y-run > b { font-size: calc(23px * var(--k)); } .dp .y-bar .nm b { font-size: calc(27px * var(--k)); }
+.dp .n-chead { min-height: calc(70px * var(--k)); }
+.dp .d-head { margin-bottom: calc(10px * var(--k)); } .dp .d-body { padding-top: 0; } .dp .is-build .n-phead, .dp .b-head { margin-bottom: calc(12px * var(--k)); }
+.dp .l-bump.chev svg { width: calc(21px * var(--k)); height: calc(21px * var(--k)); } .dp .e-strip .l-bump.chev { color: #0E7780; }
+.dp .y-find { font-weight: 500; }
+.dp .y-tray .y-hr { --trayHr: rgba(255, 255, 255, 0.34); } .dp[data-side="trainee"] .y-tray .y-hr { --trayHr: rgba(51, 27, 4, 0.27); }
+.dp .y-tray .y-sub + .y-hr { margin: calc(12px * var(--k)) 0 calc(10px * var(--k)); } .dp .y-tray .y-hr + .n-count { margin-top: 0; }
+/* the small calendar on a face: on its own white circle */
+.dp .n-badge { width: calc(23px * var(--k)); height: calc(23px * var(--k)); border: 0; background: var(--card); box-shadow: 0 1px 2px rgba(80, 64, 48, 0.22); } .dp .n-badge svg { width: calc(15px * var(--k)); height: calc(15px * var(--k)); }
+.n-tag.big.wait::before { background: var(--muted); }
+.y-tick svg path { stroke: currentColor !important; stroke-width: 1.1; }
+.k-bub.from-trainee time, .k-bub time { font-weight: 500; }
+.dp .k-form .y-got { font-weight: 600; font-size: calc(14px * var(--k)); }
+.dp .k-tline .row.v-trainee { justify-content: flex-end; padding-inline-end: calc(10px * var(--k)); box-sizing: border-box; } .dp .k-tline .row.v-trainee .col { min-width: 0; }
+.dp .n-coord .n-acts { margin-top: calc(12px * var(--k)); } .dp .n-card .n-acts { margin-top: calc(16px * var(--k)); }
+/* plan pages */
+.dp .n-phead .b-save { min-height: calc(40px * var(--k)); padding-inline: calc(20px * var(--k)); font-size: calc(15px * var(--k)); }
+.dp .b-mode { text-align: center; } .dp .b-chips.seg, .dp .b-chips.seg button { border-radius: 999px; } .dp .b-chips.seg { box-shadow: none; }
+.dp .b-card > .b-in-h { margin-inline: calc(20px * var(--k)); padding-inline: 0; } .dp .b-card.solo { padding-inline: calc(20px * var(--k)); } .dp .b-card.pad > .b-in-h, .dp .b-who > .b-in-h { margin-inline: 0; }
+.dp .b-card .b-line { margin-inline: calc(20px * var(--k)); padding-inline: 0; } .dp .b-form .b-card .b-line { margin-inline: 0; }
+.dp .b-target .two b { font-family: var(--fb); font-weight: 700; font-size: calc(18px * var(--k)); } .dp .b-target .two i { font-weight: 700; font-size: calc(16px * var(--k)); color: inherit; } .dp .b-target .ac i { color: #0E7780; } .dp .b-target .two { padding-top: calc(2px * var(--k)); }
+.dp .b-new { flex-direction: row; } .dp .b-new .l-bump svg { stroke-width: 0; }
+/* numbers */
+.dp .d-card .n-tabs { height: calc(52px * var(--k)); border-radius: 999px; } .dp .d-card .n-tabs button { border-radius: 999px; } .dp .d-card .n-tabs button.on { color: var(--ink); } .dp .d-step button { width: calc(38px * var(--k)); height: calc(38px * var(--k)); }
+.dp .k-range { padding: calc(5px * var(--k)); } .dp .k-range button { min-height: calc(42px * var(--k)); font-size: calc(14.5px * var(--k)); } .dp .k-seg button { min-height: calc(42px * var(--k)); }
+.dp .k-varhead .railhint { font-weight: 400; font-size: calc(13px * var(--k)); color: var(--muted); } .dp .withrail + .k-bignum { margin-top: calc(-22px * var(--k)); } .dp .k-from { font-size: calc(14px * var(--k)); }
+.dp .k-excard .prev { font-size: calc(18px * var(--k)); } .dp .k-excard .k-field small { font-size: calc(12px * var(--k)); padding: 0 3px; top: -5px; } .dp .k-excard .k-field b { font-size: calc(18px * var(--k)); }
+.y-mf { border-top: 1px solid var(--border); } .y-mf .hd { display: flex; align-items: center; gap: calc(12px * var(--k)); width: 100%; min-height: calc(60px * var(--k)); color: var(--ink); text-align: start; } .y-mf .hd .nm { flex: 1; } .y-mf .tot { font-size: calc(16px * var(--k)); font-weight: 700; }
+.dp .y-mlist .y-mf .e-meas { padding: 0 0 calc(14px * var(--k)); border-top: 0; } .dp .e-mrow:not(.now) .dl { color: var(--muted); } .dp .e-mrow.now .dot { width: calc(12px * var(--k)); height: calc(12px * var(--k)); margin-inline: calc(-1.5px * var(--k)); }

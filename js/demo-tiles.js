@@ -319,7 +319,7 @@ window.FitTiles = function (h) {
     // המתאמן: שלושת המדדים שלו, כל אחד בדף משלו
     'm-wgt': function (ph) { return mine('משקל גוף', function () { return page('', bodyWeight(ph)); }); },
     'm-his': function () { return mine('היסטוריית משקל', function () { return page('', rail(weighRows(weights()), KG)); }); },
-    'm-mea': function () { return mine('היקפים', function () { return page('', '<div class="l-card y-mlist"><p class="y-hs">המאמן מודד אותך, וכל מדידה נשמרת כאן.</p>' + h.measures() + '</div>'); }); },
+    'm-mea': function (ph) { return mine('היקפים', function () { return page('', '<div class="l-card y-mlist"><p class="y-hs">המאמן מודד אותך, וכל מדידה נשמרת כאן.</p>' + h.measures(ph) + '</div>'); }); },
     'm-str': function (ph) {
       var bare = function (k) { return screens[k](ph).replace(/^.*?<div class="d-body">/, '').replace(/<\/div>$/, ''); };
       return mine('כוח', function () { return page('', h.strength(ph) + sec('המשקל בכל תרגיל') + bare('d-str') + sec('משך כל אימון') + bare('d-len')); });
@@ -407,10 +407,10 @@ window.FitTiles = function (h) {
     var v = p[1], r = range(ph);
     if (v === 'open') {
       (ph.dStack = ph.dStack || []).push({ s: ph.screen, top: ph.stage.scrollTop, arg: ph.dArg, open: ph.dOpen });
-      ph.dArg = p[3]; ph.dOpen = p[3] && p[2] !== 'd-log' ? p[3] : null;
+      ph.dArg = p[3]; ph.dOpen = p[2] === 'm-mea' ? 'me-0' : p[3] && p[2] !== 'd-log' ? p[3] : null;
       if (ph.screen === 'profile') { ph.dDay = null; ph.dTrack = null; }
       go(ph, p[2], 0);
-      if (ph.dOpen) ph.reveal = ph.dOpen;
+      if (ph.dOpen && p[3]) ph.reveal = ph.dOpen;
     }
     else if (v === 'back') { var b = (ph.dStack || []).pop() || { s: ph.side === 'trainee' ? 'today' : 'profile', top: 0 }; ph.dArg = b.arg; ph.dOpen = b.open; go(ph, b.s, b.top, true); }
     else if (v === 'day') ph.dDay = +p[2];

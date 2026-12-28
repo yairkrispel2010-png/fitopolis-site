@@ -13,16 +13,16 @@
   function place(st, n) { var j = n && n.closest('.y-join'); return j && st.firstElementChild ? [].indexOf.call(st.firstElementChild.children, j) : -1; }
 
   /* ── הגרף ─────────────────────────────────────────────────────────── */
-  function points(d) { var n = d.match(/-?[\d.]+/g).map(Number), out = [[n[0], n[1]]]; for (var i = 2; i + 5 < n.length; i += 6) out.push([n[i + 4], n[i + 5]]); return out; }
-  function curve(P) { var d = 'M' + P[0][0].toFixed(1) + ',' + P[0][1].toFixed(1); for (var i = 1; i < P.length; i++) { var a = P[i - 1], b = P[i], c = ((a[0] + b[0]) / 2).toFixed(1); d += ' C' + c + ',' + a[1].toFixed(1) + ' ' + c + ',' + b[1].toFixed(1) + ' ' + b[0].toFixed(1) + ',' + b[1].toFixed(1); } return d; }
-  function high(P, x) { for (var i = 1; i < P.length; i++) if (x <= P[i][0]) { var a = P[i - 1], b = P[i], t = b[0] - a[0] ? Math.max(0, (x - a[0]) / (b[0] - a[0])) : 1; return a[1] + (b[1] - a[1]) * t * t * (3 - 2 * t); } return P[P.length - 1][1]; }
+  function points(d) { var n = d.match(/-?[\d.]+/g).map(Number), out = []; for (var i = 0; i + 1 < n.length; i += 2) out.push([n[i], n[i + 1]]); return out; }
+  function straight(P) { return 'M' + P.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' L'); }
+  function high(P, x) { for (var i = 1; i < P.length; i++) if (x <= P[i][0]) { var a = P[i - 1], b = P[i], t = b[0] - a[0] ? Math.max(0, (x - a[0]) / (b[0] - a[0])) : 1; return a[1] + (b[1] - a[1]) * t; } return P[P.length - 1][1]; }
   function line(svg) { return svg.querySelectorAll('path')[1]; }
   function bend(svg, from) {
     var ln = line(svg), ar = svg.querySelector('path'), end = ln.getAttribute('d'), area = ar.getAttribute('d'), P = points(end), foot = area.slice(end.length), cs = all(svg, 'circle'), t0 = performance.now();
     var was = P.map(function (p) { return high(from, p[0]); });
     (function step(t) {
       if (!ln.isConnected) return;
-      var x = Math.max(0, Math.min(1, (t - t0) / GROW)), e = 1 - Math.pow(1 - x, 3), N = P.map(function (p, i) { return [p[0], was[i] + (p[1] - was[i]) * e]; }), d = x < 1 ? curve(N) : end;
+      var x = Math.max(0, Math.min(1, (t - t0) / GROW)), e = 1 - Math.pow(1 - x, 3), N = P.map(function (p, i) { return [p[0], was[i] + (p[1] - was[i]) * e]; }), d = x < 1 ? straight(N) : end;
       ln.setAttribute('d', d); ar.setAttribute('d', x < 1 ? d + foot : area);
       cs.forEach(function (c, i) { c.setAttribute('cy', N[i >> 1][1].toFixed(1)); });
       if (x < 1) requestAnimationFrame(step);

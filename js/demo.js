@@ -69,7 +69,7 @@
   function cs() { return pOf(WHO); }
   var B = window.FitBuilder({ state: cs, who: function () { return WHO; }, as: as, full: FULL, pay: function (tid) { return payOf(WHO, tid); }, payTpls: function () { return PAYT; }, icon: icon, esc: esc, client: client, cav: cav, facts: function (c, n) { return facts(c, n); }, changed: function (k, was, is) { D.changed(k, was, is); if (WHO === 'daniel' && B.diffs(k, was, is).length) L.tell('trainee', k === 'm' ? 'menu' : 'plan', 'יואב'); } });
   // הדפים שמאחורי ארבעת הריבועים (demo-tiles.js) מצטרפים לדפי הבנייה: אותו מעבר ואותו עדכון חלק
-  var D = window.FitTiles({ state: cs, who: function () { return WHO; }, as: as, full: FULL, client: client, icon: icon, esc: esc, B: B, dayAt: dayAt, dm: dm, dmy: dmy, now: now, formSheet: formSheet, measures: function () { return measList(true); }, strength: function (ph) { return pane('strength', ph, 'var_strength') + FOOTNOTE; } });
+  var D = window.FitTiles({ state: cs, who: function () { return WHO; }, as: as, full: FULL, client: client, icon: icon, esc: esc, B: B, dayAt: dayAt, dm: dm, dmy: dmy, now: now, formSheet: formSheet, measures: function (ph) { return measList(true, ph); }, strength: function (ph) { return pane('strength', ph, 'var_strength') + FOOTNOTE; } });
   var L = window.FitLast({ root: function () { return S; }, icon: icon, esc: esc, dm: dm, wd: wd, now: now });
   var F = window.FitFeel, M = window.FitMove;
   Object.keys(D.sheets).forEach(function (k) { B.sheets[k] = D.sheets[k]; });
@@ -151,7 +151,7 @@
   function coStatus(k, viewer) {
     var s = S.co[k], t = turn(k);
     if (S.off[k] || s === 'gone') return ['בוטלה', 'quiet'];
-    return s === 'ok' ? ['אושרה ✓', 'ok'] : s === 'no' ? ['נדחתה', 'quiet'] : [(s === 'alt' || MEETINGS[k].alt ? 'הצעה חלופית - ' : '') + (t === viewer ? 'ממתין לאישורך' : viewer === 'trainer' ? 'ממתין לאישור המתאמן' : 'ממתין לאישור המאמן'), 'big'];
+    return s === 'ok' ? ['אושרה ✓', 'ok'] : s === 'no' ? ['נדחתה', 'quiet'] : [(s === 'alt' || MEETINGS[k].alt ? 'הצעה חלופית - ' : '') + (t === viewer ? 'ממתין לאישורך' : viewer === 'trainer' ? 'ממתין לאישור המתאמן' : 'ממתין לאישור המאמן'), t === viewer ? 'big' : 'big wait'];
   }
   function coId(k) { return k.slice(0, 3) === 'rq-' ? k.slice(3) : k; }
   function coKey(a) { return /^(rq-|nw-|prop$)/.test(a) ? a : 'rq-' + a; }
@@ -237,16 +237,16 @@
   }
   // LineChart: קו חלק, מילוי 12%, נקודות (האחרונה גדולה), ועד 4 תוויות תאריך ברצועה של 18
   function chart(vals, color, h, dates) {
-    var W = 240, H = h, pad = 10, n = vals.length, min = Math.min.apply(null, vals), max = Math.max.apply(null, vals), span = (max - min) || 1;
+    var W = 336, H = h, pad = 7, n = vals.length, min = Math.min.apply(null, vals), max = Math.max.apply(null, vals), span = (max - min) || 1;
     var strip = dates ? 18 : 0;
     var P = vals.map(function (v, i) { return [pad + (W - 2 * pad) * i / (n - 1 || 1), pad + (H - 2 * pad) * (1 - (v - min) / span)]; });
     var d = 'M' + P[0][0].toFixed(1) + ',' + P[0][1].toFixed(1);
-    for (var i = 1; i < n; i++) { var a = P[i - 1], b = P[i], cx = (a[0] + b[0]) / 2; d += ' C' + cx.toFixed(1) + ',' + a[1].toFixed(1) + ' ' + cx.toFixed(1) + ',' + b[1].toFixed(1) + ' ' + b[0].toFixed(1) + ',' + b[1].toFixed(1); }
+    for (var i = 1; i < n; i++) { d += ' L' + P[i][0].toFixed(1) + ',' + P[i][1].toFixed(1); }
     var fill = d + ' L' + P[n - 1][0].toFixed(1) + ',' + (H - pad) + ' L' + P[0][0].toFixed(1) + ',' + (H - pad) + ' Z';
     var dots = '';
     P.forEach(function (p, i) { var last = i === n - 1, r = last ? 5 : (n > 20 ? 2.2 : 3); dots += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + r + '" fill="' + color + '"/><circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + (last ? r * 0.6 : 0).toFixed(1) + '" fill="#FFFFFF"/>'; });
     var labels = '';
-    if (dates) dates.forEach(function (t, i) { var x = pad + (W - 2 * pad) * i / (dates.length - 1 || 1); labels += '<text x="' + x.toFixed(1) + '" y="' + (H + 13) + '" font-size="10" fill="#5C6B75" text-anchor="' + (i === 0 ? 'start' : i === dates.length - 1 ? 'end' : 'middle') + '" font-family="Rubik, Arial, sans-serif">' + t + '</text>'; });
+    if (dates) dates.forEach(function (t, i) { var x = pad + (W - 2 * pad) * i / (dates.length - 1 || 1); labels += '<text x="' + x.toFixed(1) + '" y="' + (H + 13) + '" font-size="12.5" fill="#5C6B75" text-anchor="' + (i === 0 ? 'start' : i === dates.length - 1 ? 'end' : 'middle') + '" font-family="Rubik, Arial, sans-serif">' + t + '</text>'; });
     return '<svg class="k-chart" viewBox="0 0 ' + W + ' ' + (H + strip) + '" style="--h:' + (H + strip) + 'px" aria-hidden="true"><path d="' + fill + '" fill="' + color + '" fill-opacity="0.12" stroke="none"/><path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>' + dots + labels + '</svg>';
   }
   function rangePicker(opts, active, prefix) { return '<div class="k-range">' + opts.map(function (o) { return '<button class="' + (o === active ? 'on' : '') + '" data-act="' + prefix + ':' + o + '">' + o + '</button>'; }).join('') + '</div>'; }
@@ -442,7 +442,7 @@
         if (sel === 'msg') card = '<div class="l-rows">' + msgRows.join('') + '</div>' + lookDoor('chat', "לכל הצ'אטים", 'go:chat');
         if (sel === 'need') card = '<div class="l-rows">' + needRows.join('') + '</div>' + lookDoor('people', 'לכולם', 'go:clients:needs');
         var up = upcoming().slice(0, 4).map(meetRow).join('');
-        var head = tray(greet() + ', יואב', { sub: tiles.length ? waitLine() : 'כרגע אף אחד לא מחכה לך', flat: true, inner: tiles.length ? counter(tiles, sel, 'htile') : '' });
+        var head = tray(greet() + ', יואב', { sub: tiles.length ? waitLine() : 'כרגע אף אחד לא מחכה לך', flat: !tiles.length, inner: tiles.length ? counter(tiles, sel, 'htile') : '' });
         return (card ? joined(head, card) : '<div class="y-join">' + head + '</div>') +
           '<div class="l-card">' + lookHead('calendar', 'v-coach', 'הפגישות הקרובות') + '<div class="l-rows">' + up + '</div>' + lookDoor('calendar', 'לכל הפגישות', 'go:meetings') + '</div>';
       },
@@ -517,7 +517,7 @@
         var cl = client(WHO), pre = presetsOf(WHO), preset = pre[ph.presetIdx % pre.length];
         return '<div class="n-chead"><button class="back" data-act="go:chat" aria-label="חזרה">' + icon('arrow', 'bi') + '</button><button class="who" data-act="' + toPage(WHO) + '">' + av(cl.c, cl.ini, 40, 'trainee', null, cl.pic) + '<span class="col"><b>' + cl.name + '</b></span></button></div>' +
           '<div class="k-bubbles">' + cs().chat.map(function (m) { return bubble(m, 'trainer'); }).join('') + '</div>' +
-          '<div class="n-composer"><span class="field"><span>' + esc(preset) + '</span>' + icon('photo', 'bi') + '</span><button class="send" data-act="send:trainer" aria-label="שלח">' + icon('send', 'bi') + '</button></div>';
+          '<div class="n-composer"><span class="field"><span>' + esc(preset) + '</span>' + icon('bolt', 'bi') + icon('photo', 'bi') + '</span><button class="send" data-act="send:trainer" aria-label="שלח">' + icon('send', 'bi') + '</button></div>';
       },
       meetings: function (ph) {
         var cat = ph.meetCat || 'upcoming';
@@ -582,18 +582,19 @@
 
   // The measurements as the app shows them now: a card per place, the change since the first, then each measurement on a rail.
   // rows: [day offset, cm, change from the one before ('' for the first)]
-  function measCard(name, since, firstOff, rows, total) {
+  function measCard(name, since, firstOff, rows, total, fold) {
     var list = rows.map(function (r, i) {
       return '<div class="e-mrow' + (i === 0 ? ' now' : '') + '"><i class="dot"></i><span class="dt">' + dm(r[0]) + '</span><b>' + r[1] + ' ס"מ</b><span class="dl">' + r[2] + '</span></div>';
     }).join('');
+    if (fold) return '<div class="y-mf' + (fold.open ? ' open' : '') + '" data-k="' + fold.id + '"><button class="hd" data-act="d:fold:' + fold.id + '" aria-expanded="' + fold.open + '"><b class="nm">' + name + '</b>' + (fold.open || total < 2 ? '' : '<b class="tot">' + since + ' ס"מ</b>') + B.chev(fold.open) + '</button>' + B.fold(fold.open, '<div class="e-meas">' + (total < 2 ? '' : '<div class="big"><b>' + since + '</b><span>ס"מ מאז המדידה הראשונה ב-' + dm(firstOff) + '</span></div>') + '<p class="lbl">כל מדידה, ובכמה זזה מהקודמת</p><div class="e-rail">' + list + '</div></div>') + '</div>';
     return '<div class="l-card e-meas"><b class="nm">' + name + '</b>' + (total < 2 ? '' : '<div class="big"><b>' + since + '</b><span>ס"מ מאז המדידה הראשונה ב-' + dm(firstOff) + '</span></div>') +
       '<p class="lbl">כל מדידה, ובכמה זזה מהקודמת</p><div class="e-rail">' + list + '</div>' +
       (total > rows.length ? '<button class="e-mall" data-act="d:open:m-mea">' + icon('expand', 'bi') + 'לכל ' + total + ' המדידות</button>' : '') + '</div>';
   }
-  function measList(all) {                                               // אותן מדידות שהמאמן רואה בדף ההיקפים
-    return S.tracks.map(function (tr) {
+  function measList(all, ph) {                                               // אותן מדידות שהמאמן רואה בדף ההיקפים
+    return S.tracks.map(function (tr, at) {
       var p = tr.pts, n = p.length, rows = p.map(function (x, i) { return [x.off, x.kg.toFixed(1), i ? D.sign(x.kg - p[i - 1].kg) : '']; }).reverse();
-      return measCard(tr.name, D.sign(p[n - 1].kg - p[0].kg), p[0].off, n > 5 && !all ? rows.slice(0, 4) : rows, n);
+      return measCard(tr.name, D.sign(p[n - 1].kg - p[0].kg), p[0].off, n > 5 && !all ? rows.slice(0, 4) : rows, n, ph && { id: 'me-' + at, open: ph.dOpen === 'me-' + at });
     }).join('');
   }
   var trainee = {
@@ -780,7 +781,7 @@
     if (kind === 'request') return formSheet('בקשת פגישה', ph.saved ? confirmCheck('הבקשה נשלחה למאמן', '')
       : whenRow(dmy(2), '18:00') + '<div class="k-avail">' + icon('event-busy', 'bi v-coach') + '<b>אפשר לבחור רק ימים שהמאמן הגדיר בהם זמינות — שאר הימים חסומים בלוח.</b></div>' +
         labeled('נושא (חובה)', 'עדכון תפריט', 'על מה תרצה לדבר?') + howRow('טלפון', '30 דקות') + primary('שלח בקשה', 'requestsend', 'trainee'));
-    if (kind === 'aerobic') return formSheet('כמה עשית?', labeled('אירובי', S.wo.aer.min + ' דק׳', '') + primary('סמן שביצעת', 'aerosave', 'trainee'));
+    if (kind === 'aerobic') return !S.wo.aer ? '' : formSheet('כמה עשית?', labeled('אירובי', S.wo.aer.min + ' דק׳', '') + primary('סמן שביצעת', 'aerosave', 'trainee'));
     var nk = kind === 'meeting' && upcoming('daniel')[0], nm = nk && MEETINGS[nk], here = nk && S.attendance === nk;
     if (nm) return formSheet('פרטי הפגישה', meetTop(nm) + calRow(nk, 'trainee') +
       (here ? '<p class="k-center good">אישרת שאתה מגיע ✓</p><div class="k-attend"><button class="k-textbtn muted" data-act="unconfirm">' + icon('undo', 'bi') + 'ביטול האישור</button></div>' : '<div class="k-attend"><button class="k-textbtn good" data-act="confirm">' + icon('check-circle', 'bi') + 'אני בוודאות מגיע</button></div>') +
@@ -1161,7 +1162,7 @@
       }
     }
     else if (p[0] === 'rg') { ph.rg = p[1]; }
-    else if (p[0] === 'aerosave') { if (S.aerobic < S.wo.aer.times) { S.aerobic++; S.aerLog.push(now()); } ph.sheetKind = null; }
+    else if (p[0] === 'aerosave') { if (S.wo.aer && S.aerobic < S.wo.aer.times) { S.aerobic++; S.aerLog.push(now()); } ph.sheetKind = null; }
     else if (p[0] === 'aerundo') { S.aerobic = Math.max(0, S.aerobic - 1); S.aerLog.pop(); }
     else if (p[0] === 'weight') { ph.sheetKind = 'weight'; ph.saved = false; ph.navOpen = false; }
     else if (p[0] === 'weightsave') { S.weightLogged = true; S.weight = 76.5; ph.saved = true; scheduleClose(ph, 3200); }
