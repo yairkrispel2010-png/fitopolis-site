@@ -121,7 +121,7 @@ window.FitTiles = function (h) {
   function mine(title, fn) { own = title; try { return fn(); } finally { own = null; } }
   function head(title) { return '<div class="n-phead d-head"><button class="back" data-act="d:back" aria-label="חזרה">' + icon('arrow', 'bi') + '</button><span class="tt"><b role="heading" aria-level="2">' + (own || title) + '</b>' + (own ? '' : '<small>' + h.client(h.who()).name + '</small>') + '</span></div>'; }
   // הכותרת של חלק יושבת בתוך הכרטיס שלו
-  function inCard(s) { return s.replace(/(<div class="d-sec[^"]*">(?:(?!<\/div>).)*<\/div>)(<section class="d-card[^>]*>)/g, '$2$1'); }
+  function inCard(s) { return s.replace(/(<div class="d-sec[^"]*">(?:(?!<\/div>).)*<\/div>)(<div class="d-rail">[\s\S]*)$/, '<section class="d-card">$1$2</section>').replace(/(<div class="d-sec[^"]*">(?:(?!<\/div>).)*<\/div>)(<section class="d-card[^>]*>)/g, '$2$1'); }
   function page(title, body) { return head(title) + '<div class="d-body">' + inCard(body) + '</div>'; }
   function sec(t, extra) { return '<div class="d-sec"><h3>' + t + '</h3>' + (extra || '') + '</div>'; }
   function box(inner, cls, k) { return '<section class="d-card' + (cls ? ' ' + cls : '') + '"' + (k ? ' data-k="' + k + '"' : '') + '>' + inner + '</section>'; }
@@ -266,7 +266,7 @@ window.FitTiles = function (h) {
       if (ch !== null && kept.every(Boolean)) { sum += ch; any = true; }
       return '<div class="wk"><span dir="ltr">' + (A.getMonth() === Z.getMonth() ? A.getDate() + '–' + Z.getDate() + '/' + (Z.getMonth() + 1) : A.getDate() + '/' + (A.getMonth() + 1) + '–' + Z.getDate() + '/' + (Z.getMonth() + 1)) + '</span><div role="img" aria-label="' + keptLine(kept.filter(Boolean).length) + '">' + kept.map(function (x) { return '<i class="' + (x === null ? 'no' : x ? 'on' : '') + '"></i>'; }).join('') + '</div><b dir="ltr">' + (ch === null ? '' : sign(ch)) + '</b></div>';
     }).join('');
-    return box('<span class="w-pill">' + (dir ? (dir < 0 ? 'יורד' : 'עולה') + (same >= 3 ? ' בקצב יציב' : '') : 'יציב') + '</span><p class="w-from">מאז שהתחלת · ' + ltr(wdate(all[0].off)) + '</p><p class="w-big" dir="ltr"><b data-pop>' + sign(d) + '</b> ' + KG + '</p>' +
+    return box('<span class="w-pill">' + (dir ? (dir < 0 ? 'יורד' : 'עולה') + (same >= 3 ? ' בקצב יציב' : '') : 'יציב') + '</span><p class="w-from">מאז שהתחלת · ' + ltr(wdate(all[0].off)) + '</p><p class="w-big"><b data-pop>' + sign(d) + '</b> ' + KG + '</p>' +
       '<div class="w-menu">' + (fits ? '<i>' + icon('tick', 'bi') + '</i>' : '') + '<span>' + (fits ? '<b>זה הכיוון של התפריט שלך</b>' : '') + 'התפריט שלך: ' + S.menu.goal + '</span></div>' + (pts.length > 1 ? weekChart(pts, r[2]) : '<p class="d-none tall">לא הוזן משקל בתקופה הזאת</p>') +
       '<div class="w-nums"><span><b data-pop>' + z.kg.toFixed(1) + '</b>עכשיו</span><span><b>' + all[0].kg.toFixed(1) + '</b>התחלה</span></div><div class="k-range">' + WR.map(function (x) { return '<button class="' + (x === r ? 'on' : '') + '" aria-pressed="' + (x === r) + '" data-act="d:wr:' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
       (weighed() ? '' : '<button class="k-primary v-trainee d-log" data-act="weight">' + icon('plus', 'bi') + 'הזנת משקל</button>'), 'w-main') +
@@ -319,7 +319,7 @@ window.FitTiles = function (h) {
     // המתאמן: שלושת המדדים שלו, כל אחד בדף משלו
     'm-wgt': function (ph) { return mine('משקל גוף', function () { return page('', bodyWeight(ph)); }); },
     'm-his': function () { return mine('היסטוריית משקל', function () { return page('', rail(weighRows(weights()), KG)); }); },
-    'm-mea': function () { return mine('היקפים', function () { return page('', h.measures()); }); },
+    'm-mea': function () { return mine('היקפים', function () { return page('', '<div class="l-card y-mlist"><p class="y-hs">המאמן מודד אותך, וכל מדידה נשמרת כאן.</p>' + h.measures() + '</div>'); }); },
     'm-str': function (ph) {
       var bare = function (k) { return screens[k](ph).replace(/^.*?<div class="d-body">/, '').replace(/<\/div>$/, ''); };
       return mine('כוח', function () { return page('', h.strength(ph) + sec('המשקל בכל תרגיל') + bare('d-str') + sec('משך כל אימון') + bare('d-len')); });
