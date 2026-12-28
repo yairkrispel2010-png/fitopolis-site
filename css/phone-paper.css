@@ -12,7 +12,8 @@
 .dp[data-side="trainee"] { --tray: var(--trainee); --onTray: #331B04; --trayHr: rgba(51, 27, 4, 0.38); --side: var(--trainee); --sideInk: #A84C08; }
 
 /* the page: the app's own worn paper, with the side's light at the top */
-.dp-screen { background: #EFEAE3 url("../assets/app-paper-trainer.webp") center top / 100% 100% no-repeat; }
+/* the other side's paper lies hidden under this one, so turning the phone never waits for it */
+.dp-screen { background: #EFEAE3 url("../assets/app-paper-trainer.webp") center top / 100% 100% no-repeat; background-image: url("../assets/app-paper-trainer.webp"), url("../assets/app-paper-trainee.webp"); }
 .dp[data-side="trainee"] .dp-screen { background-image: url("../assets/app-paper-trainee.webp"); }
 .dp-screen::after { background: linear-gradient(118deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.03) 14%, rgba(255, 255, 255, 0) 26%); }
 .dp svg path[stroke="none"], .dp .k-wm .o, .dp .wm .o, .dp .k-chart text, .dp .k-chart circle { stroke: none; }
