@@ -78,7 +78,7 @@
       }
       var t = document.createElement('i'), cs = getComputedStyle(b);
       t.className = 'f-thumb'; t.setAttribute('aria-hidden', 'true');
-      t.style.cssText = 'left:' + b.offsetLeft + 'px;top:' + b.offsetTop + 'px;width:' + b.offsetWidth + 'px;height:' + b.offsetHeight + 'px;background:' + cs.backgroundColor + ';border-radius:' + cs.borderRadius + ';box-shadow:' + cs.boxShadow;
+      t.style.cssText = 'left:' + b.offsetLeft + 'px;top:' + b.offsetTop + 'px;width:' + b.offsetWidth + 'px;height:' + b.offsetHeight + 'px;background-color:' + cs.backgroundColor + ';background-image:' + cs.backgroundImage + ';background-size:' + cs.backgroundSize + ';border-radius:' + cs.borderRadius + ';box-shadow:' + cs.boxShadow;
       s.appendChild(t); s.classList.add('is-sliding');
       var end = function () { t.remove(); s.classList.remove('is-sliding'); };
       t.animate([{ transform: 'translateX(' + (was.x - b.offsetLeft) + 'px)' }, { transform: 'none' }], { duration: s.classList.contains('n-seg') ? 400 : 300, easing: STD }).finished.then(end, end);

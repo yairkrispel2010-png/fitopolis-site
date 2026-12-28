@@ -8,9 +8,9 @@
   function gone(n) { return function () { n.remove(); }; }
 
   // הכרטיס שמתחת למספרים, או הארוחה הבאה בדף התזונה
-  function boxOf(st) { var c = st.querySelector('.n-count'), n = c ? c.nextElementSibling : st.querySelector('.n-eat') && st.querySelector('.n-eat').closest('.n-card'); return n && /(^| )(n-open|l-card|n-card)( |$)/.test(n.className) ? n : null; }
-  function boxAt(st, i) { return i < 0 ? null : st.firstElementChild && st.firstElementChild.children[i] || null; }
-  function place(st, n) { return n && st.firstElementChild ? [].indexOf.call(st.firstElementChild.children, n) : -1; }
+  function boxOf(st) { var c = st.querySelector('.n-count, .n-eat, .k-celebrate'), j = c && c.closest('.y-join'); return j ? j.querySelector('.y-body') : null; }
+  function boxAt(st, i) { var n = i < 0 || !st.firstElementChild ? null : st.firstElementChild.children[i]; return n ? n.querySelector('.y-body') : null; }
+  function place(st, n) { var j = n && n.closest('.y-join'); return j && st.firstElementChild ? [].indexOf.call(st.firstElementChild.children, j) : -1; }
 
   /* ── הגרף ─────────────────────────────────────────────────────────── */
   function points(d) { var n = d.match(/-?[\d.]+/g).map(Number), out = [[n[0], n[1]]]; for (var i = 2; i + 5 < n.length; i += 6) out.push([n[i + 4], n[i + 5]]); return out; }

@@ -54,7 +54,7 @@
       var list = h.root().nt[ph.side], from = ph.ntFrom === undefined ? list.length : ph.ntFrom, fresh = list.length - from, html = '', day = null;
       for (var i = list.length - 1; i >= 0; i--) {
         var r = list[i], isNew = i >= from;
-        if (r.off !== day) { html += (day === null ? '' : '</div>') + '<h3 class="n-psec' + (day === null ? '' : ' later') + '">' + dayTitle(r.off) + '</h3><div class="l-card nt-list">'; day = r.off; }
+        if (r.off !== day) { html += (day === null ? '' : '</div>') + '<div class="l-card nt-list"><h3 class="y-h">' + dayTitle(r.off) + '</h3>'; day = r.off; }
         html += '<button class="nt-row' + (isNew ? ' new' : '') + '" data-act="nt:open:' + i + '"><span class="l-bump sq">' + icon(r.ic, 'bi v-' + (ph.side === 'trainer' ? 'coach' : 'trainee')) + '</span>' +
           '<span class="txt"><span class="hd"><b>' + r.t + '</b>' + (isNew ? '<i role="img" aria-label="חדש"></i>' : '') + '<time dir="ltr">' + r.at + '</time></span><span class="bd">' + esc(r.b) + '</span></span><span class="l-bump chev">' + icon('chev-l', 'bi') + '</span></button>';
       }

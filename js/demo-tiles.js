@@ -120,7 +120,9 @@ window.FitTiles = function (h) {
   var own = null;
   function mine(title, fn) { own = title; try { return fn(); } finally { own = null; } }
   function head(title) { return '<div class="n-phead d-head"><button class="back" data-act="d:back" aria-label="חזרה">' + icon('arrow', 'bi') + '</button><span class="tt"><b role="heading" aria-level="2">' + (own || title) + '</b>' + (own ? '' : '<small>' + h.client(h.who()).name + '</small>') + '</span></div>'; }
-  function page(title, body) { return head(title) + '<div class="d-body">' + body + '</div>'; }
+  // הכותרת של חלק יושבת בתוך הכרטיס שלו
+  function inCard(s) { return s.replace(/(<div class="d-sec[^"]*">(?:(?!<\/div>).)*<\/div>)(<section class="d-card[^>]*>)/g, '$2$1'); }
+  function page(title, body) { return head(title) + '<div class="d-body">' + inCard(body) + '</div>'; }
   function sec(t, extra) { return '<div class="d-sec"><h3>' + t + '</h3>' + (extra || '') + '</div>'; }
   function box(inner, cls, k) { return '<section class="d-card' + (cls ? ' ' + cls : '') + '"' + (k ? ' data-k="' + k + '"' : '') + '>' + inner + '</section>'; }
   function chev() { return '<span class="l-bump chev">' + icon('chev-l', 'bi') + '</span>'; }
