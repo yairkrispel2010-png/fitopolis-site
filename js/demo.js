@@ -294,7 +294,7 @@
       (r.place ? '<div class="k-center">' + inline('מיקום', r.place) + '</div>' : '') + '<div class="k-received">התקבלה: ' + r.received + '</div>' +
       '<div class="k-center">' + pill('לפרטי הפגישה', 'event-note', r.act || 'sheet:coord') + '</div>', 'request', r.act || 'sheet:coord');
   }
-  function timeline(rows) { return '<div class="k-gap20"></div>' + sectionTitle('היסטוריית פעולות') + '<div class="k-tline">' + rows.map(function (r) { return '<div class="row v-' + r[0] + '">' + icon(r[1], 'bi') + '<span class="col"><b>' + r[2] + '</b><small>' + r[3] + '</small></span></div>'; }).join('') + '</div>'; }
+  function timeline(rows) { return HR + '<h3 class="y-h">היסטוריית פעולות</h3><div class="k-tline">' + rows.map(function (r) { return '<div class="row v-' + r[0] + '">' + icon(r[1], 'bi') + '<span class="col"><b>' + r[2] + '</b><small>' + r[3] + '</small></span></div>'; }).join('') + '</div>'; }
 
   /* ── ממשק המאמן ────────────────────────────────────────────────────── */
   /* ── תאריכים יחסיים להיום, כמו באפליקציה — ההדגמה לא מזדקנת ── */
@@ -751,10 +751,18 @@
 
   /* ── גיליונות ──────────────────────────────────────────────────────── */
   function formSheet(title, body, centered) {
-    return '<div class="k-form' + (centered ? ' center' : '') + '"><i class="handle"></i><div class="ttl"><b>' + title + '</b><button class="x" data-act="sheetclose" aria-label="סגור">' + icon('close', 'bi') + '</button></div><i class="k-div"></i><div class="fbody">' + body + '</div></div>';
+    return '<div class="k-form' + (centered ? ' center' : '') + '"><i class="handle"></i><div class="ttl"><b>' + title + '</b><button class="x" data-act="sheetclose" aria-label="סגור">' + icon('close', 'bi') + '</button></div><div class="fbody">' + body + '</div></div>';
   }
-  function labeled(label, value, ph) { return '<div class="k-labeled"><small>' + label + '</small><span class="k-fieldbox' + (value ? '' : ' ph') + '">' + (value || ph) + '</span></div>'; }
-  function pickerRow(title, value, ic) { return '<div class="k-picker"><span class="col"><b>' + title + '</b><small>' + value + '</small></span>' + icon(ic, 'bi v-muted') + '</div>'; }
+  function labeled(label, value, ph, ic) { return '<div class="k-labeled"><small>' + label + '</small><span class="k-fieldbox' + (value ? '' : ' ph') + '"><span>' + (value || ph) + '</span>' + (ic ? icon(ic, 'bi') : '') + '</span></div>'; }
+  function whenRow(date, time) { return '<div class="k-two">' + labeled('תאריך', date, '', 'calendar-today') + labeled('שעה', time, '', 'schedule') + '</div>'; }
+  function howRow(plat, dur) { return '<div class="k-two">' + labeled('פלטפורמה', plat, '', PLAT[plat] || 'place') + labeled('משך הפגישה', dur, '', 'timer') + '</div>'; }
+  var PLAT = { 'טלפון': 'call', 'שיחת וידאו': 'videocam' };
+  // פרטי פגישה: הנושא, של מי, המצב, ואז הנתונים בטבלה
+  function meetTop(m, who, tg) {
+    var cells = [['תאריך', m.date], ['שעה', m.time], ['משך', m.dur + ' דקות'], ['פלטפורמה', m.platform]];
+    return '<div class="y-dt"><h3 class="y-h">' + m.topic + '</h3>' + (who ? '<p class="y-hs">' + who + '</p>' : '') + (tg || '') + HR + facts(cells, 2) + (m.place ? HR + facts([['מיקום', m.place]], 1) : '') + '</div>';
+  }
+  function calRow(k, voice) { var sy = synced(k); return HR + '<div class="k-calrow">' + icon(sy ? 'event-ok' : 'event-busy', 'bi ' + (sy ? 'v-positive' : 'v-negative')) + inline('יומן', sy ? 'מסונכרן' : 'לא מסונכרן') + '</div>' + (sy ? '' : secondary('הוסף ליומן', 'calsync:' + k, voice, 'calendar-today')); }
   function confirmCheck(title, detail) { return '<div class="k-confirm"><span class="ring">' + icon('check', 'bi') + '</span><b>' + title + '</b>' + (detail ? '<small>' + detail + '</small>' : '') + '</div>'; }
   // מה קרה בתיאום, לפי הסדר
   function story(k) {
@@ -767,47 +775,45 @@
   function sheetHtml(kind, ph) {
     if (B.sheets[kind]) return B.sheets[kind](ph);
     if (kind === 'weight') return formSheet('הזנת משקל', ph.saved ? confirmCheck('המשקל נשמר', '76.5 ק"ג') + '<p class="k-hint center">אפשר לערוך את המשקל של היום עד סוף היום — בהיסטוריית המשקל, דרך החשבון שלי</p>'
-      : '<div class="k-explain"><b>המאמן שלך ביקש שקילה פעם בשבוע</b><small>עדכן את המשקל שלך פעם בשבוע כדי שהמעקב יהיה מדויק</small><small>אפשר לערוך את המשקל של היום עד סוף היום — בהיסטוריית המשקל, דרך החשבון שלי</small></div>' +
-        '<div class="k-field wide"><small>משקל (ק"ג)</small><b dir="ltr">76.5</b><i>ק"ג</i></div>' + primary('שמור', 'weightsave', 'trainee'), true);
+      : '<div class="k-explain"><b>המאמן שלך ביקש שקילה פעם בשבוע</b><small>הזן את המשקל שלך פעם בשבוע כדי שהמעקב יהיה מדויק</small><small>אפשר לערוך את המשקל של היום עד סוף היום — בהיסטוריית המשקל, דרך החשבון שלי</small></div>' + HR +
+        '<div class="k-field wide"><small>משקל</small><b dir="ltr">76.5</b><i>ק"ג</i></div><p class="k-hint">בפעם הקודמת: 76.8 ק"ג</p>' + primary('שמור', 'weightsave', 'trainee'), true);
     if (kind === 'request') return formSheet('בקשת פגישה', ph.saved ? confirmCheck('הבקשה נשלחה למאמן', '')
-      : pickerRow('תאריך', dmy(2), 'calendar-today') + '<div class="k-avail">' + icon('event-busy', 'bi v-coach') + '<b>אפשר לבחור רק ימים שהמאמן הגדיר בהם זמינות — שאר הימים חסומים בלוח.</b></div>' + pickerRow('שעה', '18:00', 'schedule') +
-        labeled('נושא (חובה)', 'עדכון תפריט', 'על מה תרצה לדבר?') + '<div class="k-two">' + labeled('פלטפורמה', 'טלפון', '') + labeled('משך הפגישה', '30 דקות', '') + '</div>' + primary('שלח בקשה', 'requestsend', 'trainee'));
-    if (kind === 'aerobic') return '<div class="k-detsheet bg"><b class="ttl">כמה עשית?</b>' + labeled('אירובי', S.wo.aer.min + ' דק׳', '') + primary('סמן שביצעת', 'aerosave', 'ink') + '</div>';
+      : whenRow(dmy(2), '18:00') + '<div class="k-avail">' + icon('event-busy', 'bi v-coach') + '<b>אפשר לבחור רק ימים שהמאמן הגדיר בהם זמינות — שאר הימים חסומים בלוח.</b></div>' +
+        labeled('נושא (חובה)', 'עדכון תפריט', 'על מה תרצה לדבר?') + howRow('טלפון', '30 דקות') + primary('שלח בקשה', 'requestsend', 'trainee'));
+    if (kind === 'aerobic') return formSheet('כמה עשית?', labeled('אירובי', S.wo.aer.min + ' דק׳', '') + primary('סמן שביצעת', 'aerosave', 'trainee'));
     var nk = kind === 'meeting' && upcoming('daniel')[0], nm = nk && MEETINGS[nk], here = nk && S.attendance === nk;
-    if (nm) return '<div class="k-detsheet"><b class="ttl">פרטי הפגישה</b>' + heading(nm.topic) + factPair(inline('תאריך', nm.date), inline('שעה', nm.time)) + factPair(inline('משך', nm.dur + ' דקות'), inline('פלטפורמה', nm.platform)) +
-      '<div class="k-calrow">' + icon(synced(nk) ? 'event-ok' : 'event-busy', 'bi ' + (synced(nk) ? 'v-positive' : 'v-negative')) + inline('יומן', synced(nk) ? 'מסונכרן ✓' : 'לא מסונכרן') + '</div>' + (synced(nk) ? '' : secondary('הוסף ליומן', 'calsync:' + nk, 'trainee', 'calendar-today')) +
+    if (nm) return formSheet('פרטי הפגישה', meetTop(nm) + calRow(nk, 'trainee') +
       (here ? '<p class="k-center good">אישרת שאתה מגיע ✓</p><div class="k-attend"><button class="k-textbtn muted" data-act="unconfirm">' + icon('undo', 'bi') + 'ביטול האישור</button></div>' : '<div class="k-attend"><button class="k-textbtn good" data-act="confirm">' + icon('check-circle', 'bi') + 'אני בוודאות מגיע</button></div>') +
-      timeline(story(nk).concat(here ? [['trainee', 'check-circle', 'המתאמן אישר סופית הגעה', 'היום · ' + now()]] : [])) + '</div>';
+      timeline(story(nk).concat(here ? [['trainee', 'check-circle', 'המתאמן אישר סופית הגעה', 'היום · ' + now()]] : [])));
     if (kind === 'co') {
       var ck = ph.sheetArg, cq = MEETINGS[ck], cs2 = coStatus(ck, 'trainee');
-      return '<div class="k-detsheet"><b class="ttl">פרטי הפגישה</b>' + heading(cq.topic) + '<div class="n-center">' + tag(cs2[0], cs2[1]) + '</div>' + factPair(inline('תאריך', cq.date), inline('שעה', cq.time)) + factPair(inline('משך', cq.dur + ' דקות'), inline('פלטפורמה', cq.platform)) + timeline(story(ck)) + '</div>';
+      return formSheet('פרטי הפגישה', meetTop(cq, '', tag(cs2[0], cs2[1])) + timeline(story(ck)));
     }
     if (kind === 'alt') {
       var ak = ph.sheetArg, aq = MEETINGS[ak];
-      return formSheet('הצעה חלופית', '<div class="k-explain"><b>' + aq.topic + '</b><small>במקום יום ' + aq.wd + ' ' + B.ltr(dm(aq.off)) + ' ב-' + B.ltr(aq.time) + '</small></div>' + pickerRow('תאריך', dmy(aq.off + 2), 'calendar-today') + pickerRow('שעה', '12:00', 'schedule') + primary('שליחת הצעת פגישה', 'altsend:' + ak, ph.side === 'trainer' ? 'coach' : 'trainee'));
+      return formSheet('הצעה חלופית', '<div class="k-explain"><b>' + aq.topic + '</b><small>במקום יום ' + aq.wd + ' ' + B.ltr(dm(aq.off)) + ' ב-' + B.ltr(aq.time) + '</small></div>' + whenRow(dmy(aq.off + 2), '12:00') + primary('שליחת הצעת פגישה', 'altsend:' + ak, ph.side === 'trainer' ? 'coach' : 'trainee'));
     }
     if (kind === 'tmeeting') {
       var mk = MEETINGS[ph.sheetArg] ? ph.sheetArg : 'michal', m = MEETINGS[mk], closed = m.past || (m.open && S.co[mk] !== 'ok') || S.off[mk], sy = synced(mk);
-      return '<div class="k-detsheet">' + heading(m.topic) + factPair(inline('תאריך', m.date), inline('שעה', m.time)) + factPair(inline('משך', m.dur + ' דקות'), inline('פלטפורמה', m.platform)) + (m.place ? '<div class="k-center">' + inline('מיקום', m.place) + '</div>' : '') +
-        (m.open ? '<div class="n-center">' + tag(coStatus(mk, 'trainer')[0], coStatus(mk, 'trainer')[1]) + '</div>' : '') + (closed ? '' : '<i class="k-div"></i><div class="k-calrow">' + icon(sy ? 'event-ok' : 'event-busy', 'bi ' + (sy ? 'v-positive' : 'v-negative')) + inline('יומן', sy ? 'מסונכרן ✓' : 'לא מסונכרן') + '</div>' + (sy ? '' : secondary('הוסף ליומן', 'calsync:' + mk, null, 'calendar-today')) +
-          (isFull(m.cl) || !m.footer ? '<i class="k-div"></i>' : '') + (isFull(m.cl) ? primary('פתח דף מתאמן ←', toPage(m.cl, 'connection'), 'coach') : '') + (m.footer ? '' : '<button class="k-secondary v-negative" data-act="mcancel:' + mk + '">' + icon('event-busy', 'bi') + 'בטל פגישה</button>')) +
-        (m.open ? timeline(story(mk)) : '<i class="k-div"></i><p class="k-center muted">הפגישה נקבעה ישירות — לא קדמה לה בקשה</p>') + '</div>';
+      return formSheet('פרטי הפגישה', meetTop(m, client(m.cl).name, m.open ? tag(coStatus(mk, 'trainer')[0], coStatus(mk, 'trainer')[1]) : '') + (closed ? '' : calRow(mk) +
+          (isFull(m.cl) || !m.footer ? HR : '') + (isFull(m.cl) ? primary('פתח דף מתאמן', toPage(m.cl, 'connection'), 'coach') : '') + (m.footer ? '' : '<button class="k-secondary v-negative" data-act="mcancel:' + mk + '">' + icon('event-busy', 'bi') + 'בטל פגישה</button>')) +
+        (m.open ? timeline(story(mk)) : HR + '<p class="k-center muted">הפגישה נקבעה ישירות — לא קדמה לה בקשה</p>'));
     }
     if (kind === 'coord') {
       var c = coKey(ph.sheetArg || 'ron'), q = MEETINGS[c];
-      return '<div class="k-detsheet"><b class="ttl">פרטי תיאום</b>' + heading(q.topic) + '<div class="k-tags">' + statusTag(coStatus(c, 'trainer')[0], 'coach') + '</div>' + factPair(inline('תאריך', q.date), inline('שעה', q.time)) + factPair(inline('משך', q.dur + ' דקות'), inline('פלטפורמה', q.platform)) + (q.place ? '<div class="k-center">' + inline('מיקום', q.place) + '</div>' : '') +
-        '<p class="k-center muted">נפתח על ידי: ' + (q.by === 'trainer' ? 'יואב' : client(q.cl).name) + ' ב-' + dmy(q.open[0]) + '</p><div class="k-actions">' + (turn(c) === 'trainer' ? '<div class="row">' + primary('אישור', okAct(c, 'trainer'), 'coach') + secondary('דחייה', noAct(c, 'trainer')) + '</div>' + (S.co[c] === 'wait' ? secondary('הצע פגישה חלופית', 'sheet:alt:' + c, null, 'edit-cal') : '') : '') + secondary("לצ'אט", toChat(q.cl), null, 'chat') + '</div>' + timeline(story(c)) + '</div>';
+      return formSheet('פרטי תיאום', meetTop(q, client(q.cl).name, tag(coStatus(c, 'trainer')[0], coStatus(c, 'trainer')[1])) +
+        '<p class="y-got">נפתח על ידי: ' + (q.by === 'trainer' ? 'יואב' : client(q.cl).name) + ' ב-' + dmy(q.open[0]) + '</p><div class="k-actions">' + (turn(c) === 'trainer' ? '<div class="row">' + primary('אישור', okAct(c, 'trainer'), 'coach') + secondary('דחייה', noAct(c, 'trainer')) + '</div>' + (S.co[c] === 'wait' ? secondary('הצע פגישה חלופית', 'sheet:alt:' + c, null, 'edit-cal') : '') : '') + secondary("לצ'אט", toChat(q.cl), null, 'chat') + '</div>' + timeline(story(c)));
     }
-    if (kind === 'addClient') return formSheet('הוספת מתאמן חדש', labeled('שם מלא', 'נועה ברק', '') + labeled('תאריך תחילת ליווי', dmy(0), '') + primary('שמירה', 'addclient', 'coach'));
+    if (kind === 'addClient') return formSheet('הוספת מתאמן חדש', labeled('שם מלא', 'נועה ברק', '') + labeled('תאריך תחילת ליווי', dmy(0), '', 'calendar-today') + primary('שמירה', 'addclient', 'coach'));
     if (kind === 'newMeeting') {
       var free = clients().filter(function (cl) { return !S.co['nw-' + cl.id]; });
-      return formSheet('שליחת הצעת פגישה', free.length ? '<p class="k-lblp">בחר מתאמן:</p>' + free.map(function (cl) { return '<button class="k-pick" data-act="sheet:newMeet:' + cl.id + '">' + cav(cl, 40, 'trainee') + '<b>' + cl.name + '</b>' + icon('chev-l', 'bi v-faint') + '</button>'; }).join('') : '<p class="k-center muted">כבר שלחת הצעה לכל המתאמנים</p>');
+      return formSheet('שליחת הצעת פגישה', free.length ? '<p class="k-lblp">בחר מתאמן:</p><div class="y-picks">' + free.map(function (cl) { var nx = MEETINGS[upcoming(cl.id)[0]]; return '<button class="k-pick" data-act="sheet:newMeet:' + cl.id + '">' + cav(cl, 40, 'trainee') + '<span class="nm"><b>' + cl.name + '</b><small>' + (nx ? 'הפגישה הבאה: ' + B.ltr(dm(nx.off)) + ' בשעה ' + B.ltr(nx.time) : 'אין פגישות קרובות') + '</small></span>' + chevBump() + '</button>'; }).join('') + '</div>' : '<p class="k-center muted">כבר שלחת הצעה לכל המתאמנים</p>');
     }
     if (kind === 'newMeet') {
       var wq = MEETINGS['nw-' + ph.sheetArg], wc = client(ph.sheetArg);
-      return formSheet('שליחת הצעת פגישה', '<div class="k-pick">' + cav(wc, 40, 'trainee') + '<b>' + wc.name + '</b></div>' + pickerRow('תאריך', dmy(wq.base[0]), 'calendar-today') + pickerRow('שעה', wq.base[1], 'schedule') + labeled('נושא (חובה)', wq.topic, '') + '<div class="k-two">' + labeled('פלטפורמה', wq.platform, '') + labeled('משך הפגישה', wq.dur + ' דקות', '') + '</div>' + primary('שליחת הצעת פגישה', 'newmeet:' + ph.sheetArg, 'coach'));
+      return formSheet('שליחת הצעת פגישה', '<div class="k-pick">' + cav(wc, 40, 'trainee') + '<b>' + wc.name + '</b></div>' + whenRow(dmy(wq.base[0]), wq.base[1]) + labeled('נושא (חובה)', wq.topic, '') + howRow(wq.platform, wq.dur + ' דקות') + primary('שליחת הצעת פגישה', 'newmeet:' + ph.sheetArg, 'coach'));
     }
-    if (kind === 'pay') return formSheet('רישום תשלום חדש', labeled('סכום', '₪' + payOf(WHO).amt, '') + labeled('אמצעי תשלום', 'ביט', '') + labeled('לאיזה חודש', monthYear() + ' (החודש)', '') + labeled('תאריך תשלום (לא חובה)', dmy(0), '') + primary('שמור', 'paysave', 'coach'));
+    if (kind === 'pay') return formSheet('רישום תשלום חדש', labeled('סכום', '₪' + payOf(WHO).amt, '') + labeled('אמצעי תשלום', 'ביט', '') + labeled('לאיזה חודש', monthYear() + ' (החודש)', '') + labeled('תאריך תשלום (לא חובה)', dmy(0), '', 'calendar-today') + primary('שמור', 'paysave', 'coach'));
     return '';
   }
 
