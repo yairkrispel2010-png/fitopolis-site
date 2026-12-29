@@ -373,3 +373,4 @@
 .dp .k-excard .prev { font-size: calc(18px * var(--k)); } .dp .k-excard .k-field small { font-size: calc(12px * var(--k)); padding: 0 3px; top: -5px; } .dp .k-excard .k-field b { font-size: calc(18px * var(--k)); }
 .y-mf { border-top: 1px solid var(--border); } .y-mf .hd { display: flex; align-items: center; gap: calc(12px * var(--k)); width: 100%; min-height: calc(60px * var(--k)); color: var(--ink); text-align: start; } .y-mf .hd .nm { flex: 1; } .y-mf .tot { font-size: calc(16px * var(--k)); font-weight: 700; }
 .dp .y-mlist .y-mf .e-meas { padding: 0 0 calc(14px * var(--k)); border-top: 0; } .dp .e-mrow:not(.now) .dl { color: var(--muted); } .dp .e-mrow.now .dot { width: calc(12px * var(--k)); height: calc(12px * var(--k)); margin-inline: calc(-1.5px * var(--k)); }
+.dp .b-head .tt { flex: 1; min-width: 0; display: flex; flex-direction: column; text-align: start; } .dp .y-mlist .e-rail { padding-inline-start: calc(4px * var(--k)); }
