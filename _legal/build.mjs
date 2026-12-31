@@ -42,7 +42,7 @@ const DOCS = {
 
 const CHROME = {
   he: {
-    dir: 'rtl', skip: 'דלג לתוכן הראשי', navLabel: 'ניווט ראשי', home: 'בית', support: 'תמיכה',
+    dir: 'rtl', skip: 'לדלג לתוכן הראשי', navLabel: 'ניווט ראשי', home: 'בית', support: 'תמיכה',
     other: 'English', otherLang: 'en', fontLang: 'hebrew',
     back: 'חזרה לדף הבית', a11y: 'הצהרת נגישות', terms: 'תנאי השימוש', privacy: 'מדיניות הפרטיות', del: 'מחיקת חשבון', about: 'אודות', copy: '© 2026 פיטופוליס',
     suffix: '',
